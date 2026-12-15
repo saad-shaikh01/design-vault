@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "ELE-001",
+  "version": "0.1.0",
+  "status": "draft",
+  "name": "Voltfern",
+  "industry": "electronics",
+  "niche": "personal-tech",
+  "styles": ["cinematic", "product-led"],
+  "theme": "dark",
+  "layout": "storefront",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    {
+      "path": "/",
+      "file": "pages/Home.tsx",
+      "sections": [
+        "hero",
+        "benefits",
+        "departments",
+        "launch",
+        "under",
+        "pair",
+        "bundles"
+      ]
+    },
+    { "path": "/shop", "file": "pages/Shop.tsx", "sections": ["catalog"] },
+    {
+      "path": "/compare",
+      "file": "pages/Compare.tsx",
+      "sections": ["comparison"]
+    },
+    { "path": "/kits", "file": "pages/Kits.tsx", "sections": ["edits"] },
+    { "path": "/care", "file": "pages/Care.tsx", "sections": ["help"] },
+    { "path": "/bag", "file": "pages/Bag.tsx", "sections": ["order"] },
+    { "path": "/canopy", "file": "pages/Canopy.tsx", "sections": ["specs"] },
+    { "path": "/pace", "file": "pages/Pace.tsx", "sections": ["specs"] },
+    { "path": "/cache", "file": "pages/Cache.tsx", "sections": ["specs"] },
+    { "path": "/drift", "file": "pages/Drift.tsx", "sections": ["specs"] },
+    { "path": "/dew", "file": "pages/Dew.tsx", "sections": ["specs"] },
+    { "path": "/grove", "file": "pages/Grove.tsx", "sections": ["specs"] },
+    { "path": "/trail", "file": "pages/Trail.tsx", "sections": ["specs"] },
+    { "path": "/sprig", "file": "pages/Sprig.tsx", "sections": ["specs"] },
+    { "path": "/flick", "file": "pages/Flick.tsx", "sections": ["specs"] }
+  ],
+  "sections": [
+    { "key": "hero", "type": "hero", "file": "sections/Front.tsx" },
+    { "key": "benefits", "type": "benefits", "file": "sections/Front.tsx" },
+    {
+      "key": "departments",
+      "type": "departments",
+      "file": "sections/Front.tsx"
+    },
+    { "key": "launch", "type": "launch", "file": "sections/Front.tsx" },
+    { "key": "under", "type": "under", "file": "sections/Front.tsx" },
+    { "key": "pair", "type": "pair", "file": "sections/Front.tsx" },
+    { "key": "bundles", "type": "bundles", "file": "sections/Front.tsx" },
+    { "key": "catalog", "type": "catalog", "file": "sections/Shop.tsx" },
+    {
+      "key": "comparison",
+      "type": "comparison",
+      "file": "sections/Compare.tsx"
+    },
+    { "key": "edits", "type": "edits", "file": "sections/Kits.tsx" },
+    { "key": "help", "type": "help", "file": "sections/Care.tsx" },
+    { "key": "order", "type": "order", "file": "sections/Bag.tsx" },
+    { "key": "specs", "type": "specs", "file": "sections/Detail.tsx" }
+  ],
+  "dependencies": ["lucide-react"],
+  "sourceLicense": "owned",
+  "components": [
+    { "key": "product", "file": "components/Card.tsx", "section": "under" }
+  ]
+}
