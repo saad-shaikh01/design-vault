@@ -37,3 +37,7 @@ Example tokens.json for a quiet property catalogue:
 ```
 
 The renderer exposes --colors-paper, --typography-title and the other group-key pairs on the preview wrapper. Reference them with var() in CSS. Use six-digit hex colours. Use literal media query thresholds matching the recorded breakpoints. CSS custom properties cannot supply media query conditions. Keep complex expressions outside the token file if the schema rejects them.
+
+## Homepage depth for agency sites
+
+Plan a complete homepage journey. Give visitors enough detail to evaluate the work, understand the services and process, resolve common questions and take a useful next step. [Folio](../templates/agency/folio/pages/Home.tsx) illustrates this depth with eight sections. Vary the sequence and format for each brief. Review the full scroll on desktop and mobile for missing decisions, repetitive layouts and filler.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "DMA-001",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "draft",
   "name": "Folio",
   "industry": "agency",
@@ -14,7 +14,16 @@
     {
       "path": "/",
       "file": "pages/Home.tsx",
-      "sections": ["lead", "results"]
+      "sections": [
+        "lead",
+        "results",
+        "feature",
+        "capabilities",
+        "process",
+        "planner",
+        "questions",
+        "enquiry"
+      ]
     },
     {
       "path": "/work",
@@ -82,6 +91,36 @@
       "key": "brief",
       "type": "contact",
       "file": "sections/Brief.tsx"
+    },
+    {
+      "key": "feature",
+      "type": "case-study",
+      "file": "sections/Feature.tsx"
+    },
+    {
+      "key": "capabilities",
+      "type": "services",
+      "file": "sections/Capabilities.tsx"
+    },
+    {
+      "key": "process",
+      "type": "process",
+      "file": "sections/Process.tsx"
+    },
+    {
+      "key": "planner",
+      "type": "calculator",
+      "file": "sections/Planner.tsx"
+    },
+    {
+      "key": "questions",
+      "type": "faq",
+      "file": "sections/Questions.tsx"
+    },
+    {
+      "key": "enquiry",
+      "type": "contact",
+      "file": "sections/Enquiry.tsx"
     }
   ],
   "components": [

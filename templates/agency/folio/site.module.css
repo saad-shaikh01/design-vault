@@ -302,3 +302,119 @@
     grid-row: 1;
   }
 }
+.feature,
+.planner,
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+}
+.site .feature {
+  align-items: center;
+  background: var(--colors-wash);
+  margin-inline: -5vw;
+  padding-inline: 5vw;
+}
+.feature h2,
+.split h2,
+.planner h2 {
+  font-size: clamp(42px, 5.4vw, 96px);
+}
+.disciplines {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4vw;
+  margin: 4vw 0;
+}
+.disciplines > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.disciplines svg,
+.split li small {
+  color: var(--colors-signal);
+}
+.disciplines h3,
+.planner output {
+  font: 400 clamp(30px, 3vw, 62px)/1.1 var(--fonts-display);
+  letter-spacing: -0.04em;
+  margin: 24px 0 0;
+}
+.disciplines small {
+  margin-top: auto;
+}
+.split ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.split li {
+  border-bottom: 1px solid;
+  padding: 22px 0;
+}
+.split li:first-child {
+  padding-top: 0;
+}
+.split li p {
+  margin: 6px 0;
+}
+.site .planner {
+  background: var(--colors-ink);
+  color: var(--colors-paper);
+  padding-inline: 5vw;
+  margin-inline: -5vw;
+  align-items: center;
+}
+.planner label {
+  grid-template-columns: 1fr auto;
+  margin-bottom: 25px;
+}
+.site .planner input {
+  grid-column: 1/-1;
+  padding: 0;
+  height: 32px;
+  accent-color: #ffac82;
+  cursor: pointer;
+  outline-color: white;
+}
+.planner output {
+  display: block;
+  border-top: 1px solid;
+  padding: 24px 0 8px;
+  color: #ffbc98;
+}
+.split details {
+  padding: 22px 0;
+}
+.split summary {
+  font: 500 clamp(18px, 1.5vw, 28px)/1.4 var(--fonts-body);
+  letter-spacing: -0.02em;
+}
+.enquiry {
+  text-align: center;
+}
+.enquiry p {
+  margin: 20px auto 32px;
+}
+.enquiry a {
+  display: inline-block;
+}
+@media (max-width: 760px) {
+  .feature,
+  .split,
+  .planner,
+  .disciplines {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .disciplines {
+    margin: 36px 0;
+  }
+  .disciplines svg {
+    width: 90px;
+  }
+  .site .enquiry p {
+    margin-bottom: 28px;
+  }
+}

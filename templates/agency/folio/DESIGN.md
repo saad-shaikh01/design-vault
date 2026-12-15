@@ -13,3 +13,7 @@ The digital marketing brief in research/catalog.json uses WebFX (https://www.web
 ## Assets
 
 Both products were modelled, labelled and lit specifically for Folio in Blender. Labels use rasterised Nimbus type. The inline flower is drawn with rotated SVG ellipses. Use new stills at 10:9 and update the corresponding alt text and manifest.
+
+## Homepage sequence
+
+Follow the opening and results ledger with a full-width Tone feature, three illustrated disciplines, a four-week plan, a working budget calculator, common questions and a brief builder link. The calculator rounds down to whole orders. Its example inputs are planning assumptions. Keep these separate from measured results. On phones stack each group in reading order and retain the sliders and their visible values. The service marks are original inline SVG.
