@@ -33,7 +33,10 @@ export default function Lead() {
               key={step}
               aria-label={step === 1 ? "Next project" : "Previous project"}
               onClick={() =>
-                set((i + step + projects.length) % projects.length)
+                set(
+                  (current) =>
+                    (current + step + projects.length) % projects.length,
+                )
               }
             >
               {step === 1 ? "→" : "←"}

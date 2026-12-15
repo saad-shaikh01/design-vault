@@ -34,3 +34,46 @@ test("Folio homepage planner, FAQ and enquiry", async ({ page }) => {
   await page.getByRole("link", { name: /Build a project brief/ }).click();
   await expect(page).toHaveURL(/DMA-001\/contact$/);
 });
+
+for (const mode of ["no-preference", "reduce"] as const) {
+  test(
+    "Folio carousel and disclosures with motion " + mode,
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: mode });
+      await page.setViewportSize({
+        width: mode === "reduce" ? 390 : 1440,
+        height: 900,
+      });
+      await page.goto("/preview/DMA-001");
+      const cover = page.locator("#component-cover");
+      const first = cover.locator("img").first();
+      const next = page.getByRole("button", { name: "Next project" });
+      await expect(first).toHaveCSS(
+        "transition-duration",
+        mode === "reduce" ? "0s" : "0.42s, 0.6s",
+      );
+      await next.press("Enter");
+      await expect(cover).toHaveAttribute("href", /tone$/);
+      await expect(cover.getByRole("img")).toHaveCount(1);
+      await expect(first).toHaveCSS("opacity", "0");
+      await next.press("Enter");
+      await next.press("Enter");
+      await page
+        .getByRole("button", { name: "Previous project" })
+        .press("Enter");
+      await expect(first).toHaveCSS("opacity", "1");
+      const summary = page.locator("summary").first();
+      await summary.press("Enter");
+      await expect(page.locator("details").first()).toHaveAttribute("open", "");
+      await summary.press("Enter");
+      await expect(page.locator("details").first()).not.toHaveAttribute(
+        "open",
+        "",
+      );
+      if (mode === "reduce")
+        expect(await page.evaluate(() => document.getAnimations().length)).toBe(
+          0,
+        );
+    },
+  );
+}

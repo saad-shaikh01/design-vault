@@ -15,16 +15,21 @@ export default function Cover({
       id={anchor ? "component-cover" : undefined}
       href={href("/work/" + p.slug)}
     >
-      <div>
-        <Image
-          unoptimized
-          width={1200}
-          height={1080}
-          src={p.image}
-          alt={p.alt}
-        />
+      <div className={s.art}>
+        {(anchor ? projects : [p]).map((project) => (
+          <Image
+            key={project.slug}
+            unoptimized
+            width={1200}
+            height={1080}
+            loading={anchor ? "eager" : "lazy"}
+            src={project.image}
+            alt={project === p ? project.alt : ""}
+            aria-hidden={project !== p}
+          />
+        ))}
       </div>
-      <span>
+      <span key={p.slug}>
         {p.name} — {p.channel}
         <span aria-hidden="true">→</span>
       </span>
