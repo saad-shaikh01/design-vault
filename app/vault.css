@@ -1,0 +1,252 @@
+.vault {
+  background: #f7f8fb;
+  color: #182338;
+  font:
+    14px Arial,
+    sans-serif;
+  min-height: 100vh;
+}
+.vault * {
+  box-sizing: border-box;
+}
+.vault header,
+.vault .row,
+.vault a,
+.vault button,
+.vault label,
+.vault .cmd,
+.vault span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vault header {
+  background: white;
+  border-bottom: 1px solid #dde1e9;
+  padding: 0 6%;
+  height: 76px;
+  justify-content: space-between;
+}
+.vault a {
+  color: inherit;
+  text-decoration: none;
+}
+.vault header a {
+  font-size: 22px;
+  letter-spacing: -1px;
+  font-weight: bold;
+}
+.vault header svg,
+.vault small,
+.vault .none a {
+  color: #305aea;
+}
+.vault span {
+  color: #525f74;
+  font-size: 13px;
+}
+.vault i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #22ab78;
+  border-radius: 50%;
+}
+.vault main {
+  width: min(88%, 1240px);
+  margin: auto;
+  padding: 54px 0;
+}
+.vault small {
+  font: bold 11px monospace;
+  letter-spacing: 1.6px;
+}
+.vault h1 {
+  font-size: clamp(36px, 5vw, 56px);
+  letter-spacing: -0.055em;
+  margin: 12px 0 32px;
+}
+.vault .row {
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.vault button,
+.vault select,
+.vault label {
+  border: 1px solid #dce1ea;
+  border-radius: 9px;
+  background: white;
+  color: #34415b;
+  padding: 0 14px;
+  height: 42px;
+  cursor: pointer;
+  font: 500 14px Arial;
+}
+.vault button:hover,
+.vault select:hover,
+.vault label:focus-within {
+  border-color: #4672ee;
+}
+.vault button[aria-pressed="true"],
+.vault .cmd button {
+  background: #2756ed;
+  color: white;
+  border-color: transparent;
+}
+.vault b {
+  font-size: 12px;
+  background: #899cc43b;
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.vault main svg {
+  width: 17px;
+  flex: none;
+}
+.vault label {
+  flex: 1 1 260px;
+}
+.vault input {
+  border: none;
+  outline: none;
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+}
+.vault .filters select {
+  flex: 1;
+}
+.vault section,
+.vault .grid a {
+  border: 1px solid #dfe4ef;
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.vault .empty {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  align-items: center;
+  min-height: 365px;
+  margin-top: 28px;
+}
+.vault .empty > div + div {
+  padding: 38px 8%;
+  min-width: 0;
+}
+.vault .art {
+  height: 100%;
+  position: relative;
+  background:
+    radial-gradient(#b5c6f9 1px, transparent 1px) center/17px 17px,
+    #edf2ff;
+  overflow: hidden;
+}
+.vault .art div {
+  width: 49%;
+  aspect-ratio: 1.45;
+  position: absolute;
+  left: 25%;
+  top: 50%;
+  transform: translateY(-18%) rotate(-30deg) skewX(27deg);
+  border: 2px solid #315de7;
+  border-radius: 12px;
+  background: #a6bcff;
+  box-shadow: -5px 7px #2951cf;
+}
+.vault .art div:nth-child(2) {
+  transform: translateY(-47%) rotate(-30deg) skewX(27deg);
+  background: #416dfb;
+}
+.vault .art div:last-child {
+  transform: translateY(-76%) rotate(-30deg) skewX(27deg);
+  background: white;
+  padding: 5%;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10%;
+}
+.vault em {
+  background: #d7e1ff;
+  border-radius: 4px;
+}
+.vault em:first-child {
+  grid-column: span 2;
+  background: #3863f0;
+}
+.vault h2 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin: 14px 0;
+}
+.vault p {
+  color: #616e85;
+  line-height: 1.6;
+  max-width: 65ch;
+}
+.vault .cmd {
+  padding: 10px 12px;
+  background: #f3f6fc;
+  border-radius: 12px;
+  margin-top: 26px;
+}
+.vault code {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.vault .none {
+  padding: 45px;
+}
+.vault .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), 1fr));
+  gap: 24px;
+}
+.vault .grid a {
+  display: block;
+  padding: 14px;
+}
+.vault .grid a:hover {
+  border-color: #2756ed;
+}
+.vault .thumb {
+  aspect-ratio: 1.6;
+  background: #edf2ff center top/cover;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.vault .frame {
+  background: #dce2ee;
+  height: 640px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+.vault iframe {
+  border: none;
+  transform-origin: center top;
+  flex: none;
+  background: white;
+}
+@media (max-width: 800px) {
+  .vault .empty {
+    grid-template-columns: 100%;
+  }
+  .vault .art {
+    height: 210px;
+  }
+  .vault .art div {
+    width: 156px;
+    left: calc(50% - 78px);
+  }
+  .vault .art div:last-child {
+    padding: 14px;
+  }
+  .vault .cmd {
+    flex-wrap: wrap;
+  }
+  .vault main {
+    padding: 32px 0;
+  }
+}
