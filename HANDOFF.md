@@ -6,8 +6,8 @@ Phase 3, agency batch. Keep all three references in draft pending Saad’s revie
 - DMA-001 Folio is the seven-page editorial benchmark.
 - DMA-002 Ruckus is the eight-page motion and typography reference. Start at /preview/DMA-002. Three fictional campaign stories, local brief download, eight homepage sections. Research, rights and adaptation notes live in templates/agency/ruckus/DESIGN.md.
 
-Keep one Next.js app, file discovery, isolated CSS modules, local token and asset manifests, and shared URL helpers. No new dependencies or services. Use Node 24 and npm ci. On a fresh checkout generate Next declarations with the build before standalone type checking. Use CHROMIUM_PATH for system Chromium. Run capture against the production server, then export and pack:ai with --id DMA-002 into fresh destinations.
+Keep one Next.js app, file discovery, Tailwind v4 for new templates plus isolated CSS Modules, local token and asset manifests, and shared URL helpers. Existing CSS-only designs remain unchanged. Use Node 24 and npm ci. On a fresh checkout generate Next declarations with the build before standalone type checking. Use CHROMIUM_PATH for system Chromium. Run capture against the production server, then export and pack:ai with --id DMA-002 into fresh destinations.
 
-Next review Ruckus at 390, 768 and 1440. After feedback, research DMA-003 (dark cinematic), then DMA-004 (Swiss corporate) and DMA-005 (performance). Start each with fresh reference research including Pinterest. Keep unrelated templates and captures untouched.
+Template production is paused. Ruckus needs structural and motion review before any redesign. When production resumes, research DMA-003 (dark cinematic), then DMA-004 (Swiss corporate) and DMA-005 (performance). Start each with fresh reference research focused on direct competitors (Pinterest optional). Keep unrelated templates and captures untouched.
 
 Verified DMA-002 with both production builds, validation, lint, types, 8 unit and 7 browser tests, 48 audited captures and AI ZIP integrity. Standalone routes also checked at 320px.

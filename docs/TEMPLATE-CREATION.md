@@ -18,6 +18,12 @@ npm run create -- --industry real-estate --slug cedar-house --prefix REA
 
 Read the emitted ID and directory. On subsequent runs edit the same folder. Preserve IDs, including retired ones. Keep status draft during review. Use the [manifest contract](../CONTRACT.md) and [current schema](../lib/model.ts). Unknown fields fail strict validation. Keep research notes in Markdown.
 
+### Styling new templates
+
+The CLI imports `styles/tailwind.css` from the template layout. Keep this file name so export and AI packaging detect the toolchain. The stylesheet scans local TypeScript files and omits Preflight. Use literal, prefixed utilities such as `dv:grid dv:md:grid-cols-2 dv:gap-6`. Map dynamic choices to complete class strings so the compiler sees them.
+
+Use the template's tokens via `dv:px-(--spacing-edge)` or `dv:bg-(--colors-paper)`. Keep brand values local. Set box sizing, heading margins, border styles and form defaults explicitly where needed. Put custom compositions, scoped resets, keyframes and complex selectors in locally imported CSS Modules. Avoid dashboard imports and global overrides. Existing CSS-only templates need no migration.
+
 ## 3. Connect pages, sections and components
 
 - Give each route a default-exported TSX page and a concrete, lowercase path. Include exactly one home route. Let the shared template layout own navigation and footer.

@@ -2,6 +2,10 @@
 
 Start with the task. A menu opening should make its relationship to the trigger obvious. A portfolio transition can preserve the selected image while detail appears. Remove effects that delay reading or block the next action.
 
+## Choose the lightest suitable approach
+
+Use CSS transitions for feedback, keyframes for short sequences and Intersection Observer for viewport triggers. Consider native View Transitions with a fallback for navigation. Use Motion (Framer Motion) for coordinated layout changes, gestures or exit states. Reserve GSAP and ScrollTrigger for complex timelines or pinned storytelling. No library is required across every page. Load optional tools only where used, clean up listeners and observers on unmount, and keep content readable if scripting or motion is disabled.
+
 ## Specify each interaction
 
 In DESIGN.md record the trigger, affected element, initial and final state, timing, interruption behaviour, keyboard equivalent and reduced-motion fallback. For example, a project thumbnail lifts 4px over 180ms on pointer hover or keyboard focus, reverses on exit and stays still under reduced motion. The title and link remain available throughout.

@@ -133,18 +133,31 @@ if (command === "create") {
     ),
   );
   write(
+    "styles/tailwind.css",
+    `@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(dv);
+@import "tailwindcss/utilities.css" layer(utilities) source(none) prefix(dv);
+@source "../**/*.{ts,tsx}";
+`,
+  );
+  write(
     "layouts/Main.tsx",
-    'import type {ReactNode} from "react"; export default function Main({children}:{children:ReactNode}){return <main>{children}</main>}',
+    'import "../styles/tailwind.css"; import type {ReactNode} from "react"; export default function Main({children}:{children:ReactNode}){return <main className="dv:box-border dv:min-h-dvh dv:px-(--spacing-edge)">{children}</main>}',
   );
   write(
     "pages/Home.tsx",
-    "export default function Home(){return <h1>" + slug + "</h1>}",
+    `export default function Home(){return <h1 className="dv:m-0 dv:text-4xl dv:md:text-6xl">${slug}</h1>}`,
   );
   write(
     "DESIGN.md",
-    "# " + slug + "\n\nSingle-column draft with native typography.\n",
+    "# " +
+      slug +
+      "\n\n## Audience, decision and primary action\n\n## Competitor URLs, observations and gaps\n\n## Page and section rationale\n\n## Differences from the nearest vault designs\n\n## Motion, keyboard and reduced motion\n\n## Assets and permissions\n",
   );
-  write("tokens.json", '{"colors":{},"fonts":{}}');
+  write(
+    "tokens.json",
+    '{"colors":{},"fonts":{},"spacing":{"edge":"clamp(1rem, 4vw, 6rem)"}}',
+  );
   write("assets.json", "[]");
   console.log(JSON.stringify({ id, dir }));
 } else if (command === "index" || command === "validate") {

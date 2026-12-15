@@ -50,7 +50,7 @@ Open Drafts and select the new entry. Creation writes a minimal editable homepag
 
 ## Authoring
 
-Use default exports for layouts, pages and sections. Declare every page in template.json. Use local CSS Modules, and the url and asset helpers in lib/model.ts for navigation and media. Public files are served even for drafts, so keep this workspace private. Only import trusted code.
+Use default exports for layouts, pages and sections. Declare every page in template.json. Use prefixed Tailwind v4 utilities and local CSS Modules in new templates (see docs/TEMPLATE-CREATION.md), and the url and asset helpers in lib/model.ts for navigation and media. Public files are served even for drafts, so keep this workspace private. Only import trusted code.
 
 tokens.json requires colors (six-digit hex values) and fonts (family names). Optional maps include typography, spacing, grid, radius, breakpoints and motion. Each entry becomes a scoped CSS variable such as --spacing-edge. Use literal media queries for breakpoints. Asset records use path relative to public/templates/ID, origin, author, license, redistribute and clientUse. Optional gallery artwork lives at public/previews/ID/home.webp. After manual design and licensing review, change status to published and reindex. Review gates are not yet automated.
 

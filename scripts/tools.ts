@@ -68,6 +68,20 @@ const assets: {
   license: string;
 }[] = JSON.parse(readFileSync(item.folder + "/assets.json", "utf8"));
 for (const a of assets) add("public/templates/" + item.id + "/" + a.path);
+const usesTailwind = Object.hasOwn(files, item.folder + "/styles/tailwind.css");
+const styling = usesTailwind
+  ? {
+      tailwindcss: pkg.devDependencies.tailwindcss,
+      "@tailwindcss/postcss": pkg.devDependencies["@tailwindcss/postcss"],
+      postcss: pkg.devDependencies.postcss,
+    }
+  : {};
+if (usesTailwind) {
+  add("postcss.config.mjs");
+  files["styling.json"] = Buffer.from(
+    JSON.stringify({ devDependencies: styling }, null, 2),
+  );
+}
 const inventory = () =>
   Object.fromEntries(Object.entries(files).map(([k, v]) => [k, hash(v)]));
 const revision = hash(JSON.stringify(inventory()));
@@ -114,6 +128,9 @@ if (command === "capture") {
       "START-HERE.md",
       "# " +
         item.name +
+        (usesTailwind
+          ? "\n\nInstall the devDependencies in styling.json. Keep postcss.config.mjs and the layout CSS import. Utilities use the dv: prefix without Preflight."
+          : "") +
         "\n\nRead " +
         item.folder +
         "/DESIGN.md, tokens.json and template.json. Compare the page and section captures under " +
@@ -142,11 +159,14 @@ if (command === "capture") {
             start: "next start",
           },
           dependencies: deps,
-          devDependencies: Object.fromEntries(
-            Object.entries(pkg.devDependencies).filter(
-              ([k]) => k === "typescript" || k.startsWith("@types/"),
+          devDependencies: {
+            ...styling,
+            ...Object.fromEntries(
+              Object.entries(pkg.devDependencies).filter(
+                ([k]) => k === "typescript" || k.startsWith("@types/"),
+              ),
             ),
-          ),
+          },
         },
         null,
         2,

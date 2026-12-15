@@ -19,7 +19,7 @@ Describe decisions at the level of a page. For example, keep the price beside th
 
 ## Implement the system
 
-Use local CSS Modules. Scope resets to the template wrapper. Prefix font family aliases with the template ID. Use semantic HTML, informative headings, labels and visible focus. Aim for WCAG AA contrast of 4.5:1 for regular text, 3:1 for large text and 3:1 for meaningful control boundaries. Pair colour with text or shape for state.
+Use prefixed Tailwind v4 utilities in new templates and local CSS Modules for bespoke styling. Scope resets to the template wrapper. Prefix font family aliases with the template ID. Use semantic HTML, informative headings, labels and visible focus. Aim for WCAG AA contrast of 4.5:1 for regular text, 3:1 for large text and 3:1 for meaningful control boundaries. Pair colour with text or shape for state.
 
 Example tokens.json for a quiet property catalogue:
 
