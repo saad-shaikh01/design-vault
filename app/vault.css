@@ -250,3 +250,33 @@
     padding: 32px 0;
   }
 }
+.vault details {
+  border: 1px solid #dfe4ef;
+  border-radius: 12px;
+  background: white;
+  margin: 14px 0;
+  padding: 20px;
+}
+.vault summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.vault pre {
+  padding: 18px;
+  background: #172138;
+  color: #f4f7ff;
+  overflow: auto;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+.vault header a:nth-child(2) {
+  font-size: 14px;
+  letter-spacing: 0;
+  margin-right: auto;
+  margin-left: 12px;
+}
+@media (max-width: 520px) {
+  .vault header span {
+    display: none;
+  }
+}

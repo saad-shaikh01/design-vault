@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "AGE-001",
+  "version": "1.0.0",
+  "status": "draft",
+  "name": "Offset Press",
+  "industry": "agency",
+  "niche": "print-design",
+  "styles": ["swiss", "typographic"],
+  "theme": "light",
+  "layout": "editorial",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    { "path": "/", "file": "pages/Home.tsx", "sections": ["poster", "index"] },
+    { "path": "/work", "file": "pages/Work.tsx", "sections": ["index"] },
+    { "path": "/studio", "file": "pages/Studio.tsx", "sections": ["studio"] }
+  ],
+  "sections": [
+    { "key": "poster", "type": "hero", "file": "sections/Poster.tsx" },
+    { "key": "index", "type": "portfolio", "file": "sections/Index.tsx" },
+    { "key": "studio", "type": "about", "file": "sections/Studio.tsx" }
+  ],
+  "components": [
+    { "key": "print", "file": "components/Print.tsx", "section": "index" }
+  ],
+  "dependencies": [],
+  "sourceLicense": "owned"
+}

@@ -56,6 +56,7 @@ for (const folder of folders("templates").flatMap(folders)) {
   if (m.status === "retired") continue;
   for (const f of [
     m.layoutFile,
+    ...(m.components ?? []).map((c) => c.file),
     ...m.pages.map((p) => p.file),
     ...m.sections.map((s) => s.file),
   ])

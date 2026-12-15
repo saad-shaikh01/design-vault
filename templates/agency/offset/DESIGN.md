@@ -1,0 +1,3 @@
+# Offset Press
+
+A fictional independent print studio. Keep the masthead on one line, with tight grotesque lettering and a superscript registration mark. Align small navigation and project numbers with the edges of the press sheet. Use the warm paper background and saturated spot inks. The poster uses overlapping rotated ellipses to suggest a vibrating record groove. Preserve its crop and thin black lines. Project prints stack below 680px. Keep hover motion subtle and disable it for reduced motion. All graphics are original inline SVG. Replace the example email and fictional projects before client use.

@@ -1,3 +1,4 @@
+import { variables } from "../../../../lib/model";
 import { notFound } from "next/navigation";
 import { modules } from "../../../../registry/imports";
 import { catalog } from "../../../../registry/catalog";
@@ -20,8 +21,10 @@ export default async function Preview({
     loaders[m.folder + "/" + page.file](),
   ]);
   return (
-    <Layout>
-      <Page>{null}</Page>
-    </Layout>
+    <div style={variables(m.tokens)}>
+      <Layout>
+        <Page>{null}</Page>
+      </Layout>
+    </div>
   );
 }

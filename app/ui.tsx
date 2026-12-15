@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { url, type Entry } from "../lib/model";
 import "./vault.css";
-function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="vault">
       <header>
@@ -24,6 +24,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Layers size={27} />
           DesignVault
         </Link>
+        <Link href="/explore">Explorer</Link>
         <span>
           <i /> Local library
         </span>
@@ -32,7 +33,7 @@ function Shell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-function Clipboard({ value, label }: { value: string; label: string }) {
+export function Clipboard({ value, label }: { value: string; label: string }) {
   const [state, set] = useState("");
   return (
     <button
@@ -306,6 +307,23 @@ export function Inspector({ item: m, items }: { item: Entry; items: Entry[] }) {
         {m.pages.find((p) => p.path === path)?.sections.join(", ") || "None"}
       </p>
       <p>{prompt}</p>
+      <a href={"/explore?id=" + m.id}>
+        Explore sections and components <ArrowUpRight />
+      </a>
+      <details>
+        <summary>Design tokens</summary>
+        <pre>{JSON.stringify(m.tokens, null, 2)}</pre>
+      </details>
+      <h3>Project commands</h3>
+      <div className="row">
+        {["capture", "pack:ai", "export"].map((c) => (
+          <Clipboard
+            key={c}
+            label={"Copy " + c}
+            value={"npm run " + c + " -- --id " + m.id}
+          />
+        ))}
+      </div>
     </Shell>
   );
 }

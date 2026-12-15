@@ -30,3 +30,25 @@ test.each([
 ])("rejects %j", (invalid) => {
   expect(manifest.safeParse({ ...base, ...invalid }).success).toBe(false);
 });
+import { tokens, variables } from "../lib/model";
+test("scoped token names and safe values", () => {
+  const t = tokens.parse({
+    colors: { ink: "#111111" },
+    fonts: { body: "Arial" },
+    motion: { fast: "200ms" },
+  });
+  expect(variables(t)["--motion-fast"]).toBe("200ms");
+  expect(
+    tokens.safeParse({ ...t, spacing: { gap: "4px; color:red" } }).success,
+  ).toBe(false);
+});
+test("components must point to a registered section", () => {
+  expect(
+    manifest.safeParse({
+      ...base,
+      components: [
+        { key: "logo", file: "components/Logo.tsx", section: "hero" },
+      ],
+    }).success,
+  ).toBe(false);
+});

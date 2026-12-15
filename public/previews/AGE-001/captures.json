@@ -1,0 +1,27 @@
+{
+  "revision": "ea144546d845cd06b92fbafc6c8ff57f8451b2479a5107ac792a9b8524e010cb",
+  "version": "156.0.8078.79",
+  "files": {
+    "home.webp": "f59b1cf6ceda2498b26dbc07a15bef795488121827b557e55905689f17ed6948",
+    "home__poster.webp": "eef5865d57ef3b4305396977cf7376fd8be91f911fd5ed1c24c7b1732dfebb83",
+    "home__index.webp": "81f9916daa8fdf35131aa2ee44aa7239a727ddfb544239de5c7f1ca326da31d0",
+    "home_768.webp": "fecda7748c22212352b7d1bd47d907487c054ecb3ba4909cb7c7b60e1372de4e",
+    "home_768__poster.webp": "51827551678d6fcae67c4608bd3ce937602f42186528c07d9ad9c81e77804b4c",
+    "home_768__index.webp": "ae01a2fa40d4915c96b52ee0a18e5821f4c674d35f362f11ed4cac61e26cfaa9",
+    "home_390.webp": "0c08c7bfbc4fb884063664ba9ff6ab4c372e45280dff0723d6e639e5b75b02b9",
+    "home_390__poster.webp": "0b30426558fc32c6374a972c4f2d9458ec6a4d212f6e7ea636c1718025f9ce95",
+    "home_390__index.webp": "9304f4d76f3db6a54afc413cf72e841186046ba9eb60b28bdcca8ef3ae0f2e9d",
+    "page_work.webp": "eb6b2ae15e7690559c8db8eebda9cf0fa30401681955685795eb7cbea7a40059",
+    "page_work__index.webp": "cc34b753d48e13a12e791828847cf6b35d9d897281172d3735d297894aa13c7f",
+    "page_work_768.webp": "cde83364ee96a27db921f035001e9b72ceed1eb95f8b118d7505af98e841d66b",
+    "page_work_768__index.webp": "2e049693c5ace7be3a4ce728210e3254408e3fb34d2ee4803cac9fa16dfec8d4",
+    "page_work_390.webp": "b46f78b301eef6d1dda228525a9009cd9ac25141e7f69c451bf45e67110ddb3b",
+    "page_work_390__index.webp": "2ade05f7a8484c39717f1ebc08cc9eab9fc604d2ad4403d245832e1a10812dd5",
+    "page_studio.webp": "7f0dcf4de77a8643f46ed16241fa6c3d9a86ae383e8efda1795cf4aa825e4e80",
+    "page_studio__studio.webp": "2e5038047452cd4437f2550acd8715dee27bdcc514f74b8b6fe9f2822e58cedc",
+    "page_studio_768.webp": "01ca6c0aa8adeb376a331bcb3a8bf954f85ce9740abd462c4d2da73dd693c35b",
+    "page_studio_768__studio.webp": "2ee23d7d0d352084d979dcf498ff63a83601d45bd4825fbcb94c26b55b36bc68",
+    "page_studio_390.webp": "863f5bb092ac6bceca222dacda334121091f2777927d94d008f5a55b0c7799b1",
+    "page_studio_390__studio.webp": "6b0cb8c506454076cab94ecacd24e55c0f332d1b8c2725496e3ff041b40d6cc8"
+  }
+}

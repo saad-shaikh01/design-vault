@@ -28,7 +28,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. The library starts empty. In another terminal run:
+Open http://localhost:3000. Open Drafts → Offset Press to inspect AGE-001, the three-page pilot. The published collection starts empty. In another terminal run:
 
 ```sh
 npm run create -- --industry real-estate --slug aurelia
@@ -40,12 +40,34 @@ Open Drafts and select the new entry. Creation writes a minimal editable homepag
 
 Use default exports for layouts, pages and sections. Declare every page in template.json. Use local CSS Modules, and the url and asset helpers in lib/model.ts for navigation and media. Public files are served even for drafts, so keep this workspace private. Only import trusted code.
 
-The current tokens.json format has two maps, colors (six-digit hex values) and fonts (family names). Asset records use path relative to public/templates/ID, origin, author, license, redistribute and clientUse. Optional gallery artwork lives at public/previews/ID/home.webp. After manual design and licensing review, change status to published and reindex. Review gates are not yet automated.
+tokens.json requires colors (six-digit hex values) and fonts (family names). Optional maps include typography, spacing, grid, radius, breakpoints and motion. Each entry becomes a scoped CSS variable such as --spacing-edge. Use literal media queries for breakpoints. Asset records use path relative to public/templates/ID, origin, author, license, redistribute and clientUse. Optional gallery artwork lives at public/previews/ID/home.webp. After manual design and licensing review, change status to published and reindex. Review gates are not yet automated.
 
 ## Verify
 
 Run npm test, npm run lint, npm run typecheck and npm run build. For browser tests install Chromium with npx playwright install chromium or set CHROMIUM_PATH to a local executable, then run npm run e2e after building.
 
-## Scope
+## Explore and reuse
 
-PLAN.md tracks the target architecture. The initial implementation uses a generated TypeScript catalog and lazy import map. The inspector copies a prompt referencing local files. Screenshots, token CSS generation, automated publishing checks, standalone export and portable AI packs remain future work.
+Open /explore to filter source by template, type and keyword. Section roots need data-section="key" for capture and id="section-key" for deep links. Register components as objects with key, file and section in template.json. Put id="component-key" on the first instance within the linked section. Only register code safe to view in the private dashboard.
+
+## Capture
+
+Install Chromium with npx playwright install chromium. Run npm run build and npm start from the current checkout, then in a second terminal run:
+
+```sh
+npm run capture -- --id AGE-001 --port 3000
+npm run index
+```
+
+The CLI checks overflow, image decoding, runtime errors and serious or critical axe violations. It writes page and section WebPs at 1440, 768 and 390 pixels under public/previews/ID. Successful routes resume by content hash and browser version. Pass --force after changing shared rendering code. Use a fresh production build for fidelity. Review the Git diff before committing replacement captures.
+
+## Export locally
+
+```sh
+npm run pack:ai -- --id AGE-001
+npm run export -- --id AGE-001
+```
+
+The first command writes exports/AGE-001-context.zip with source, design notes, asset records, available captures and an integrity inventory. Read START-HERE.md after extraction. The second creates an independent Next.js project in exports/AGE-001. Run npm install and npm run build inside it. Both commands refuse existing outputs. Use --out with a fresh ZIP path or project directory to keep another version.
+
+Keep imports relative within the template except for url and asset from lib/model. List runtime packages by name in dependencies and install them in the root project. Export uses those declarations. Keep media under public/templates/ID and list every file in assets.json. Use owned source and only assets cleared for redistribution and client use. The checks rely on accurate declarations. Review exported files for sensitive content and rights before sharing. The pilot uses fictional projects and a demonstration email address.
