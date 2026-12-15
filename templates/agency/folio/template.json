@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "DMA-001",
+  "version": "1.0.0",
+  "status": "draft",
+  "name": "Folio",
+  "industry": "agency",
+  "niche": "digital-marketing",
+  "styles": ["editorial", "serif", "product-led"],
+  "theme": "light",
+  "layout": "split",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    {
+      "path": "/",
+      "file": "pages/Home.tsx",
+      "sections": ["lead", "results"]
+    },
+    {
+      "path": "/work",
+      "file": "pages/Work.tsx",
+      "sections": ["gallery"]
+    },
+    {
+      "path": "/work/sola",
+      "file": "pages/Sola.tsx",
+      "sections": ["story"]
+    },
+    {
+      "path": "/work/tone",
+      "file": "pages/Tone.tsx",
+      "sections": ["story"]
+    },
+    {
+      "path": "/services",
+      "file": "pages/Services.tsx",
+      "sections": ["services"]
+    },
+    {
+      "path": "/studio",
+      "file": "pages/Studio.tsx",
+      "sections": ["studio"]
+    },
+    {
+      "path": "/contact",
+      "file": "pages/Contact.tsx",
+      "sections": ["brief"]
+    }
+  ],
+  "sections": [
+    {
+      "key": "lead",
+      "type": "hero",
+      "file": "sections/Lead.tsx"
+    },
+    {
+      "key": "results",
+      "type": "results",
+      "file": "sections/Results.tsx"
+    },
+    {
+      "key": "gallery",
+      "type": "portfolio",
+      "file": "sections/Gallery.tsx"
+    },
+    {
+      "key": "story",
+      "type": "case-study",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "services",
+      "type": "services",
+      "file": "sections/Services.tsx"
+    },
+    {
+      "key": "studio",
+      "type": "about",
+      "file": "sections/Studio.tsx"
+    },
+    {
+      "key": "brief",
+      "type": "contact",
+      "file": "sections/Brief.tsx"
+    }
+  ],
+  "components": [
+    {
+      "key": "cover",
+      "file": "components/Cover.tsx",
+      "section": "lead"
+    }
+  ],
+  "dependencies": [],
+  "sourceLicense": "owned"
+}

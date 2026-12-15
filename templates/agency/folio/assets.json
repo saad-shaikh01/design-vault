@@ -1,0 +1,18 @@
+[
+  {
+    "path": "sola.webp",
+    "origin": "Original Blender render",
+    "author": "Folio template project",
+    "license": "Original project artwork",
+    "clientUse": true,
+    "redistribute": true
+  },
+  {
+    "path": "tone.webp",
+    "origin": "Original Blender render",
+    "author": "Folio template project",
+    "license": "Original project artwork",
+    "clientUse": true,
+    "redistribute": true
+  }
+]

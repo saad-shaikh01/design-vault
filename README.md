@@ -8,6 +8,10 @@ The first working version includes a gallery, draft generator, registry, respons
 
 Browse the [20 niche briefs](research/README.md) or load the [AI-readable catalog](research/catalog.json). Match a niche, pick one proposed direction, and verify any external visual references before implementation.
 
+## Featured draft
+
+Open Folio at `/template/DMA-001` on your running local app or [review the homepage capture](public/previews/DMA-001/home.webp). The [agency template](templates/agency/folio/DESIGN.md) includes two fictional case studies and a browser-only brief download. Use DMA-001 in the CLI examples below to export it.
+
 ## Template authoring
 
 Start with the [creation guide](docs/TEMPLATE-CREATION.md). Plan the [reference research](docs/REFERENCE-RECREATION.md), [design system](docs/DESIGN-STANDARDS.md) and [originality review](docs/ANTI-GENERIC-RULES.md). Follow the [asset](docs/ASSET-GUIDELINES.md), [motion](docs/ANIMATION-STANDARDS.md) and [responsive](docs/RESPONSIVE-STANDARDS.md) guides. Finish with the [release checklist](docs/QUALITY-CHECKLIST.md).

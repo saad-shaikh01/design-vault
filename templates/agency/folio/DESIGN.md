@@ -1,0 +1,15 @@
+# Folio — independent marketing studio
+
+A founder comparing agencies can inspect a campaign, its budget and attribution limits before preparing a local brief. All agency, product and measurement examples are fictional. Replace them with approved work before commercial use. The form generates a text file in the browser. It never submits a lead.
+
+## Composition
+
+Use warm paper and oxblood ink. Align the two-part Times headline with the product still. Use italic type for the second idea and monospace for captions. Keep the orange and cobalt stills uncropped. On phones, navigation stays visible under the wordmark, copy precedes media and the ledger groups each result with its budget. The selector is manual. Only the image hover zoom moves and it respects reduced motion.
+
+## Reference decisions
+
+The digital marketing brief in research/catalog.json uses WebFX (https://www.webfx.com/) for the relationship between outcomes and enquiries. Pinterest board P1 (https://www.pinterest.com/landbook/featured-websites/) suggested a strong warm image field. Both are inspiration only. Instead of overlaying the headline, reserve the entire right column for product detail. Compared with AGE-001, this uses paired serif and product compositions plus a financial ledger. Services use native disclosure controls. Work leads to two separate case studies with measurement caveats.
+
+## Assets
+
+Both products were modelled, labelled and lit specifically for Folio in Blender. Labels use rasterised Nimbus type. The inline flower is drawn with rotated SVG ellipses. Use new stills at 10:9 and update the corresponding alt text and manifest.
