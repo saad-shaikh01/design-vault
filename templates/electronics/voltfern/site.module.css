@@ -23,7 +23,7 @@
   box-sizing: border-box;
 }
 .site :is(header, main, footer) {
-  width: min(89%, 1320px);
+  width: min(89%, 1680px);
   margin: auto;
 }
 .site a {
@@ -206,7 +206,7 @@
   margin: 0;
   display: flex;
   align-items: center;
-  height: min(43vw, 650px);
+  height: min(43vw, 795px);
 }
 .stage {
   position: absolute;
@@ -225,7 +225,7 @@
   opacity: 0.6;
 }
 .hero h1 {
-  font-size: min(6.75vw, 103px);
+  font-size: min(6.75vw, 121px);
 }
 .site .benefits {
   display: flex;
@@ -583,12 +583,42 @@
     filter: brightness(1);
   }
 }
-@media (min-width: 1484px) {
+@media (min-width: 768px) {
   .stage {
+    inset: -10% auto -14% 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background-position: right center;
+    background-size: auto 100%;
     mask-image:
-      linear-gradient(transparent, #000 12% 83%, transparent),
-      linear-gradient(90deg, transparent, #000 8% 94%, transparent);
+      linear-gradient(transparent, #000 9% 86%, transparent),
+      linear-gradient(
+        90deg,
+        transparent max(0px, 100% - 1970px),
+        #000 max(20%, 100% - 1460px)
+      );
     mask-composite: intersect;
+  }
+  .hero:before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: -200px calc(50% - 50vw) -25%;
+    background: radial-gradient(ellipse at 75% 35%, #365139, transparent 64%);
+  }
+}
+@media (min-width: 1972px) {
+  .stage {
+    background-position: center;
+    mask-image:
+      linear-gradient(transparent, #000 9% 85%, transparent),
+      linear-gradient(
+        90deg,
+        transparent calc(50% - 900px),
+        black calc(50% - 550px),
+        black calc(50% + 875px),
+        transparent calc(50% + 985px)
+      );
   }
 }
 .card:focus-within {
@@ -620,5 +650,144 @@
     font-size: 12px;
     gap: 4px;
     white-space: nowrap;
+  }
+}
+.sort {
+  position: relative;
+  z-index: 3;
+  width: 198px;
+}
+.sort button,
+.sort [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: 0 19px;
+  height: 50px;
+}
+.sort button[aria-expanded="true"],
+.sort button:focus-visible {
+  border-color: var(--colors-lime);
+  color: var(--colors-lime);
+  outline: 2px solid #ccfa6444;
+  outline-offset: 3px;
+}
+.sort button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.sort [role="listbox"] {
+  position: absolute;
+  top: calc(100% + 10px);
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #597558;
+  border-radius: 22px;
+  background: #102b22;
+  box-shadow: 0 16px 38px #0007;
+}
+.sort [role="option"] {
+  cursor: pointer;
+  height: 46px;
+  padding: 0 13px;
+  border-radius: 16px;
+  font-size: 15px;
+}
+.sort [aria-selected="true"] {
+  color: var(--colors-lime);
+}
+.sort [data-active="true"] {
+  background: #294737;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--colors-lime);
+  color: var(--colors-pine);
+}
+@media (max-width: 680px) {
+  .sort {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sort [role="listbox"] {
+    animation: unfold 0.19s ease-out;
+    transform-origin: top;
+  }
+  .sort svg,
+  .site button,
+  .site .cta,
+  .header > div a {
+    transition:
+      transform 0.2s,
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .site button:active,
+  .site .cta:active {
+    transform: scale(0.96);
+  }
+  .header > div a:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .site button[aria-pressed="true"] svg {
+    animation: beat 0.32s ease-out;
+  }
+  .grid > * {
+    animation: arrive 0.38s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+  .grid > :nth-child(3n + 2) {
+    animation-delay: 45ms;
+  }
+  .grid > :nth-child(3n) {
+    animation-delay: 90ms;
+  }
+  .copy > p,
+  .copy > div,
+  .benefits a,
+  .split > div,
+  .site details[open] p {
+    animation: arrive 0.5s ease-out backwards;
+  }
+  .copy > div {
+    animation-delay: 0.14s;
+  }
+  .benefits a {
+    animation-delay: 0.26s;
+  }
+  @supports (animation-timeline: view()) {
+    .tile,
+    .launch,
+    .pair,
+    .kit,
+    .line {
+      animation: reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(0.93);
+  }
+}
+@keyframes beat {
+  45% {
+    transform: scale(1.25);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.48;
+    translate: 0 24px;
   }
 }

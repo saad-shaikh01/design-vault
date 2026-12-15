@@ -17,3 +17,5 @@ Verified DMA-002 with both production builds, validation, lint, types, 8 unit an
 Draft pending Saad’s review at /preview/ELE-001. First electronics entry, independent of the agency batch. Seven home sections, catalog, comparison, kits, care, bag and nine model pages. Browser storage and downloadable shopping list only. Product specs and policies are fictional. Research, asset terms and adaptation notes are in templates/electronics/voltfern/DESIGN.md.
 
 Checked metadata and discovery, lint, TypeScript, nine unit tests, production build, nine Playwright tests, image decoding and all routes at 320, 390, 768, 1024, 1440 and 1920px. No captures, standalone export or AI archive commissioned. Keep draft and wait for review.
+
+Voltfern review pass added custom keyboard sorting, animated result changes, scroll and control feedback, and a full-width desktop stage. See AGENTS.md for the ongoing interaction and wide-screen review requirements. ELE-001 remains draft.

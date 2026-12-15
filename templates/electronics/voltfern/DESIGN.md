@@ -29,3 +29,7 @@ At phone widths the masthead shares a row with utilities. The stage crops to the
 On load the light rises from 45% to full brightness in one second. A 650 ms left-to-right script reveal starts after 140 ms. Hover and keyboard focus enlarge product photos by 4.5% or move action arrows 5px over 360 ms. Exit reverses from current progress. Navigation interrupts entry. Reduced motion displays final content immediately with color feedback.
 
 Original ImageGen scene and nine studio studies converted to local WebP under OpenAI output terms. Reference pixels were not used. The hero and catalog are separate concept renders and should be replaced by verified production photography before retail launch. Local Manrope and Caveat include SIL OFL texts. Lucide icons use the repository dependency under its ISC and MIT terms. See assets.json.
+
+## Interaction revision
+
+The desktop stage is absolutely positioned against the hero and spans the viewport independently of the copy. At ultrawide widths the ambient layer fills the remaining space while the centered image preserves the headphone proportions. The sort list opens from its trigger in 190 ms. Arrows and Home/End move the active choice, Enter or Space selects, and Escape or loss of focus cancels. Filter, search and sort changes restart a 380 ms card entrance with 45 ms column offsets. Saves pulse once. Below-fold edits settle into place during entry where view timelines are supported. All motion is optional and reduced motion shows final states immediately.

@@ -5,7 +5,8 @@ test("Voltfern keyboard shopping journey", async ({ page }) => {
   await page.goto(home);
   await page.getByRole("link", { name: "Audio", exact: true }).press("Enter");
   await expect(page.locator("article")).toHaveCount(3);
-  await page.getByRole("combobox").selectOption("Lowest price");
+  await page.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Lowest price" }).click();
   await expect(page.locator("article").first()).toContainText("Dew");
   await page.getByRole("searchbox").fill("Canopy");
   await page.getByLabel("Save Canopy").press("Space");
@@ -47,5 +48,53 @@ test("Voltfern entrance and category focus respect motion preferences", async ({
         .locator("span")
         .evaluate((el) => getComputedStyle(el).transform !== "none"),
     ).toBe(reducedMotion === "no-preference");
+  }
+});
+test("Sort menu dismissal, keyboard selection and filtered results", async ({
+  page,
+}) => {
+  await page.goto(home + "/shop");
+  const sort = page.getByRole("combobox");
+  await sort.press("Enter");
+  await sort.press("End");
+  await sort.press("Escape");
+  await expect(sort).toHaveText("Featured");
+  await sort.click();
+  await page.getByRole("searchbox").click();
+  await expect(sort).toHaveAttribute("aria-expanded", "false");
+  await sort.press("End");
+  await sort.press("Enter");
+  await expect(sort).toHaveText("Highest price");
+  await expect(sort).toBeFocused();
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page
+      .getByRole("button", {
+        name: reducedMotion === "reduce" ? "Gaming" : "Audio",
+        exact: true,
+      })
+      .click();
+    await expect(page.locator("article")).toHaveCount(
+      reducedMotion === "reduce" ? 2 : 3,
+    );
+    expect(
+      await page
+        .locator("article")
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName !== "none"),
+    ).toBe(reducedMotion === "no-preference");
+  }
+});
+test("Desktop artwork spans the viewport independently of the copy", async ({
+  page,
+}) => {
+  await page.goto(home);
+  for (const width of [1024, 1440, 1905, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 970 });
+    const stage = page.locator("[data-section=hero] > div").first();
+    await expect(stage).toHaveCSS("position", "absolute");
+    const rect = await stage.boundingBox();
+    expect(rect?.width).toBe(width);
+    expect(Math.abs(rect!.x)).toBeLessThan(1);
   }
 });

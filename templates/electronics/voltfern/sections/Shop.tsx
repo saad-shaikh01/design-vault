@@ -1,6 +1,7 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
 import { categories, products, link } from "../data";
+import Sort from "../components/Sort";
 import Card from "../components/Card";
 import { useStore } from "../layouts/Main";
 import s from "../site.module.css";
@@ -69,18 +70,10 @@ export default function Shop() {
           value={query}
           onChange={(e) => search(e.target.value)}
         />
-        <select
-          aria-label="Sort"
-          value={order}
-          onChange={(e) => sort(e.target.value)}
-        >
-          {["Featured", "Lowest price", "Highest price"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
+        <Sort value={order} onChange={sort} />
       </div>
       {tabs}
-      <div className={s.grid}>
+      <div className={s.grid} key={JSON.stringify([filter, query, order])}>
         {list.map((p) => (
           <Card key={p.id} p={p} />
         ))}
