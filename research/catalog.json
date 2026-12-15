@@ -1,0 +1,621 @@
+{
+  "checkedUtc": "2026-12-15",
+  "usage": "Inspiration only. No permission to reuse assets inferred.",
+  "method": "HTML and partial script-disabled 1280x800 desktop and selected 390x844 mobile renders. Board patterns are separate suggestions. Null means unverified.",
+  "boardPatterns": {
+    "P1": {
+      "curator": "Land-book",
+      "board": "https://www.pinterest.com/landbook/featured-websites/",
+      "thumbnail": "https://i.pinimg.com/236x/46/11/0a/46110a3513c1d93f28e17556d66f3e0a.jpg",
+      "observation": "Oversized type crosses industrial photography. Green and red panels mark changes of subject.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    },
+    "P2": {
+      "curator": "Land-book",
+      "board": "https://www.pinterest.com/landbook/featured-websites/",
+      "thumbnail": "https://i.pinimg.com/236x/5f/ab/0f/5fab0f1fba237e54b0db69693e8b5336.jpg",
+      "observation": "Small circular graphics and compact data panels punctuate a long, nearly black page.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    },
+    "P3": {
+      "curator": "Land-book",
+      "board": "https://www.pinterest.com/landbook/featured-websites/",
+      "thumbnail": "https://i.pinimg.com/236x/1c/55/e9/1c55e9deb1f83a318797a1588f2e75e3.jpg",
+      "observation": "Offset colour blocks border a large cream field, with a blue horizontal strip near the foot.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    },
+    "P4": {
+      "curator": "Land-book",
+      "board": "https://www.pinterest.com/landbook/featured-websites/",
+      "thumbnail": "https://i.pinimg.com/236x/1a/d0/0e/1ad00e28a04448a2d43cffef4b845501.jpg",
+      "observation": "A wide architectural photograph alternates with paired images and expansive white intervals.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    },
+    "P5": {
+      "curator": "Land-book",
+      "board": "https://www.pinterest.com/landbook/featured-websites/",
+      "thumbnail": "https://i.pinimg.com/236x/7a/33/a1/7a33a1fe90af85310b175e09af211304.jpg",
+      "observation": "A large masthead overlays campaign photography above a light product row and irregular image grid.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    },
+    "P6": {
+      "curator": "Awwwards",
+      "board": "https://www.pinterest.com/awwwards/ux-ui-mobile-design/",
+      "thumbnail": "https://i.pinimg.com/236x/f4/4d/e9/f44de9d19d226f84112796664a0a5319.jpg",
+      "observation": "Green screens alternate with white panels. Orange controls recur beside small illustrations.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    },
+    "P7": {
+      "curator": "Awwwards",
+      "board": "https://www.pinterest.com/awwwards/ux-ui-mobile-design/",
+      "thumbnail": "https://i.pinimg.com/236x/ff/2a/dc/ff2adc326c29bb615fc999b507113278.jpg",
+      "observation": "A dark photographic opener contrasts with sparse white product screens and a prominent object crop.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    },
+    "P8": {
+      "curator": "Awwwards",
+      "board": "https://www.pinterest.com/awwwards/ux-ui-mobile-design/",
+      "thumbnail": "https://i.pinimg.com/236x/8c/e6/eb/8ce6eb76f0aaf2ff661c96c9a95eabed.jpg",
+      "observation": "Two light phone layouts use dark rectangular photographs against a navy presentation field.",
+      "creator": null,
+      "pinUrl": null,
+      "originalUrl": null
+    }
+  },
+  "niches": [
+    {
+      "niche": "Digital marketing",
+      "source": "WebFX",
+      "url": "https://www.webfx.com/",
+      "observed": {
+        "html": "The header pairs aggregate client revenue with a proposal action. Service headings distinguish traffic, leads and measurement.",
+        "desktop": "Pale blue hero with a left-aligned headline and inline website field beside a blue proposal button.",
+        "mobile": "The website field and action stack below the copy. A second proposal action stays in the top row."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=digital%20marketing%20agency%20website%20design",
+      "boardPattern": "P1",
+      "proposal": {
+        "brief": "Lead with a campaign ledger. Pair one outcome with budget range, period and attribution caveat. Stack context directly under the figure on mobile.",
+        "journey": [
+          "Results",
+          "Case study",
+          "Request audit"
+        ],
+        "directions": [
+          "Campaign ledger",
+          "Channel comparison table",
+          "Local market atlas",
+          "Creative reel with annotations",
+          "Budget allocation calculator"
+        ]
+      }
+    },
+    {
+      "niche": "Web development",
+      "source": "thoughtbot",
+      "url": "https://thoughtbot.com/",
+      "observed": {
+        "html": "A named healthcare case study precedes service descriptions and product stages.",
+        "desktop": "Three staggered portrait tiles balance a white headline on a dark ground. Red buttons repeat in the header and introduction.",
+        "mobile": "The headline wraps across four lines. Portraits move below the red action."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=web%20development%20agency%20website%20design",
+      "boardPattern": "P3",
+      "proposal": {
+        "brief": "Open on a working prototype beside a short engineering decision. Move the decision above the demo on narrow screens.",
+        "journey": [
+          "Work",
+          "Technical case",
+          "Project enquiry"
+        ],
+        "directions": [
+          "Prototype split view",
+          "Release timeline",
+          "Architecture notebook",
+          "Team availability grid",
+          "Code and interface comparison"
+        ]
+      }
+    },
+    {
+      "niche": "SaaS",
+      "source": "Linear",
+      "url": "https://linear.app/",
+      "observed": {
+        "html": "Intake, Plan, Build and Review give features a workflow order.",
+        "desktop": "Dark canvas with a compact left-aligned title above a wide interface preview.",
+        "mobile": "Two actions share a row above a cropped product interface."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=saas%20website%20design",
+      "boardPattern": "P2",
+      "proposal": {
+        "brief": "Follow one task through four states using a persistent preview. Switch to labelled steps with inline screenshots on phones.",
+        "journey": [
+          "Workflow",
+          "Integration",
+          "Trial"
+        ],
+        "directions": [
+          "Workflow stepper",
+          "Interactive sample workspace",
+          "Role-specific tracks",
+          "Integration directory",
+          "Usage cost simulator"
+        ]
+      }
+    },
+    {
+      "niche": "AI products",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/",
+      "observed": {
+        "html": "Research, policy and commitments sit alongside the Claude product link. The opening statement foregrounds safety.",
+        "desktop": "Only the light masthead and navigation were useful in the partial render.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=ai%20website%20design",
+      "boardPattern": "P2",
+      "proposal": {
+        "brief": "Show a sample result with an expandable evidence trail. Keep limitations visible beside the mobile action.",
+        "journey": [
+          "Example",
+          "Evidence",
+          "Try product"
+        ],
+        "directions": [
+          "Annotated output",
+          "Model comparison lab",
+          "Research journal",
+          "Prompt recipe shelf",
+          "Privacy-first deployment diagram"
+        ]
+      }
+    },
+    {
+      "niche": "Real estate",
+      "source": "The Modern House",
+      "url": "https://themodernhouse.com/",
+      "observed": {
+        "html": "Buy and Sell coexist with Journal and Alerts. Listings include Prime, New, Featured and Past Sales groups.",
+        "desktop": "The masthead centres the wordmark between navigation groups. Main media did not resolve.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=real%20estate%20website%20design",
+      "boardPattern": "P4",
+      "proposal": {
+        "brief": "Start with a single property story and a narrow facts column. Put price and location above the mobile photo sequence.",
+        "journey": [
+          "Collection",
+          "Property",
+          "Viewing"
+        ],
+        "directions": [
+          "Editorial house tour",
+          "Map and shortlist",
+          "Neighbourhood guide",
+          "Floor-plan navigator",
+          "Sold-price archive"
+        ]
+      }
+    },
+    {
+      "niche": "Construction",
+      "source": "Turner Construction",
+      "url": "https://www.turnerconstruction.com/",
+      "observed": {
+        "html": "Subcontractors have a dedicated entry. Services distinguish planning and procurement from building and optimisation.",
+        "desktop": "The partial view showed a blue field divided by fine vertical rules below the header.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=construction%20website%20design",
+      "boardPattern": "P5",
+      "proposal": {
+        "brief": "Use a full-width build timeline and separate owner and trade routes. Collapse phases into dated disclosures on phones.",
+        "journey": [
+          "Sector",
+          "Project milestones",
+          "Tender enquiry"
+        ],
+        "directions": [
+          "Milestone timeline",
+          "Sector project matrix",
+          "Jobsite photo log",
+          "Regional capacity map",
+          "Trade onboarding checklist"
+        ]
+      }
+    },
+    {
+      "niche": "Architecture",
+      "source": "Snøhetta",
+      "url": "https://www.snohetta.com/",
+      "observed": {
+        "html": "People, Process and Projects share the navigation with discipline filters and perspectives.",
+        "desktop": "Only the sparse header with separated menu and search controls rendered clearly.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=architecture%20website%20design",
+      "boardPattern": "P4",
+      "proposal": {
+        "brief": "Index projects by material with a drawing beside each built detail. Put the material legend below each mobile image.",
+        "journey": [
+          "Material",
+          "Project",
+          "Practice"
+        ],
+        "directions": [
+          "Material index",
+          "Plan and photograph diptych",
+          "Single-building scroll",
+          "City project atlas",
+          "Chronological exhibition catalogue"
+        ]
+      }
+    },
+    {
+      "niche": "Dental clinics",
+      "source": "Bupa Dental Care",
+      "url": "https://www.bupa.co.uk/dental",
+      "observed": {
+        "html": "The help menu separates appointments, payment, insurance and claims.",
+        "desktop": "A white text panel overlaps the left side of a large portrait under layered blue navigation.",
+        "mobile": "The white panel overlaps the bottom of the photograph, followed by the introduction."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=dental%20website%20design",
+      "boardPattern": "P6",
+      "proposal": {
+        "brief": "Open with visit type and cost guidance. Keep availability links after each treatment summary on mobile.",
+        "journey": [
+          "Visit type",
+          "Fees",
+          "Appointment"
+        ],
+        "directions": [
+          "Visit selector",
+          "Family care timeline",
+          "Clinician profiles",
+          "Treatment cost table",
+          "Location availability list"
+        ]
+      }
+    },
+    {
+      "niche": "Healthcare",
+      "source": "One Medical",
+      "url": "https://www.onemedical.com/",
+      "observed": {
+        "html": "The care heading enumerates concrete needs including sleep issues and screening.",
+        "desktop": "HTML only. Desktop render unavailable.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=healthcare%20website%20design",
+      "boardPattern": "P6",
+      "proposal": {
+        "brief": "Offer an accessible service finder with care format labels. Keep telephone and accessibility details visible on mobile.",
+        "journey": [
+          "Service",
+          "Provider",
+          "Contact"
+        ],
+        "directions": [
+          "Service directory",
+          "Provider match list",
+          "Clinic map",
+          "Virtual visit walkthrough",
+          "Membership comparison"
+        ]
+      }
+    },
+    {
+      "niche": "Law firms",
+      "source": "Clifford Chance",
+      "url": "https://www.cliffordchance.com/home.html",
+      "observed": {
+        "html": "People search and region links appear alongside topical legal analysis.",
+        "desktop": "A white masthead sits above an architectural photograph with the headline low on the left.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=law%20firm%20website%20design",
+      "boardPattern": "P8",
+      "proposal": {
+        "brief": "Let a reader move from a briefing to the relevant jurisdiction and lawyer. Place the contact after the summary on phones.",
+        "journey": [
+          "Briefing",
+          "Practice",
+          "Lawyer"
+        ],
+        "directions": [
+          "Briefing front page",
+          "Jurisdiction map",
+          "Partner directory",
+          "Matter timeline",
+          "Industry regulation index"
+        ]
+      }
+    },
+    {
+      "niche": "Accounting and finance",
+      "source": "Bench",
+      "url": "https://www.bench.co/",
+      "observed": {
+        "html": "Getting started moves from a short call to a bookkeeper and ongoing updates.",
+        "desktop": "A compact checklist and green action sit opposite an illustrated chart and conversation.",
+        "mobile": "The green button spans the text column and the chart moves underneath."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=accounting%20website%20design",
+      "boardPattern": "P2",
+      "proposal": {
+        "brief": "Show a sample monthly close with deliverables and dates. Stack owner and accountant responsibilities in each mobile step.",
+        "journey": [
+          "Monthly close",
+          "Scope",
+          "Consultation"
+        ],
+        "directions": [
+          "Monthly calendar",
+          "Ledger walkthrough",
+          "Service tier comparison",
+          "Founder stories",
+          "Document preparation wizard"
+        ]
+      }
+    },
+    {
+      "niche": "Restaurants",
+      "source": "Dishoom",
+      "url": "https://www.dishoom.com/",
+      "observed": {
+        "html": "A quotation and a Bombay narrative introduce the restaurants before detailed location content.",
+        "desktop": "A centred quotation occupies a black inset on a dark canvas beneath the navigation.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=restaurant%20website%20design",
+      "boardPattern": "P7",
+      "proposal": {
+        "brief": "Pair a neighbourhood story with a daily menu. Surface hours and booking before the story on mobile.",
+        "journey": [
+          "Location",
+          "Menu",
+          "Reservation"
+        ],
+        "directions": [
+          "Neighbourhood journal",
+          "Chalkboard specials",
+          "Tasting sequence",
+          "Counter service order sheet",
+          "Courtyard event calendar"
+        ]
+      }
+    },
+    {
+      "niche": "Hotels and resorts",
+      "source": "Aman",
+      "url": "https://www.aman.com/",
+      "observed": {
+        "html": "Destination navigation and Reserve accompany seasonal experiences and wellness features.",
+        "desktop": "A centred masthead and isolated right-hand reservation control loaded. Hero imagery was missing.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=hotel%20website%20design",
+      "boardPattern": "P4",
+      "proposal": {
+        "brief": "Start with an itinerary whose nights link to rooms. Keep a compact date summary above mobile room choices.",
+        "journey": [
+          "Itinerary",
+          "Suite",
+          "Dates"
+        ],
+        "directions": [
+          "Itinerary journal",
+          "Suite comparison",
+          "Island map",
+          "Retreat schedule",
+          "Seasonal escape film"
+        ]
+      }
+    },
+    {
+      "niche": "Fashion commerce",
+      "source": "Everlane",
+      "url": "https://www.everlane.com/",
+      "observed": {
+        "html": "The empty bag offers new arrivals and best sellers alongside a shipping threshold.",
+        "desktop": "A promotional line sits to the right of a seated model within one photographic field.",
+        "mobile": "A portrait composition replaces the wide crop. The offer sits on the image near the waist."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=fashion%20website%20design",
+      "boardPattern": "P5",
+      "proposal": {
+        "brief": "Create a capsule wardrobe with shoppable outfits. Put size selection beside each item in the mobile look sequence.",
+        "journey": [
+          "Look",
+          "Garment",
+          "Bag"
+        ],
+        "directions": [
+          "Outfit editorial",
+          "Size-first catalogue",
+          "Seasonal runway",
+          "Material provenance journal",
+          "Drop countdown list"
+        ]
+      }
+    },
+    {
+      "niche": "Furniture commerce",
+      "source": "Vitsœ",
+      "url": "https://www.vitsoe.com/rw",
+      "observed": {
+        "html": "Three numbered systems precede longevity, pricing and service topics.",
+        "desktop": "A narrow text column faces a wide room photograph. Two smaller product headings begin the next row.",
+        "mobile": "The room image comes first, then the system name and description."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=furniture%20website%20design",
+      "boardPattern": "P4",
+      "proposal": {
+        "brief": "Build a room configurator with a live parts list. Switch the mobile view between room and parts with totals retained.",
+        "journey": [
+          "Room",
+          "System",
+          "Planning enquiry"
+        ],
+        "directions": [
+          "Modular configurator",
+          "Room editorial",
+          "Technical drawing index",
+          "Designer archive",
+          "Repair and spare parts finder"
+        ]
+      }
+    },
+    {
+      "niche": "Beauty and skincare",
+      "source": "Aesop",
+      "url": "https://www.aesop.com/",
+      "observed": {
+        "html": "Product headings move between ingredient positioning, gift kits and body care. The response also contains an error message.",
+        "desktop": "Incomplete media in the render. Only use the category and copy structure.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=skincare%20website%20design",
+      "boardPattern": "P5",
+      "proposal": {
+        "brief": "Organise by a short routine with texture studies and ingredient notes. Keep instructions visible below each mobile step.",
+        "journey": [
+          "Routine",
+          "Formula",
+          "Bag"
+        ],
+        "directions": [
+          "Routine sequence",
+          "Ingredient glossary",
+          "Texture gallery",
+          "Gift concierge",
+          "Refill locator"
+        ]
+      }
+    },
+    {
+      "niche": "Fitness",
+      "source": "Equinox",
+      "url": "https://www.equinox.com/",
+      "observed": {
+        "html": "Club discovery, membership and named classes sit together with training and spa options.",
+        "desktop": "A dark navigation strip sits above a full-width, warm-toned sauna photograph with a loading indicator.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=fitness%20website%20design",
+      "boardPattern": "P7",
+      "proposal": {
+        "brief": "Lead with a real weekly timetable and trainer context. Default phones to a single day with clear next-day navigation.",
+        "journey": [
+          "Class",
+          "Trainer",
+          "Visit"
+        ],
+        "directions": [
+          "Timetable",
+          "Coach film profiles",
+          "Club tour",
+          "Training programme ladder",
+          "Pass comparison"
+        ]
+      }
+    },
+    {
+      "niche": "Education",
+      "source": "edX",
+      "url": "https://www.edx.org/",
+      "observed": {
+        "html": "Browse by topic exposes disciplines including computer science, finance and leadership.",
+        "desktop": "An italic heading and orange action share the fold with two course panels and carousel controls.",
+        "mobile": "The orange action spans the intro. Course cards stack below it."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=education%20website%20design",
+      "boardPattern": "P6",
+      "proposal": {
+        "brief": "Show a learning pathway with prerequisite branches. Render prerequisites as an ordered mobile list before enrolment.",
+        "journey": [
+          "Pathway",
+          "Syllabus",
+          "Enrolment"
+        ],
+        "directions": [
+          "Prerequisite tree",
+          "Cohort calendar",
+          "Lecture sampler",
+          "Credential comparison",
+          "Instructor seminar index"
+        ]
+      }
+    },
+    {
+      "niche": "Local services",
+      "source": "Handy",
+      "url": "https://www.handy.com/",
+      "observed": {
+        "html": "Cleaning and handyman categories sit alongside a separate professional entry.",
+        "desktop": "A cyan announcement strip leads into task buttons and a row of service photos.",
+        "mobile": "The announcement says direct booking is unavailable and directs visitors to Angi. Service links form a vertical list."
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=plumbing%20website%20design",
+      "boardPattern": "P6",
+      "proposal": {
+        "brief": "Start with a job description and service area check. Show mobile quote assumptions before contact details.",
+        "journey": [
+          "Job",
+          "Estimate",
+          "Booking"
+        ],
+        "directions": [
+          "Postcode checker",
+          "Repair photo guide",
+          "Fixed-price menu",
+          "Technician schedule",
+          "Maintenance subscription planner"
+        ]
+      }
+    },
+    {
+      "niche": "Portfolio",
+      "source": "Brittany Chiang",
+      "url": "https://brittanychiang.com/",
+      "observed": {
+        "html": "A concise role statement introduces About, Experience and Projects with external profile links.",
+        "desktop": "Only a dark field loaded. Use the HTML hierarchy.",
+        "mobile": null
+      },
+      "pinterestSearch": "https://www.pinterest.com/search/pins/?q=portfolio%20website%20design",
+      "boardPattern": "P3",
+      "proposal": {
+        "brief": "Let readers browse by decisions made on a project. Pair each trade-off with an image and stack them in reading order on phones.",
+        "journey": [
+          "Project",
+          "Design decision",
+          "Contact"
+        ],
+        "directions": [
+          "Decision journal",
+          "Typographic CV",
+          "Interactive prototype shelf",
+          "Photographic contact sheet",
+          "Project timeline"
+        ]
+      }
+    }
+  ]
+}
