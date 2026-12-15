@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "DMA-002",
+  "version": "0.1.0",
+  "status": "draft",
+  "name": "Ruckus",
+  "industry": "agency",
+  "niche": "digital-marketing",
+  "styles": ["bold", "typographic", "motion"],
+  "theme": "light",
+  "layout": "full-bleed",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    {
+      "path": "/",
+      "file": "pages/Home.tsx",
+      "sections": [
+        "billboard",
+        "position",
+        "archive",
+        "offers",
+        "method",
+        "results",
+        "questions",
+        "invite"
+      ]
+    },
+    {
+      "path": "/work",
+      "file": "pages/Work.tsx",
+      "sections": []
+    },
+    {
+      "path": "/work/stride",
+      "file": "pages/Stride.tsx",
+      "sections": []
+    },
+    {
+      "path": "/work/relay",
+      "file": "pages/Relay.tsx",
+      "sections": []
+    },
+    {
+      "path": "/work/pulp",
+      "file": "pages/Pulp.tsx",
+      "sections": []
+    },
+    {
+      "path": "/services",
+      "file": "pages/Services.tsx",
+      "sections": []
+    },
+    {
+      "path": "/studio",
+      "file": "pages/Studio.tsx",
+      "sections": []
+    },
+    {
+      "path": "/brief",
+      "file": "pages/Brief.tsx",
+      "sections": []
+    }
+  ],
+  "sections": [
+    {
+      "key": "billboard",
+      "type": "hero",
+      "file": "sections/Billboard.tsx"
+    },
+    {
+      "key": "position",
+      "type": "introduction",
+      "file": "sections/Position.tsx"
+    },
+    {
+      "key": "archive",
+      "type": "portfolio",
+      "file": "sections/Archive.tsx"
+    },
+    {
+      "key": "offers",
+      "type": "services",
+      "file": "sections/Offers.tsx"
+    },
+    {
+      "key": "method",
+      "type": "process",
+      "file": "sections/Method.tsx"
+    },
+    {
+      "key": "results",
+      "type": "metrics",
+      "file": "sections/Results.tsx"
+    },
+    {
+      "key": "questions",
+      "type": "faq",
+      "file": "sections/Questions.tsx"
+    },
+    {
+      "key": "invite",
+      "type": "contact",
+      "file": "sections/Invite.tsx"
+    }
+  ],
+  "dependencies": [],
+  "sourceLicense": "owned",
+  "components": [
+    {
+      "key": "poster",
+      "section": "billboard",
+      "file": "components/Poster.tsx"
+    }
+  ]
+}

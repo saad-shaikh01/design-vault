@@ -1,0 +1,26 @@
+[
+  {
+    "path": "sheet.png",
+    "origin": "Generated with OpenAI ImageGen for Ruckus",
+    "author": "DesignVault via ImageGen",
+    "license": "OpenAI output terms, project use and redistribution",
+    "clientUse": true,
+    "redistribute": true
+  },
+  {
+    "path": "anton.ttf",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/anton",
+    "author": "The Anton Project Authors",
+    "license": "SIL Open Font License 1.1 (OFL.txt)",
+    "clientUse": true,
+    "redistribute": true
+  },
+  {
+    "path": "OFL.txt",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/anton",
+    "author": "The Anton Project Authors",
+    "license": "SIL Open Font License 1.1 (OFL.txt)",
+    "clientUse": true,
+    "redistribute": true
+  }
+]

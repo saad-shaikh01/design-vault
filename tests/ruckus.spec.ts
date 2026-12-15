@@ -1,0 +1,23 @@
+import { test, expect } from "@playwright/test";
+test("Ruckus mobile campaign journey and local brief", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/preview/DMA-002");
+  await page.getByLabel("Next campaign").press("Enter");
+  await page.getByRole("link", { name: /Featured work.*Relay/i }).click();
+  await expect(page).toHaveURL(/work\/relay$/);
+  await page.getByRole("navigation").getByText("Work").click();
+  await page.getByRole("button", { name: "Drinks" }).click();
+  await expect(page.locator("[data-section=archive] a")).toHaveCount(1);
+  await page.getByText("Services", { exact: true }).first().click();
+  await page.locator("summary").first().click();
+  await expect(page.getByText("Find the tension")).toBeVisible();
+  await page.getByText("Studio", { exact: true }).click();
+  await page.getByRole("button", { name: "Learn" }).click();
+  await expect(page.getByText(/holdout data/)).toBeVisible();
+  await page.getByText(/Start a project/).click();
+  await page.getByLabel("Brand").fill("North");
+  await page.getByLabel(/What should/).fill("Increase attendance");
+  const download = page.waitForEvent("download", { timeout: 5000 });
+  await page.getByRole("button", { name: /Download brief/ }).click();
+  expect((await download).suggestedFilename()).toBe("ruckus-brief.txt");
+});
