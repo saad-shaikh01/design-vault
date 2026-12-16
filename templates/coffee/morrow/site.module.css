@@ -142,7 +142,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: #efb693;
+  background: radial-gradient(
+    ellipse at 58% 39%,
+    #fff0d7,
+    #edbc98 69%,
+    #bb7652
+  );
   opacity: var(--warm, 0);
 }
 .scene,
@@ -175,7 +180,7 @@
   justify-content: space-between;
   font-size: min(11.1vw, 20svh);
   padding-inline: 4vw;
-  letter-spacing: -0.079em;
+  letter-spacing: -0.065em;
 }
 .title em {
   font-style: normal;
@@ -551,7 +556,7 @@
   z-index: 1;
 }
 .scene[data-chapter="3"] .copy {
-  background: #f8edda;
+  background: transparent;
   border-radius: 20px;
   padding: 18px;
 }
@@ -621,5 +626,73 @@
   .copy {
     border-radius: 15px;
     background: radial-gradient(ellipse, #f8edda 38%, transparent 76%);
+  }
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    #69331440,
+    transparent 25% 29%,
+    #80380812 32%,
+    transparent 39% 72%,
+    #54230c18 81%,
+    transparent 86%
+  );
+  mix-blend-mode: multiply;
+  transform: translateX(calc(var(--travel, 0) * -6%));
+}
+.seal,
+.progress {
+  opacity: clamp(0, 10 - var(--travel, 0) * 12, 1);
+}
+@media (min-width: 760px) and (aspect-ratio > 1/1) {
+  .scene[data-chapter="1"] .title h2 {
+    font-size: min(9.6vw, 15svh);
+  }
+  .scene[data-chapter="2"] .title h2 {
+    display: block;
+    font-size: min(9vw, 14svh);
+  }
+  .scene[data-chapter="2"] .title em {
+    display: block;
+    font-size: min(31vw, 49svh);
+    opacity: 0.25;
+    margin-left: -0.05em;
+  }
+  .scene[data-chapter="2"] .copy {
+    top: 67%;
+  }
+  .scene[data-chapter="3"] .copy {
+    padding: 0;
+    top: 56%;
+    width: 21%;
+  }
+  .scene[data-chapter="4"] .copy {
+    top: auto;
+    bottom: 4%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    text-align: center;
+  }
+  .scene[data-chapter="4"] .copy p,
+  .scene[data-chapter="4"] small {
+    display: none;
+  }
+  .scene[data-chapter="4"] .title h2 {
+    font-size: min(9vw, 13svh);
+  }
+}
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .stage canvas {
+    mask-image: linear-gradient(
+      transparent 16%,
+      black 25% 68%,
+      transparent 81%
+    );
   }
 }

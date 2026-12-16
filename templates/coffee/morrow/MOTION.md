@@ -9,8 +9,8 @@ Use Blender Cycles transparent plates under a fixed orthographic camera, with HT
 | 0–16%   | 0–1.5s   | Split display type brackets an open glass hopper. Accelerate roasted beans into its pile as lettering rises.                          |
 | 16–36%  | 1.5–3s   | Track down the charcoal mill. Pull the two casings sideways revealing brass and steel. Stretch grounds down into the following plane. |
 | 36–61%  | 3–6s     | Peach light. Bring fluted cone up to center, introduce a curved spout from right, exchange dry grounds for a narrow water arc.        |
-| 61–82%  | 6–8s     | Follow amber thread to glazed cup. Dark liquid wave rises behind the cup.                                                           |
-| 82–100% | 8–10s    | Clear to morning cream. Hold cup between two roast packs, resolve to shop link.                                                       |
+| 61–82%  | 6–8s     | Follow amber thread to glazed cup. Concentric ripples mark the impact.                                                           |
+| 82–100% | 8–10s    | Clear to morning cream. Fan three roast packs behind the cup, resolve to shop link.                                                       |
 
 On portrait screens lift type above the action, narrow the split and shorten travel. Map positions to normalized sticky travel with smoothstep ramps. No elapsed time or playback.
 

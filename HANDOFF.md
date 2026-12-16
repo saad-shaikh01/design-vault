@@ -25,3 +25,5 @@ Voltfern review pass added custom keyboard sorting, animated result changes, scr
 Draft 0.1.0 pending Saad’s review at /preview/COF-001. Eight routes including a scroll-controlled Blender and Canvas coffee ritual, roast filter, finder, three coffees, brew calculator and local bag. Fictional US store. Saving the list does not place an order. Read templates/coffee/morrow/DESIGN.md and MOTION.md. Editable Blender source lives in animations/studio.py in the repository.
 
 Verified discovery, validation, lint, TypeScript, nine unit tests, fourteen Playwright tests, vault and standalone production builds, and responsive Chromium checks from 320 to 2560 px. Desktop frame pacing varied. See MOTION.md for measurements. No capture archive committed.
+
+Homepage revision for COF-001 (draft) adds a tapered pour, impact ripples, portrait-specific timing and a three-roast finale. Retains the Blender plates and procedural Canvas rendering.

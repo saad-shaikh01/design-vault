@@ -8,6 +8,7 @@ const parts = [
   "cone",
   "spout",
   "cup",
+  "noon",
   "dawn",
   "dusk",
 ] as const;
@@ -46,7 +47,7 @@ export function direct(root: HTMLElement) {
     frame = 0;
     const w = stage.clientWidth,
       h = stage.clientHeight,
-      phone = w < 760 || w / h < 1;
+      phone = w < 760 || w / h <= 1;
     const p =
       reduce.matches || root.dataset.failed
         ? 0
@@ -63,12 +64,12 @@ export function direct(root: HTMLElement) {
     }
     const stops = [0, 0.135, 0.338, 0.609, 0.818, 1.2];
     scenes.forEach((el, i) => {
-      const enter = i ? ramp(stops[i], stops[i] + 0.071) : 1,
-        leave = ramp(stops[i + 1], stops[i + 1] + 0.071);
-      const opacity = enter - leave;
+      const enter = i ? ramp(stops[i], stops[i] + 0.05) : 1,
+        leave = ramp(stops[i + 1], stops[i + 1] + 0.05);
+      const opacity = clamp(2 * (enter - leave) - 1);
       el.style.opacity = String(opacity);
       el.style.transform = "translateY(" + (1 - enter - leave) * 22 + "%)";
-      el.inert = opacity < 0.5;
+      el.inert = enter - leave <= 0.5;
       el.setAttribute("aria-hidden", String(el.inert));
     });
     stage.style.setProperty("--travel", String(p));
@@ -94,7 +95,7 @@ export function direct(root: HTMLElement) {
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.clearRect(0, 0, w, h);
     const x = w / 2,
-      side = Math.min(phone ? w * 1.03 : w * 0.74, h * (phone ? 0.56 : 0.94));
+      side = Math.min(phone ? w * 1.23 : w * 0.76, h * (phone ? 0.57 : 1.04));
     function plate(key: Part, cx: number, cy: number, size: number, angle = 0) {
       if (cy + size / 2 < 0 || cy - size / 2 > h) return;
       c.save();
@@ -103,9 +104,9 @@ export function direct(root: HTMLElement) {
       c.drawImage(images.get(key)!, -size / 2, -size / 2, size, size);
       c.restore();
     }
-    function shadow(y: number, width: number, opacity: number) {
+    function shadow(y: number, width: number, opacity: number, cx = x) {
       c.save();
-      c.translate(x, y);
+      c.translate(cx, y);
       c.scale(width, width * 0.105);
       const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
       g.addColorStop(0, "rgba(56,22,8," + opacity + ")");
@@ -114,22 +115,32 @@ export function direct(root: HTMLElement) {
       c.fillRect(-1, -1, 2, 2);
       c.restore();
     }
-    const center = h * (phone ? 0.467 : 0.54);
+    const center = h * (phone ? 0.475 : 0.54);
     const mill =
       center +
       side * (0.092 - 0.24 * ramp(0, 0.235)) -
-      h * 1.04 * ramp(0.24, 0.426);
-    const split = side * (phone ? 0.132 : 0.165) * ramp(0.112, 0.26);
+      h * 1.04 * ramp(phone ? 0.27 : 0.24, 0.426);
+    const split = side * (phone ? 0.112 : 0.145) * ramp(0.112, 0.26);
+    // Keep the receiving vessel in view while the camera follows the pour.
+    const descent = ramp(0.55, 0.735);
+    const reveal = ramp(0.815, 0.942);
     const cone =
-      center + h * (0.99 * (1 - ramp(0.248, 0.456)) - 0.98 * ramp(0.55, 0.76));
+      center +
+      h * (1 - ramp(phone ? 0.205 : 0.222, phone ? 0.394 : 0.438)) -
+      side * 0.39 * descent -
+      h * ramp(0.711, 0.814);
     const cup =
-      center + h * (0.93 * (1 - ramp(0.56, 0.79)) + 0.08 * ramp(0.79, 1));
+      center +
+      side *
+        (0.27 - 0.22 * ramp(0.71, 0.814) + (phone ? 0.13 : 0.04) * reveal) +
+      h * 0.86 * (1 - ramp(0.55, 0.704));
+    shadow(cone + side * 0.239, side * 0.37, 0.34 * (1 - descent));
     shadow(mill + side * 0.43, side * 0.39, 0.45 * (1 - ramp(0.07, 0.22)));
     plate("mill", x, mill, side);
     plate("left", x - split, mill, side);
     plate("right", x + split, mill, side);
     if (p < 0.235) {
-      for (let i = 0; i < 34; i++) {
+      for (let i = 0; i < 65; i++) {
         const time = (i * 0.618034 + p * 6) % 1;
         const dx = Math.sin(i * 272.3) * (0.167 - 0.053 * time);
         const y =
@@ -145,7 +156,7 @@ export function direct(root: HTMLElement) {
       const top = mill + 0.305 * side,
         end = cone - 0.15 * side;
       c.fillStyle = "#502715";
-      for (let i = 0; i < (phone ? 420 : 940); i++) {
+      for (let i = 0; i < (phone ? 1600 : 3000); i++) {
         const t = (i * 0.618 + p * 5) % 1;
         const y = top + (end - top) * t * t;
         if (
@@ -156,11 +167,11 @@ export function direct(root: HTMLElement) {
         const dx =
           (Math.sin(i * i * 9.17) * 0.52 + Math.cos(i * 71.14) * 0.48) *
             (0.032 + 0.055 * t) +
-          0.013 * Math.sin(20 * t + p * 54);
+          0.021 * Math.sin(14 * t + p * 54);
         c.fillRect(
           x + side * dx,
           y,
-          side * (0.002 + (i % 4) * 0.001),
+          side * (0.0025 + (i % 5) * 0.0011),
           side * 0.004,
         );
       }
@@ -185,47 +196,73 @@ export function direct(root: HTMLElement) {
         c.stroke();
       }
     }
-    if (p > 0.575 && p < 0.84) {
-      const top = cone + side * 0.225,
-        bot = cup - side * 0.138;
-      c.fillStyle = "#73300d";
-      c.fillRect(
-        x - side * 0.008,
-        top + (bot - top) * ramp(0.765, 0.84),
-        side * 0.016,
-        (bot - top) * (ramp(0.575, 0.68) - ramp(0.765, 0.84)),
-      );
+    // Fan the bags out from behind the cup, away from the shop link.
+    const scale = phone ? 0.74 : 0.84;
+    if (reveal > 0) {
+      c.globalAlpha = reveal;
+      for (const sign of [0, -1, 1]) {
+        const bx = x + sign * Math.min(w * 0.31, side * 0.303) * reveal;
+        const by = cup - side * (sign ? 0.155 : 0.243) * reveal;
+        shadow(by + side * 0.21, side * 0.19, 0.3, bx);
+        plate(
+          sign === 0 ? "noon" : sign < 0 ? "dawn" : "dusk",
+          bx,
+          by,
+          side * (phone ? 0.43 : 0.5),
+          sign * reveal * 0.13,
+        );
+      }
+      c.globalAlpha = 1;
     }
-    if (p > 0.68 && p < 0.926) {
-      const level = h * (1.1 - 0.64 * Math.sin((Math.PI * (p - 0.68)) / 0.246));
-      for (let j = 0; j < 3; j++) {
+    shadow(cup + scale * 0.244 * side, side * 0.48, 0.48);
+    plate("cup", x, cup, side * scale);
+    if (p > 0.575 && p < 0.808) {
+      const start = cone + side * 0.222;
+      const surface = cup - side * scale * 0.156;
+      const reach = ramp(0.575, 0.663);
+      const end = start + (surface - start) * reach;
+      const phase = p * 208;
+      const width = side * 0.012 * (1 - ramp(0.731, 0.776));
+      if (width > 0) {
+        const coffee = c.createLinearGradient(x - width, 0, x + width, 0);
+        ["#411708", "#a54713", "#e69b4a", "#73300d", "#351207"].forEach(
+          (color, i) => coffee.addColorStop(i / 4, color),
+        );
+        c.fillStyle = coffee;
         c.beginPath();
-        c.moveTo(0, h);
-        for (let i = 0; i <= w + 5; i += 5)
-          c.lineTo(
-            i,
-            level +
-              h *
-                (j * 0.034 +
-                  0.046 * Math.sin((i / w) * 7 + p * 39 + j * 0.6) +
-                  0.016 * Math.sin((i / w) * 14 - p * 23)),
-          );
-        c.lineTo(w, h);
-        c.fillStyle = ["#cd8247", "#8d3d18", "#40190d"][j];
+        for (const sign of [-1, 1]) {
+          for (let i = 0; i <= 64; i++) {
+            const t = sign < 0 ? i / 64 : 1 - i / 64;
+            const r =
+              width * (1.1 - 0.66 * t + 0.12 * Math.cos(phase - t * 19));
+            c.lineTo(
+              x + sign * r + width * 0.24 * Math.sin(phase - t * 8),
+              start + (end - start) * t,
+            );
+          }
+        }
         c.fill();
       }
+      for (let i = 0; i < 3; i++) {
+        const t = (i / 3 + p * 19) % 1;
+        c.strokeStyle =
+          "rgba(255,212,143," +
+          0.82 * (1 - t) * ramp(0.65, 0.68) * (1 - ramp(0.765, 0.808)) +
+          ")";
+        c.lineWidth = side * 0.0018;
+        c.beginPath();
+        c.ellipse(
+          x,
+          surface,
+          side * t * 0.091,
+          side * t * 0.013,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        c.stroke();
+      }
     }
-    const reveal = ramp(0.818, 1);
-    shadow(cup + 0.21 * side, side * 0.53, 0.42);
-    for (const sign of [-1, 1])
-      plate(
-        sign < 0 ? "dawn" : "dusk",
-        x + sign * (w * (1 - reveal) + side * (phone ? 0.309 : 0.353)),
-        cup - side * 0.075,
-        side * (phone ? 0.49 : 0.568),
-        sign * 0.13,
-      );
-    plate("cup", x, cup, side * (phone ? 0.74 : 0.84));
   }
   const observer = new ResizeObserver(schedule);
   observer.observe(root);
