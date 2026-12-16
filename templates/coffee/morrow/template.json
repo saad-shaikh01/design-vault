@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "COF-001",
+  "version": "0.1.0",
+  "status": "draft",
+  "name": "Morrow",
+  "industry": "coffee",
+  "niche": "specialty-roaster",
+  "styles": ["cinematic", "editorial"],
+  "theme": "light",
+  "layout": "storefront",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    { "path": "/", "file": "pages/Home.tsx", "sections": ["ritual"] },
+    { "path": "/shop", "file": "pages/Shop.tsx", "sections": ["collection"] },
+    { "path": "/finder", "file": "pages/Finder.tsx", "sections": ["taste"] },
+    { "path": "/brew", "file": "pages/Brew.tsx", "sections": ["recipe"] },
+    { "path": "/bag", "file": "pages/Bag.tsx", "sections": ["order"] },
+    { "path": "/dawn", "file": "pages/Dawn.tsx", "sections": ["roast"] },
+    { "path": "/noon", "file": "pages/Noon.tsx", "sections": ["roast"] },
+    { "path": "/dusk", "file": "pages/Dusk.tsx", "sections": ["roast"] }
+  ],
+  "sections": [
+    { "key": "ritual", "type": "ritual", "file": "sections/Ritual.tsx" },
+    { "key": "collection", "type": "collection", "file": "sections/Store.tsx" },
+    { "key": "taste", "type": "taste", "file": "sections/Store.tsx" },
+    { "key": "recipe", "type": "recipe", "file": "sections/Store.tsx" },
+    { "key": "order", "type": "order", "file": "sections/Store.tsx" },
+    { "key": "roast", "type": "roast", "file": "sections/Store.tsx" }
+  ],
+  "dependencies": ["lucide-react"],
+  "sourceLicense": "owned",
+  "components": [
+    { "key": "product", "file": "sections/Store.tsx", "section": "collection" }
+  ]
+}

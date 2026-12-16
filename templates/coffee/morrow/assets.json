@@ -1,0 +1,98 @@
+[
+  {
+    "path": "OFL.txt",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/fraunces",
+    "author": "Fraunces Project Authors",
+    "license": "SIL OFL 1.1",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "bean.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "cone.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "cup.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "dawn.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "dusk.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "fraunces.ttf",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/fraunces",
+    "author": "Fraunces Project Authors",
+    "license": "SIL OFL 1.1",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "left.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "mill.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "right.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "spout.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "noon.webp",
+    "origin": "Original Blender model, animations/studio.py",
+    "author": "DesignVault",
+    "license": "Owned",
+    "redistribute": true,
+    "clientUse": true
+  }
+]

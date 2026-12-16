@@ -19,3 +19,9 @@ Draft pending Saad’s review at /preview/ELE-001. First electronics entry, inde
 Checked metadata and discovery, lint, TypeScript, nine unit tests, production build, nine Playwright tests, image decoding and all routes at 320, 390, 768, 1024, 1440 and 1920px. No captures, standalone export or AI archive commissioned. Keep draft and wait for review.
 
 Voltfern review pass added custom keyboard sorting, animated result changes, scroll and control feedback, and a full-width desktop stage. See AGENTS.md for the ongoing interaction and wide-screen review requirements. ELE-001 remains draft.
+
+## Coffee · COF-001 Morrow
+
+Draft 0.1.0 pending Saad’s review at /preview/COF-001. Eight routes including a scroll-controlled Blender and Canvas coffee ritual, roast filter, finder, three coffees, brew calculator and local bag. Fictional US store. Saving the list does not place an order. Read templates/coffee/morrow/DESIGN.md and MOTION.md. Editable Blender source lives in animations/studio.py in the repository.
+
+Verified discovery, validation, lint, TypeScript, nine unit tests, fourteen Playwright tests, vault and standalone production builds, and responsive Chromium checks from 320 to 2560 px. Desktop frame pacing varied. See MOTION.md for measurements. No capture archive committed.
