@@ -25,6 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
           DesignVault
         </Link>
         <Link href="/explore">Explorer</Link>
+        <Link href="/studio">Client Studio</Link>
         <span>
           <i /> Local library
         </span>

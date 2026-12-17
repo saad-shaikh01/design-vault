@@ -280,3 +280,4 @@
     display: none;
   }
 }
+.vault header a:nth-child(3){font-size:14px;letter-spacing:0;color:#305aea}@media(max-width:520px){.vault header{padding:0 3%;gap:8px}.vault header a:first-child{font-size:17px}.vault header a:nth-child(2){margin-left:0}.vault header a:nth-child(3){font-size:12px}}
