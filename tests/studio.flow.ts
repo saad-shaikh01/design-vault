@@ -1,3 +1,4 @@
+import { unzipSync, strFromU8 } from "fflate";
 import { test, expect } from "@playwright/test";
 const owner = {
   username: "owner",
@@ -34,6 +35,8 @@ test("import → generate → pitch → outreach → client approval → revoke"
     .getByRole("button", { name: /North Place/ })
     .click({ timeout: 8000 });
   await click("Website");
+  await expect(page.getByLabel("Copy provider")).toHaveValue("local");
+  await expect(page.getByText("Download Codex brief ZIP")).toBeVisible();
   await click("Generate website");
   await expect(
     page
@@ -57,6 +60,20 @@ test("import → generate → pitch → outreach → client approval → revoke"
     .getAttribute("href");
   await click("Outreach");
   await expect(page.getByLabel("Message")).toHaveValue(/North Place/);
+  const pack = unzipSync(
+    new Uint8Array(
+      await (
+        await request.get("/api/studio?id=" + l.id + "&codex=1", {
+          headers: auth,
+        })
+      ).body(),
+    ),
+  );
+  expect(strFromU8(pack["brief.json"])).toContain("North Place");
+  expect(strFromU8(pack["START-HERE.md"])).toContain("separate client folder");
+  expect(pack["draft/index.html"]).toBeDefined();
+  for (const entry of Object.values(pack))
+    expect(strFromU8(entry)).not.toContain(url!.split("/").pop()!);
   await click("Record as sent");
   await expect(page.getByText(/Contacted ·/)).toBeVisible();
   await client.goto(url!);
@@ -149,4 +166,16 @@ test("existing site comparison, batch generation and opt-out", async ({
   await expect(client.getByText(/Your preference is saved/)).toBeVisible();
   expect((await request.get(url + "/home")).status()).toBe(404);
   await client.close();
+});
+
+test("local workspace lists providers, quota info and dataset input", async ({
+  page,
+}) => {
+  await page.context().setHTTPCredentials(owner);
+  await page.goto("/studio");
+  await page.getByRole("button", { name: "Discover" }).click();
+  await expect(page.getByLabel("Dataset ID")).toBeVisible();
+  await page.getByRole("button", { name: "API usage" }).click();
+  await expect(page.getByText("Local Lighthouse")).toBeVisible();
+  await expect(page.getByText("Google Places")).toBeVisible();
 });

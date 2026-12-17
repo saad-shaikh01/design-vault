@@ -1,3 +1,4 @@
+import { reserve } from "./usage";
 import { z } from "zod";
 import { profile } from "./model";
 export function csv(source: string) {
@@ -54,6 +55,7 @@ export async function discover(data: unknown) {
   const key = process.env.GOOGLE_PLACES_KEY;
   if (!key) throw Error("Configure GOOGLE_PLACES_KEY or import a CSV");
   const q = query.parse(data);
+  const done = reserve("places");
   const res = await fetch(
     "https://places.googleapis.com/v1/places:searchText",
     {
@@ -77,6 +79,7 @@ export async function discover(data: unknown) {
         res.status +
         "). Check billing and key restrictions.",
     );
+  done();
   const { places = [] } = (await res.json()) as {
     places?: {
       id: string;

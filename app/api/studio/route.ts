@@ -1,3 +1,7 @@
+import { provider, available, pitchCopy } from "../../../lib/studio/ai";
+import { usage } from "../../../lib/studio/usage";
+import { apifyConfig, dataset, task } from "../../../lib/studio/apify";
+import { codexPack } from "../../../lib/studio/codex";
 import { z } from "zod";
 import { operator } from "../../../lib/studio/auth";
 import {
@@ -43,18 +47,26 @@ const fail = (e: unknown) => {
         : "Operation unavailable. Check server configuration and dependencies.";
   return json({ error }, 400);
 };
-function state(message = "", id = "", results?: unknown) {
+function state(
+  message = "",
+  id = "",
+  results?: unknown,
+  source = "Google Maps",
+) {
   return json({
     leads: all(),
     references,
     providers: {
       places: !!process.env.GOOGLE_PLACES_KEY,
-      ai: !!process.env.OPENAI_API_KEY,
+      engines: available(),
+      apify: apifyConfig(),
     },
     sender: process.env.STUDIO_SENDER || "Saad",
     message,
     id,
     results,
+    source,
+    usage: usage(),
   });
 }
 export async function GET(r: Request) {
@@ -78,11 +90,17 @@ export async function GET(r: Request) {
           l.demo.art ? "/api/studio?id=" + id + "&asset=" + l.demo.art : "",
         ),
       );
-    if (q.has("zip")) {
-      const res = response(new Uint8Array(portable(l)), "application/zip");
+    if (q.has("zip") || q.has("codex")) {
+      const pack = q.has("codex");
+      const res = response(
+        new Uint8Array(pack ? codexPack(l) : portable(l)),
+        "application/zip",
+      );
       res.headers.set(
         "Content-Disposition",
-        'attachment; filename="website.zip"',
+        pack
+          ? 'attachment; filename="codex-brief.zip"'
+          : 'attachment; filename="website.zip"',
       );
       return res;
     }
@@ -95,6 +113,7 @@ const text = z.string().trim().min(1).max(3000);
 const options = z.object({
   reference: z.string().default(""),
   style: z.enum(["Auto", "Editorial", "Minimal", "Bold"]).default("Auto"),
+  engine: provider.optional(),
   ai: z.boolean().default(false),
 });
 export async function POST(r: Request) {
@@ -109,6 +128,28 @@ export async function POST(r: Request) {
       ? Object.fromEntries(form)
       : await input.json();
     const op = text.parse(b.op);
+    if (op === "apifyRead") {
+      const page = await dataset(b);
+      return state(
+        page.results.length +
+          " valid businesses in " +
+          page.total +
+          " rows. Review before saving.",
+        "",
+        page.results,
+        "Apify",
+      );
+    }
+    if (op === "apifyRun" || op === "apifyStatus") {
+      if (op === "apifyRun" && b.confirmed !== true)
+        throw Error("Confirm the configured task and its potential costs");
+      const run = await task(op === "apifyRun");
+      return state("Apify · " + run.status);
+    }
+    if (op === "apifyImport") {
+      const ids = add(z.array(profile).min(1).max(100).parse(b.rows));
+      return state(ids.length + " added. Existing matches skipped.");
+    }
     if (op === "discover")
       return state("Review matches before adding them.", "", await discover(b));
     if (op === "import" || op === "create") {
@@ -137,6 +178,21 @@ export async function POST(r: Request) {
     const l = get(z.uuid().parse(b.id));
     if (l.version !== Number(b.version))
       throw Error("Record changed. Refresh before editing.");
+    if (op === "rewrite") {
+      const engine = provider.parse(b.engine);
+      if (
+        engine === "local" ||
+        l.blocked ||
+        !l.share ||
+        l.share.expires <= Date.now()
+      )
+        throw Error("Select an active pitch and a model");
+      const channel = z.enum(channels).parse(b.channel);
+      return json({
+        ...(await pitchCopy(engine, l.share, channel)),
+        usage: usage(),
+      });
+    }
     if (op === "delete") {
       remove(l);
       return state("Deleted");
@@ -164,8 +220,12 @@ export async function POST(r: Request) {
       delete l.share;
       log(l, op === "block" ? "Do not contact" : "Link revoked");
     } else if (op === "audit") {
-      l.audit = await audit(l.id, l.profile.website);
-      log(l, "PageSpeed audit recorded");
+      const local = b.engine === "lighthouse";
+      l.audit = await audit(l.id, l.profile.website, local);
+      log(
+        l,
+        local ? "Local Lighthouse audit recorded" : "PageSpeed audit recorded",
+      );
     } else if (op === "findings") {
       l.audit ??= {
         url: l.profile.website,
@@ -206,7 +266,12 @@ export async function POST(r: Request) {
     } else if (op === "generate") {
       if (l.blocked) throw Error("Contact excluded");
       const o = options.parse(b);
-      await generate(l, o.reference, o.style, o.ai);
+      await generate(
+        l,
+        o.reference,
+        o.style,
+        o.engine ?? (o.ai ? "openai" : "local"),
+      );
     } else if (op === "edit" && l.demo) {
       Object.assign(l.demo, copy.parse(b), {
         accent: z

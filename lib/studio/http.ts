@@ -27,7 +27,7 @@ export function localPost(r: Request) {
   )
     throw Error("Origin mismatch");
 }
-export async function limited(r: Request, max = 5_000_000) {
+export async function limited(r: Request | Response, max = 5_000_000) {
   const reader = r.body?.getReader();
   if (!reader) throw Error("Empty request");
   const parts: Uint8Array[] = [];

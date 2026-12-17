@@ -1,4 +1,12 @@
 "use client";
+import {
+  UsagePanel,
+  Engine,
+  Apify,
+  Review,
+  type Usage,
+  type Providers,
+} from "./integrations";
 import Link from "next/link";
 import { useState, useEffect, type FormEvent } from "react";
 import {
@@ -14,6 +22,7 @@ import {
   Compass,
   Filter,
   FileUp,
+  Gauge,
 } from "lucide-react";
 import {
   score,
@@ -29,7 +38,9 @@ import "./studio.css";
 type Result = Profile & { map: string; address: string };
 type Data = {
   leads: Lead[];
-  providers: { ai: boolean; places: boolean };
+  providers: Providers;
+  usage: Usage;
+  source: string;
   references: typeof references;
   sender: string;
   results?: Result[];
@@ -43,6 +54,7 @@ const sections = [
   "Add leads",
   "Follow-ups",
   "Analytics",
+  "API usage",
 ];
 const tabs = ["Profile", "Audit", "Website", "Pitch", "Outreach", "Project"];
 const fields = (event: FormEvent<HTMLFormElement>) => {
@@ -383,8 +395,13 @@ function Inbox({
 }
 function Discover({ run, data }: { run: Run; data: Data }) {
   const [pick, setPick] = useState<Result>();
+  const action: Run = (op, input) => {
+    setPick(undefined);
+    return run(op, input);
+  };
   return (
     <>
+      <Apify config={data.providers.apify} run={action} />
       <section>
         <h2>Search Google Maps</h2>
         <p>
@@ -430,22 +447,13 @@ function Discover({ run, data }: { run: Run; data: Data }) {
         </form>
       </section>
       {data.results && (
-        <section>
-          <h2>Google Maps · {data.results.length} matches</h2>
-          {data.results.map((p) => (
-            <div className="line" key={p.placeId}>
-              <div>
-                <a href={p.map} target="_blank" rel="noreferrer">
-                  {p.name} ↗
-                </a>
-                <p>
-                  {p.address} · {p.rating} ★ · {p.reviews} reviews
-                </p>
-              </div>
-              <button onClick={() => setPick(p)}>Review</button>
-            </div>
-          ))}
-        </section>
+        <Review
+          rows={data.results}
+          source={data.source}
+          run={action}
+          key={JSON.stringify(data.results)}
+          review={(i) => setPick(data.results![i])}
+        />
       )}
       {pick && (
         <section>
@@ -454,7 +462,7 @@ function Discover({ run, data }: { run: Run; data: Data }) {
             Only retain independently verified information you have rights to
             use.
           </p>
-          <ProfileForm key={pick.placeId} p={pick} run={run} />
+          <ProfileForm key={JSON.stringify(pick)} p={pick} run={run} />
         </section>
       )}
     </>
@@ -539,6 +547,7 @@ function ShareLink({ url }: { url: string }) {
   );
 }
 function Outreach({
+  providers,
   l,
   run,
   origin,
@@ -548,9 +557,56 @@ function Outreach({
   run: Run;
   origin: string;
   sender: string;
+  providers: Providers;
 }) {
   const [channel, set] = useState("Email");
   const msg = draft(l, channel, origin, sender);
+  const [working, spin] = useState(false),
+    [problem, report] = useState("");
+  async function rewrite(e: FormEvent<HTMLFormElement>) {
+    const { engine } = fields(e);
+    report("");
+    if (engine === "local") {
+      edit(msg.body);
+      title(msg.subject);
+      return;
+    }
+    spin(true);
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          op: "rewrite",
+          id: l.id,
+          version: l.version,
+          engine,
+          channel,
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw Error(result.error || "Check provider settings");
+      title(result.subject);
+      const hello =
+        "Hi " +
+        (l.share!.profile.contact || l.share!.profile.name + " team") +
+        ",";
+      const end = ["Call", "Video"].includes(channel)
+        ? ""
+        : "\n\n" +
+          origin +
+          "/p/" +
+          l.share!.token +
+          "\n\n" +
+          sender +
+          "\nIf you prefer no follow-up, just let me know.";
+      edit(hello + "\n\n" + result.body + end);
+    } catch (err) {
+      report(err instanceof Error ? err.message : "Draft failed");
+    } finally {
+      spin(false);
+    }
+  }
   const [body, edit] = useState(msg.body);
   const [subject, title] = useState(msg.subject);
   const email = l.profile.email;
@@ -565,10 +621,13 @@ function Outreach({
       <label>
         Channel
         <select
+          disabled={working}
           value={channel}
           onChange={(e) => {
             set(e.target.value);
-            edit(draft(l, e.target.value, origin, sender).body);
+            const next = draft(l, e.target.value, origin, sender);
+            edit(next.body);
+            title(next.subject);
           }}
         >
           {channels.map((k) => (
@@ -576,6 +635,13 @@ function Outreach({
           ))}
         </select>
       </label>
+      <form className="split" onSubmit={rewrite}>
+        <Engine providers={providers} />
+        <button disabled={working}>
+          {working ? "Drafting…" : "Generate message"}
+        </button>
+      </form>
+      {problem && <p role="alert">{problem}</p>}
       <label>
         Subject
         <input value={subject} onChange={(e) => title(e.target.value)} />
@@ -778,7 +844,13 @@ function Business({
                   <a target="_blank" rel="noreferrer" href={p.website}>
                     {p.website}
                   </a>
-                  <button className="primary" onClick={() => run("audit")}>
+                  <button
+                    className="primary"
+                    onClick={() => run("audit", { engine: "lighthouse" })}
+                  >
+                    Run local Lighthouse
+                  </button>
+                  <button onClick={() => run("audit")}>
                     Run PageSpeed audit
                   </button>
                 </div>
@@ -790,7 +862,8 @@ function Business({
               )}
               <p>
                 A new run replaces previous findings and screenshots. Only audit
-                public pages.
+                public pages. Local mode uses sandboxed Chromium for public
+                HTTPS pages. PageSpeed sends the URL to Google.
               </p>
               <div className="split">
                 {["mobile", "desktop"].map((device) => {
@@ -843,7 +916,7 @@ function Business({
                 className="split"
                 onSubmit={(e) => {
                   const v = fields(e);
-                  run("generate", { ...v, ai: !!v.ai });
+                  run("generate", v);
                 }}
               >
                 <label>
@@ -863,19 +936,19 @@ function Business({
                   items={["Auto", "Editorial", "Bold", "Minimal"]}
                   value={d?.style}
                 />
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    name="ai"
-                    disabled={!data.providers.ai}
-                  />
-                  AI copy {data.providers.ai ? "" : "· key required"}
-                </label>
+                <Engine providers={data.providers} />
                 <button className="primary" disabled={l.blocked}>
                   {d ? "Regenerate draft" : "Generate website"}
                 </button>
               </form>
               <Upload run={run} kind="art" />
+              <div className="line">
+                <a href={src + "&codex=1"}>Download Codex brief ZIP</a>
+                <small>
+                  Includes business contacts and available evidence. Review
+                  before sharing.
+                </small>
+              </div>
             </section>
             {d && (
               <>
@@ -1022,7 +1095,13 @@ function Business({
         )}
         {tab === "Outreach" &&
           (active ? (
-            <Outreach l={l} run={run} origin={origin} sender={data.sender} />
+            <Outreach
+              providers={data.providers}
+              l={l}
+              run={run}
+              origin={origin}
+              sender={data.sender}
+            />
           ) : (
             <section>Publish an active pitch to prepare outreach.</section>
           ))}
@@ -1130,7 +1209,12 @@ export default function Studio() {
       set(next);
       base(window.location.origin);
       notify(next.message);
-      if (op === "delete" || op === "import" || (op === "create" && next.id)) {
+      if (
+        op === "delete" ||
+        op === "import" ||
+        op === "apifyImport" ||
+        (op === "create" && next.id)
+      ) {
         show("Pipeline");
         choose(op === "create" ? next.id : "");
       }
@@ -1152,11 +1236,19 @@ export default function Studio() {
   }, []);
   const lead = data?.leads.find((l) => l.id === id);
   const go = (k: string) => {
+    if (k === "API usage") void run("load");
     show(k);
     choose("");
     notify("");
   };
-  const icons = [Users, Search, Plus, CalendarClock, ChartNoAxesCombined];
+  const icons = [
+    Users,
+    Search,
+    Plus,
+    CalendarClock,
+    ChartNoAxesCombined,
+    Gauge,
+  ];
   return (
     <div className="studio">
       <aside>
@@ -1220,7 +1312,9 @@ export default function Studio() {
                     </button>
                   )}
                 </div>
-                {view === "Analytics" ? (
+                {view === "API usage" ? (
+                  <UsagePanel usage={data.usage} providers={data.providers} />
+                ) : view === "Analytics" ? (
                   <Analytics leads={data.leads} />
                 ) : view === "Add leads" ? (
                   <Import run={run} />

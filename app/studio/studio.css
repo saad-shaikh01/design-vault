@@ -249,10 +249,9 @@
 .studio .lead button {
   display: grid;
   text-align: left;
-  grid-template-columns: 42px minmax(120px, 2fr) repeat(
-      3,
-      minmax(0, 1fr)
-    ) 66px 18px;
+  grid-template-columns:
+    42px minmax(120px, 2fr) repeat(3, minmax(0, 1fr))
+    66px 18px;
   gap: 10px;
   flex: 1;
   border: none;
@@ -358,4 +357,21 @@
   .studio aside a:first-child {
     width: 100%;
   }
+}
+.studio .usageList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  column-gap: 32px;
+}
+.studio .usageList progress {
+  width: 100%;
+  accent-color: #2853db;
+}
+.studio summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #214fb6;
+}
+.studio details button {
+  margin-top: 8px;
 }

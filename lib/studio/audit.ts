@@ -1,3 +1,4 @@
+import { reserve } from "./usage";
 import sharp from "sharp";
 import { type Audit, today } from "./model";
 import { asset } from "./store";
@@ -18,7 +19,7 @@ export async function image(bytes: Uint8Array) {
     throw Error("Use a valid PNG, JPEG or WebP");
   }
 }
-type Report = {
+export type Report = {
   categories: Record<string, { score: number }>;
   audits: Record<
     string,
@@ -89,11 +90,15 @@ async function inspect(url: string, device: string) {
     : null;
   return { ...summarize(r, device), bytes, device };
 }
-export async function audit(id: string, url: string): Promise<Audit> {
+export async function audit(
+  id: string,
+  url: string,
+  local = false,
+): Promise<Audit> {
   if (!url) throw Error("Enter a verified website first");
-  const reports = await Promise.all(
-    ["mobile", "desktop"].map((device) => inspect(url, device)),
-  );
+  const reports = local
+    ? await (await import("./local-audit")).localReports(url)
+    : await pageSpeed(url);
   const images: Record<string, string> = {};
   for (const r of reports) if (r.bytes) images[r.device] = asset(id, r.bytes);
   return {
@@ -103,4 +108,15 @@ export async function audit(id: string, url: string): Promise<Audit> {
     findings: reports.flatMap((r) => r.findings),
     images,
   };
+}
+
+async function pageSpeed(url: string) {
+  const done = reserve("pagespeed", 2);
+  return Promise.all(
+    ["mobile", "desktop"].map(async (device) => {
+      const result = await inspect(url, device);
+      done();
+      return result;
+    }),
+  );
 }

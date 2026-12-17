@@ -4,12 +4,16 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { duplicate, log, type Lead, type Profile } from "./model";
 let connection: DatabaseSync | undefined;
-function db() {
+export function db() {
   if (connection) return connection;
   const dir = process.env.STUDIO_DIR || ".studio";
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const d = new DatabaseSync(join(dir, "studio.sqlite"));
   d.exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
+ CREATE TABLE IF NOT EXISTS studio_settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS usage_month(
+ month TEXT,service TEXT,attempts INTEGER DEFAULT 0,completed INTEGER DEFAULT 0,
+ input INTEGER DEFAULT 0,output INTEGER DEFAULT 0,metered INTEGER DEFAULT 0,PRIMARY KEY(month,service));
  CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY,rev INTEGER NOT NULL,token TEXT UNIQUE,body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,lead TEXT NOT NULL,data BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS counters(token TEXT PRIMARY KEY, views INTEGER DEFAULT 0,opens INTEGER DEFAULT 0);`);

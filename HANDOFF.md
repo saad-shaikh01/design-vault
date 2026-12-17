@@ -33,3 +33,9 @@ Homepage revision for COF-001 (draft) adds a tapered pour, impact ripples, portr
 See docs/CLIENT-STUDIO.md for the eight phases, environment settings, single-owner operating model and launch boundaries. Set STUDIO_PASSWORD to enable the workspace. The reference catalog is read-only to Studio. Client data belongs in a private persistent directory. No existing template was changed.
 
 Verified validation, build, TypeScript, lint, 12 unit tests and two production Studio flows including the MP4 path. The original browser suite passed 13 of 14 on its first full run. The Morrow touch test stopped at the second scene after mixing a swipe and wheel input. Kept the chapter and history assertions, used touch throughout and passed the isolated test. Provider credentials, production deployment, real billing and communications remain external. No live prospect data was used.
+
+## Optional integrations · feature/client-studio
+
+Local templates and CSV remain the defaults. Studio adds an Apify dataset reviewer and optional saved-task launcher, monthly usage accounting, local Lighthouse, Codex brief export and selectable AI providers for copy and outreach. Read docs/CLIENT-STUDIO.md for environment variables, cost controls and setup. Run npm ci to pick up the audit dependencies.
+
+Production build, validation, types, unit tests and Studio flows passed. The Lighthouse smoke check measured a synthetic page at mobile and desktop sizes. Public website access, external account permissions, quotas, model availability and live Apify charges were not tested. The provider suite uses simulated responses. No cloud tasks were started.
