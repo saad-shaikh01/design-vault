@@ -1,7 +1,7 @@
 import {randomBytes} from "node:crypto"
 export const token=()=>randomBytes(24).toString("hex")
 export function response(body:BodyInit,type="text/html; charset=utf-8",nonce="",status=200){
- return new Response(body,{status,headers:{"Content-Type":type,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"no-referrer","Content-Security-Policy":`default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'none'; script-src ${nonce?"'nonce-"+nonce+"'":"'none'"}`}})
+ return new Response(body,{status,headers:{"Content-Type":type,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow, noarchive","Referrer-Policy":"same-origin","Content-Security-Policy":`default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'none'; script-src ${nonce?"'nonce-"+nonce+"'":"'none'"}`}})
 }
 export function localPost(r:Request){
  const origin=r.headers.get("origin")
