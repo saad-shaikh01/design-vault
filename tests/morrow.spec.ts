@@ -43,6 +43,12 @@ test("touch scroll, menu dismissal and history", async ({
   await open.press("Enter");
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
+  // Chromium can discard wheel input while a touch fling is still active.
+  const scrollEnd = await page.evaluateHandle(() => ({
+    settled: new Promise<void>((resolve) =>
+      document.addEventListener("scrollend", () => resolve(), { once: true }),
+    ),
+  }));
   const cd = await page.context().newCDPSession(page);
   const point = (y: number) => [{ x: 185, y }];
   await cd.send("Input.dispatchTouchEvent", {
@@ -59,6 +65,7 @@ test("touch scroll, menu dismissal and history", async ({
     touchPoints: [],
   });
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  await scrollEnd.evaluate(({ settled }) => settled);
   await page.mouse.wheel(0, 4000);
   await expect(page.locator('[data-chapter="4"]')).toHaveAttribute(
     "aria-hidden",

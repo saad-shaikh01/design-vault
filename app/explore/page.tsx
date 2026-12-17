@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { catalog } from "../../registry/catalog";
-import { Shell, Clipboard } from "../ui";
+import { Shell } from "../ui";
+import { Clipboard, ExplorerFilters } from "../components/controls";
+import { ChevronDown, CodeXml } from "lucide-react";
 import { url } from "../../lib/model";
 export default async function Explore({
   searchParams,
@@ -31,33 +33,23 @@ export default async function Explore({
     );
   return (
     <Shell>
-      <small>REFERENCE LIBRARY</small>
-      <h1>Explorer</h1>
-      <form className="row">
-        <label>
-          <input
-            name="q"
-            defaultValue={q}
-            aria-label="Find reference"
-            placeholder="Search by name, type or ID"
-          />
-        </label>
-        <select aria-label="Template" name="id" defaultValue={id}>
-          <option value="">All templates</option>
-          {catalog.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-        <select aria-label="Kind" name="kind" defaultValue={kind}>
-          <option value="">All types</option>
-          <option>Section</option>
-          <option>Component</option>
-        </select>
-        <button>Search</button>
-      </form>
-      <p>{results.length} references · Includes drafts</p>
+      <div className="title-row">
+        <h1>Explorer</h1>
+      </div>
+      <ExplorerFilters
+        key={JSON.stringify([q, id, kind])}
+        templates={catalog.map((t) => ({ value: t.id, label: t.name }))}
+        initial={{ q, id, kind }}
+      />
+      <p>
+        {results.length} {results.length === 1 ? "reference" : "references"} ·
+        Includes drafts
+      </p>
+      {!results.length && (
+        <a className="inline-link" href="/explore">
+          Clear search and filters
+        </a>
+      )}
       {await Promise.all(
         results.slice(0, 48).map(async ({ t, x }) => {
           const route = t.pages.find((p) => p.sections.includes(x.section));
@@ -67,7 +59,11 @@ export default async function Explore({
           return (
             <details key={ref}>
               <summary>
-                {t.name} · {x.kind} / {x.key}
+                <CodeXml />
+                <span>
+                  {t.name} · {x.kind} / {x.key}
+                </span>
+                <ChevronDown />
               </summary>
               <p>{file}</p>
               <div className="row">
@@ -80,6 +76,7 @@ export default async function Explore({
                 />
                 {route && (
                   <a
+                    className="inline-link"
                     target="_blank"
                     href={
                       url(t.id, route.path) +

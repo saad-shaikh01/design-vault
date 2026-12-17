@@ -1,5 +1,5 @@
 import { catalog } from "../registry/catalog";
-import { Gallery } from "./ui";
+import { Gallery } from "./gallery";
 export default async function Home({
   searchParams,
 }: {

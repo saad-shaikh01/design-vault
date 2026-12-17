@@ -27,3 +27,11 @@ Draft 0.1.0 pending Saad’s review at /preview/COF-001. Eight routes including 
 Verified discovery, validation, lint, TypeScript, nine unit tests, fourteen Playwright tests, vault and standalone production builds, and responsive Chromium checks from 320 to 2560 px. Desktop frame pacing varied. See MOTION.md for measurements. No capture archive committed.
 
 Homepage revision for COF-001 (draft) adds a tapered pour, impact ripples, portrait-specific timing and a three-roast finale. Retains the Blender plates and procedural Canvas rendering.
+
+## DesignVault library UI
+
+The gallery, Explorer and inspector now use local JavaScript shadcn/ui components in `app/components/ui`. The library uses Geist and Tailwind utilities without a global reset. Keep library styles out of template layouts and preserve the `vault-popover` class on portaled controls when updating shadcn.
+
+The unfiltered library opens on Drafts when Published is empty. Unscoped search URLs still search published entries. Bookmarks, view layout and light or dark mode are local to the browser. New draft prepares the existing CLI command. It requires running that command in the project folder. Morrow and Voltfern have new gallery thumbnails only. No templates or statuses changed.
+
+Verified on Node 24 with validation, lint, type checking, a production build, 9 unit tests and 17 Playwright tests. Chromium checks included widths from 320 to 2560 px, simulated touch, keyboard navigation, both color schemes and reduced motion. Morrow's touch test waits for the swipe to finish before switching to wheel input.
