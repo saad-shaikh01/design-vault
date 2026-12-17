@@ -45,21 +45,38 @@ test("touch scroll, menu dismissal and history", async ({
   await expect(menu).toHaveCount(0);
   const cd = await page.context().newCDPSession(page);
   const point = (y: number) => [{ x: 185, y }];
-  await cd.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: point(680),
-  });
-  for (let y = 660; y > 210; y -= 25)
+  const swipe = async () => {
     await cd.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: point(y),
+      type: "touchStart",
+      touchPoints: point(680),
     });
-  await cd.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
-  });
+    for (let y = 660; y > 210; y -= 25)
+      await cd.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: point(y),
+      });
+    await cd.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  };
+  await swipe();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
-  await page.mouse.wheel(0, 4000);
+  // Stay on touch input. Chromium can drop wheel events during touch inertia.
+  const finale = page.locator('[data-chapter="4"]');
+  for (
+    let i = 0;
+    i < 8 && (await finale.getAttribute("aria-hidden")) === "true";
+    i++
+  ) {
+    await swipe();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  }
   await expect(page.locator('[data-chapter="4"]')).toHaveAttribute(
     "aria-hidden",
     "false",
