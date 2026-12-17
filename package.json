@@ -41,7 +41,7 @@
     "start": "next start",
     "typecheck": "npm run index && tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run tests/model.test.ts tests/styling.test.ts",
+    "test": "vitest run tests/model.test.ts tests/styling.test.ts tests/studio.test.ts",
     "postcreate": "npm run index",
     "e2e": "playwright test",
     "capture": "tsx scripts/tools.ts capture",
@@ -49,6 +49,7 @@
     "pack:ai": "tsx scripts/tools.ts pack",
     "precapture": "npm run index",
     "preexport": "npm run index",
-    "prepack:ai": "npm run index"
+    "prepack:ai": "npm run index",
+    "e2e:studio": "playwright test --config playwright.studio.ts"
   }
 }

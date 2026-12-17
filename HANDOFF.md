@@ -27,3 +27,9 @@ Draft 0.1.0 pending Saad’s review at /preview/COF-001. Eight routes including 
 Verified discovery, validation, lint, TypeScript, nine unit tests, fourteen Playwright tests, vault and standalone production builds, and responsive Chromium checks from 320 to 2560 px. Desktop frame pacing varied. See MOTION.md for measurements. No capture archive committed.
 
 Homepage revision for COF-001 (draft) adds a tapered pour, impact ripples, portrait-specific timing and a three-roast finale. Retains the Blender plates and procedural Canvas rendering.
+
+## Client Studio · feature/client-studio
+
+See docs/CLIENT-STUDIO.md for the eight phases, environment settings, single-owner operating model and launch boundaries. Set STUDIO_PASSWORD to enable the workspace. The reference catalog is read-only to Studio. Client data belongs in a private persistent directory. No existing template was changed.
+
+Verified validation, build, TypeScript, lint, 12 unit tests and two production Studio flows including the MP4 path. The original browser suite passed 13 of 14 on its first full run. The Morrow touch test stopped at the second scene after mixing a swipe and wheel input. Kept the chapter and history assertions, used touch throughout and passed the isolated test. Provider credentials, production deployment, real billing and communications remain external. No live prospect data was used.

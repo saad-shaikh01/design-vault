@@ -1,5 +1,10 @@
 # DesignVault
 
+## Client Studio
+
+Open [the setup and workflow guide](docs/CLIENT-STUDIO.md) to enable /studio for prospect discovery, audits, demos, proposals, client review and handover. Template files remain authoritative for the library. Client Studio adds a separate SQLite database and protected API.
+
+## Reference library
 A private, file-based library of multi-page websites for Saad's AI-assisted client work. Each reference owns its visual language, code and assets.
 
 The first working version includes a gallery, draft generator, registry, responsive inspector and reference prompt builder. See the [backlog](PLAN.md) and [template contract](CONTRACT.md).
