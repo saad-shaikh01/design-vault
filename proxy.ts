@@ -1,11 +1,5 @@
 import {NextResponse,type NextRequest} from "next/server"
-import {createHash,timingSafeEqual} from "node:crypto"
-export function operator(req:Request){
- const password=process.env.STUDIO_PASSWORD
- if(!password||password.length<16)return false
- const digest=(s:string)=>createHash("sha256").update(s).digest()
- return timingSafeEqual(digest(req.headers.get("authorization")||""),digest("Basic "+Buffer.from("owner:"+password).toString("base64")))
-}
+import {operator} from "./lib/studio/auth"
 export function proxy(req:NextRequest){
  const path=req.nextUrl.pathname
  if(/^\/p\/[a-f0-9]{48}(\/[a-z0-9-]+)?$/.test(path))return NextResponse.next()
