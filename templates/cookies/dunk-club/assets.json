@@ -1,0 +1,82 @@
+[
+  {
+    "path": "anton.ttf",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/anton",
+    "author": "Anton Project Authors",
+    "license": "SIL OFL 1.1, see OFL.txt",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "OFL.txt",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/anton",
+    "author": "Anton Project Authors",
+    "license": "SIL OFL 1.1, see OFL.txt",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "gold.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "dark.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "green.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "slab.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "mallow.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "bits.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "dunk.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "macro.webp",
+    "origin": "OpenAI Image generation for Dunk Club, original composition",
+    "author": "DesignVault with OpenAI",
+    "license": "Generated for this project under OpenAI output terms",
+    "redistribute": true,
+    "clientUse": true
+  }
+]

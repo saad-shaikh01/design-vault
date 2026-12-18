@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "COO-001",
+  "version": "0.1.0",
+  "status": "draft",
+  "name": "Dunk Club",
+  "industry": "cookies",
+  "niche": "cookie-boxes",
+  "styles": [
+    "kinetic",
+    "food-photography",
+    "bold"
+  ],
+  "theme": "light",
+  "layout": "storefront",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    {
+      "path": "/",
+      "file": "pages/Home.tsx",
+      "sections": [
+        "oven",
+        "stack",
+        "flavors",
+        "dip",
+        "crumb",
+        "mix",
+        "care",
+        "last"
+      ]
+    },
+    {
+      "path": "/gold",
+      "file": "pages/Gold.tsx",
+      "sections": [
+        "flavor"
+      ]
+    },
+    {
+      "path": "/dark",
+      "file": "pages/Dark.tsx",
+      "sections": [
+        "flavor"
+      ]
+    },
+    {
+      "path": "/green",
+      "file": "pages/Green.tsx",
+      "sections": [
+        "flavor"
+      ]
+    },
+    {
+      "path": "/box",
+      "file": "pages/Box.tsx",
+      "sections": [
+        "box"
+      ]
+    },
+    {
+      "path": "/guide",
+      "file": "pages/Guide.tsx",
+      "sections": [
+        "guide"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "key": "oven",
+      "type": "oven",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "stack",
+      "type": "stack",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "flavors",
+      "type": "flavors",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "dip",
+      "type": "dip",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "crumb",
+      "type": "crumb",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "mix",
+      "type": "mix",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "care",
+      "type": "care",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "last",
+      "type": "last",
+      "file": "sections/Story.tsx"
+    },
+    {
+      "key": "flavor",
+      "type": "flavor",
+      "file": "sections/Shop.tsx"
+    },
+    {
+      "key": "box",
+      "type": "box",
+      "file": "sections/Shop.tsx"
+    },
+    {
+      "key": "guide",
+      "type": "guide",
+      "file": "sections/Shop.tsx"
+    }
+  ],
+  "dependencies": [
+    "lucide-react"
+  ],
+  "sourceLicense": "owned"
+}
