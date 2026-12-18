@@ -35,3 +35,7 @@ The gallery, Explorer and inspector now use local JavaScript shadcn/ui component
 The unfiltered library opens on Drafts when Published is empty. Unscoped search URLs still search published entries. Bookmarks, view layout and light or dark mode are local to the browser. New draft prepares the existing CLI command. It requires running that command in the project folder. Morrow and Voltfern have new gallery thumbnails only. No templates or statuses changed.
 
 Verified on Node 24 with validation, lint, type checking, a production build, 9 unit tests and 17 Playwright tests. Chromium checks included widths from 320 to 2560 px, simulated touch, keyboard navigation, both color schemes and reduced motion. Morrow's touch test waits for the swipe to finish before switching to wheel input.
+
+## Scroll reference tooling
+
+The project skill at .agents/skills/design-vault/SKILL.md uses scripts/motion.ts to retrieve compact notes from research/motion. Five sampled Pinterest studies are separate from the niche catalog and from Morrow’s source. No template, status or gallery changes. Use Node 24 with dependencies installed. Run node --test scripts/motion.test.mjs after edits. The skill guides an agent through draft creation and review. The CLI alone performs local research lookup and ingestion only.

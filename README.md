@@ -8,6 +8,12 @@ The first working version includes a gallery, draft generator, registry, respons
 
 Browse the [20 niche briefs](research/README.md) or load the [AI-readable catalog](research/catalog.json). Match a niche, pick one proposed direction, and verify any external visual references before implementation.
 
+## Scroll-driven drafts
+
+In Codex, try `$design-vault Create a draft for an iced latte bar in Karachi with a menu CTA`. For research only, try `$design-vault Save this new reference for later without creating a draft`.
+
+After npm ci, run `node scripts/motion.ts "iced latte"` for one compact profile. The [motion studies](research/motion/README.md) explain sources, limits and ingestion. Run `node --test scripts/motion.test.mjs` for the focused suite.
+
 ## Featured draft
 
 Open Folio at `/template/DMA-001` on your running local app or [review the homepage capture](public/previews/DMA-001/home.webp). The [agency template](templates/agency/folio/DESIGN.md) includes two fictional case studies and a browser-only brief download. Use DMA-001 in the CLI examples below to export it.

@@ -1,0 +1,20 @@
+{
+  "id": "melt",
+  "tags": [
+    "bakery",
+    "biscuit",
+    "chocolate",
+    "cookie",
+    "cookies",
+    "dessert",
+    "marshmallow"
+  ],
+  "beats": "0–1.5 cookie tips toward horizontal. 1.5–2.5 chocolate lands. 2.5–3.5 marshmallow descends. 3.5–4.5 upper cookie lands. 4.5–5.5 stack compresses. 5.5–6.37 plated finish.",
+  "assets": "Craggy crumb, chocolate bevels, soft marshmallow, matte plate, directional shadows. Cream, cocoa and caramel bands with heavy condensed type.",
+  "method": "Use transparent layers from one camera and render the initial tilt. Anchor stack on right. Tighten contact shadows on impact. Compress filling only.",
+  "sha256": "ead8ffd35cad89021e899146c33187d384664156db39bd810392d92c8c279d27",
+  "sources": [
+    "https://pin.it/3twkm23yX",
+    "https://www.pinterest.com/pin/1110629958151693428/"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "coffee",
+  "tags": [
+    "cafe",
+    "café",
+    "cappuccino",
+    "coffee",
+    "espresso",
+    "latte",
+    "mocha",
+    "roastery"
+  ],
+  "beats": "0–1.5 warm cafe hero. 1.5–3.5 glass stays visible as cream editorial section passes behind. 3.5–5 tan stage, milk splash and beans. 5–8 ice and dark liquid arc around glass.",
+  "assets": "Latte art, clear handle, glossy roasted beans, translucent ice, textured foam and backlit droplets.",
+  "method": "Pin glass with stable rim position. Separate foreground and rear splash passes. Pre-render fluid motion and vary bean scale with depth.",
+  "sha256": "2ff86c7ed10552abaa62fc45095194d353d002b3393929041f3332116c285719",
+  "sources": [
+    "https://pin.it/1hTZGZM6D",
+    "https://www.pinterest.com/pin/1086000897683087422/"
+  ]
+}
