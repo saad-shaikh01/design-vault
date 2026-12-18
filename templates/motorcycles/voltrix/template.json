@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "MOT-001",
+  "version": "0.1.0",
+  "status": "draft",
+  "name": "VOLTRIX",
+  "industry": "motorcycles",
+  "niche": "electric-motorcycles",
+  "styles": ["cinematic", "performance", "photography-led"],
+  "theme": "dark",
+  "layout": "full-bleed",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    {
+      "path": "/",
+      "file": "pages/Home.tsx",
+      "sections": [
+        "reveal",
+        "launch",
+        "drive",
+        "anatomy",
+        "distance",
+        "charge",
+        "fit",
+        "finish"
+      ]
+    },
+    {
+      "path": "/engineering",
+      "file": "pages/Engineering.tsx",
+      "sections": ["systems", "response"]
+    },
+    {
+      "path": "/range",
+      "file": "pages/Range.tsx",
+      "sections": ["estimator", "charging"]
+    },
+    {
+      "path": "/specifications",
+      "file": "pages/Specifications.tsx",
+      "sections": ["figures"]
+    },
+    {
+      "path": "/configure",
+      "file": "pages/Configure.tsx",
+      "sections": ["studio"]
+    }
+  ],
+  "sections": [
+    {
+      "key": "reveal",
+      "type": "hero",
+      "file": "sections/Reveal.tsx"
+    },
+    {
+      "key": "launch",
+      "type": "performance",
+      "file": "sections/Launch.tsx"
+    },
+    {
+      "key": "drive",
+      "type": "engineering",
+      "file": "sections/Drive.tsx"
+    },
+    {
+      "key": "anatomy",
+      "type": "product",
+      "file": "sections/Anatomy.tsx"
+    },
+    {
+      "key": "distance",
+      "type": "range",
+      "file": "sections/Distance.tsx"
+    },
+    {
+      "key": "charge",
+      "type": "charging",
+      "file": "sections/Charge.tsx"
+    },
+    {
+      "key": "fit",
+      "type": "specifications",
+      "file": "sections/Fit.tsx"
+    },
+    {
+      "key": "finish",
+      "type": "cta",
+      "file": "sections/Finish.tsx"
+    },
+    {
+      "key": "systems",
+      "type": "systems",
+      "file": "pages/Engineering.tsx"
+    },
+    {
+      "key": "response",
+      "type": "response",
+      "file": "pages/Engineering.tsx"
+    },
+    {
+      "key": "estimator",
+      "type": "estimator",
+      "file": "pages/Range.tsx"
+    },
+    {
+      "key": "charging",
+      "type": "charging",
+      "file": "pages/Range.tsx"
+    },
+    {
+      "key": "figures",
+      "type": "figures",
+      "file": "pages/Specifications.tsx"
+    },
+    {
+      "key": "studio",
+      "type": "studio",
+      "file": "pages/Configure.tsx"
+    }
+  ],
+  "components": [
+    {
+      "key": "bike-viewer",
+      "section": "anatomy",
+      "file": "components/Bike.tsx"
+    }
+  ],
+  "dependencies": [],
+  "sourceLicense": "owned"
+}
