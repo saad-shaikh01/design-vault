@@ -54,6 +54,8 @@
     "pack:ai": "tsx scripts/tools.ts pack",
     "precapture": "npm run index",
     "preexport": "npm run index",
-    "prepack:ai": "npm run index"
+    "prepack:ai": "npm run index",
+    "studio": "tsx scripts/studio/main.ts",
+    "test:studio": "node --test scripts/motion.test.mjs && vitest run tests/studio.test.ts"
   }
 }

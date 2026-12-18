@@ -10,6 +10,8 @@ Browse the [20 niche briefs](research/README.md) or load the [AI-readable catalo
 
 ## Scroll-driven drafts
 
+Read the [Studio V2 workflow](docs/STUDIO.md). Open the [Dunk Club draft](templates/cookies/dunk-club/DESIGN.md) at `/preview/COO-001` or [view the homepage capture](public/previews/COO-001/home.webp). It includes eight homepage sections, three flavors, a guide and an editable box.
+
 In Codex, try `$design-vault Create a draft for an iced latte bar in Karachi with a menu CTA`. For research only, try `$design-vault Save this new reference for later without creating a draft`.
 
 After npm ci, run `node scripts/motion.ts "iced latte"` for one compact profile. The [motion studies](research/motion/README.md) explain sources, limits and ingestion. Run `node --test scripts/motion.test.mjs` for the focused suite.

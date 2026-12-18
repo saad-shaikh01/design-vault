@@ -39,3 +39,11 @@ Verified on Node 24 with validation, lint, type checking, a production build, 9 
 ## Scroll reference tooling
 
 The project skill at .agents/skills/design-vault/SKILL.md uses scripts/motion.ts to retrieve compact notes from research/motion. Five sampled Pinterest studies are separate from the niche catalog and from Morrow’s source. No template, status or gallery changes. Use Node 24 with dependencies installed. Run node --test scripts/motion.test.mjs after edits. The skill guides an agent through draft creation and review. The CLI alone performs local research lookup and ingestion only.
+
+## Studio V2 and COO-001 Dunk Club
+
+Use docs/STUDIO.md and the project skill for new briefs. The drawer of Codrops links is an HTML-checked technique index. The five visual studies remain in the independent offline motion catalog. Keep original media and API credentials outside version control. Paid generation is opt-in and was tested with a mock. Main authoring, art inspection and repairs run through Codex. The CLI does not train models or independently design websites.
+
+COO-001 is a fictional draft at /preview/COO-001. Its eight homepage sections lead to three product pages, a six-cookie local box and a guide. The campaign uses generated food cutouts and photography, scroll-scrubbed assembly and a CSS 3D carton. No checkout or real inventory. See templates/cookies/dunk-club/DESIGN.md and MOTION.md. Keep all other drafts untouched.
+
+Validated on Node 24 with lint, strict types, 9 existing unit tests, 12 Studio and motion tests, 20 Playwright tests, 57 audited captures, AI archive integrity, production builds and a 320px standalone check of all six routes. The portable render helpers were exercised separately with Blender 4.3, FFmpeg and a Three.js WebGL shader smoke test. Two unrecorded 160-interval forward and reverse sweeps on headless Chromium at 390 and 1440 measured 16.8 ms p95. Desktop capture overhead and machine load increased recorded intervals to 50–83.3 ms. Verify on target hardware before deployment. Review notes are an agent judgment. The draft awaits owner review.

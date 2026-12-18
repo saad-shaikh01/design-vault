@@ -1,0 +1,240 @@
+[
+  {
+    "name": "ScrollBlurTypography",
+    "source": "https://github.com/codrops/ScrollBlurTypography",
+    "demo": "https://tympanus.net/Development/ScrollBlurTypography/",
+    "title": "On-Scroll Blur Reveal",
+    "technique": "Animations for revealing blurry text on scroll."
+  },
+  {
+    "name": "GooeyStickyMenu",
+    "source": "https://github.com/codrops/GooeyStickyMenu",
+    "demo": "https://tympanus.net/Demos/GooeyStickyMenu/",
+    "title": "Gooey Sticky Menu",
+    "technique": "A sticky menu that melts into the pictures it crosses as the page scrolls, pulling liquid strands that stretch, thin and snap."
+  },
+  {
+    "name": "StickySections",
+    "source": "https://github.com/codrops/StickySections",
+    "demo": "https://tympanus.net/Development/StickySections/",
+    "title": "Sticky Sections",
+    "technique": "Some ideas of how sticky sections can be animated while exiting the viewport."
+  },
+  {
+    "name": "RotatingOnScrollAnimations",
+    "source": "https://github.com/codrops/RotatingOnScrollAnimations",
+    "demo": "https://tympanus.net/Development/RotatingOnScrollAnimations/",
+    "title": "Rotating On-Scroll Animations",
+    "technique": "Some ideas for animating images in 3D while scrolling."
+  },
+  {
+    "name": "ScrollBasedLayoutAnimations",
+    "source": "https://github.com/codrops/ScrollBasedLayoutAnimations",
+    "demo": "https://tympanus.net/Development/ScrollBasedLayoutAnimations/",
+    "title": "On-Scroll Image Layout Animations",
+    "technique": "An exploration of different scroll based layout switch animations using GSAP's ScrollTrigger and Flip."
+  },
+  {
+    "name": "OnScrollTextHighlight",
+    "source": "https://github.com/codrops/OnScrollTextHighlight",
+    "demo": "https://tympanus.net/Development/OnScrollTextHighlight/",
+    "title": "Text Highlight Effects",
+    "technique": "Some scroll-based effects for text highlights"
+  },
+  {
+    "name": "ScrollAnimationsGrid",
+    "source": "https://github.com/codrops/ScrollAnimationsGrid",
+    "demo": "https://tympanus.net/Development/ScrollAnimationsGrid/",
+    "title": "Image Grid Scroll Animations",
+    "technique": "Various effects for images when scrolling a page with a grid."
+  },
+  {
+    "name": "OnScrollTypographyAnimations",
+    "source": "https://github.com/codrops/OnScrollTypographyAnimations",
+    "demo": "https://tympanus.net/Development/OnScrollTypographyAnimations/",
+    "title": "On-Scroll Typography Animations",
+    "technique": "Inspiration and ideas for on-scroll typography animations that add an extra layer of creativity to a website design."
+  },
+  {
+    "name": "SmoothScrollAnimations",
+    "source": "https://github.com/codrops/SmoothScrollAnimations",
+    "demo": "https://tympanus.net/Tutorials/SmoothScrollAnimations/",
+    "title": "Smooth scrolling and inner image animation",
+    "technique": "Demo of a tutorial on how to add smooth page scrolling with an inner image animation"
+  },
+  {
+    "name": "TextClipScroll",
+    "source": "https://github.com/codrops/TextClipScroll",
+    "demo": "https://tympanus.net/Development/TextClipScroll/",
+    "title": "On-Scroll Text Animations with SVG Clip-Path",
+    "technique": "Experimental on-scroll typography effects using SVG clip-paths."
+  },
+  {
+    "name": "ElasticGridScroll",
+    "source": "https://github.com/codrops/ElasticGridScroll",
+    "demo": "https://tympanus.net/Tutorials/ElasticGridScroll/",
+    "title": "Elastic Grid Scroll",
+    "technique": "A scroll effect where each column of a grid moves at a slightly different speed, creating a soft, elastic feel as you scroll."
+  },
+  {
+    "name": "ColumnScroll",
+    "source": "https://github.com/codrops/ColumnScroll",
+    "demo": "https://tympanus.net/Development/ColumnScroll/",
+    "title": "Alternate Column Scroll",
+    "technique": "A grid layout with columns that scroll in opposite directions."
+  },
+  {
+    "name": "OnScrollFilter",
+    "source": "https://github.com/codrops/OnScrollFilter",
+    "demo": "https://tympanus.net/Development/OnScrollFilter/",
+    "title": "On-Scroll Filter Effects",
+    "technique": "Combining GSAP's Scroll Trigger and Flip with a SVG Filter, based on a demo by Fabio Ottaviani."
+  },
+  {
+    "name": "HorizontalSmoothScrollLayout",
+    "source": "https://github.com/codrops/HorizontalSmoothScrollLayout",
+    "demo": "https://tympanus.net/Development/HorizontalSmoothScrollLayout/",
+    "title": "Horizontal Smooth Scroll Layout",
+    "technique": "Some ideas for horizontal smooth scroll layouts and animations using Locomotive Scroll"
+  },
+  {
+    "name": "OnScrollLayoutFormations",
+    "source": "https://github.com/codrops/OnScrollLayoutFormations",
+    "demo": "https://tympanus.net/Development/OnScrollLayoutFormations/",
+    "title": "Layout Formation on Scroll",
+    "technique": "Layout formations on scroll using GSAP"
+  },
+  {
+    "name": "GridLayoutScrollableContent",
+    "source": "https://github.com/codrops/GridLayoutScrollableContent",
+    "demo": "https://tympanus.net/Development/GridLayoutScrollableContent/",
+    "title": "Grid Layout with Scrollable Content View",
+    "technique": "A Masonry-powered grid layout with a motion hover effect on the grid items and a scrollable content view"
+  },
+  {
+    "name": "Scroll3DGrid",
+    "source": "https://github.com/codrops/Scroll3DGrid",
+    "demo": "https://tympanus.net/Development/Scroll3DGrid/",
+    "title": "On-Scroll 3D Grid Animations",
+    "technique": "On-scroll animations for perspective image grids with different layouts."
+  },
+  {
+    "name": "ScrollSpiral",
+    "source": "https://github.com/codrops/ScrollSpiral",
+    "demo": "https://tympanus.net/Development/ScrollSpiral/",
+    "title": "WebGL Scroll Spiral",
+    "technique": "WebGL Scroll Spiral"
+  },
+  {
+    "name": "FullscreenScroll",
+    "source": "https://github.com/codrops/FullscreenScroll",
+    "demo": "https://tympanus.net/Development/FullscreenScroll/",
+    "title": "Fullscreen Scrolling Slideshow",
+    "technique": "A fullscreen scroll-based slideshow with a content view powered by GreenSock's Observer plugin."
+  },
+  {
+    "name": "OnScrollPathAnimations",
+    "source": "https://github.com/codrops/OnScrollPathAnimations",
+    "demo": "https://tympanus.net/Tutorials/OnScrollPathAnimations/",
+    "title": "On-Scroll Path Animations",
+    "technique": "Animating SVG paths on smooth scroll."
+  },
+  {
+    "name": "SmoothScrollingImageEffects",
+    "source": "https://github.com/codrops/SmoothScrollingImageEffects",
+    "demo": "https://tympanus.net/Development/SmoothScrollingImageEffects/",
+    "title": "Smooth Scrolling Image Effects",
+    "technique": "A small set of ideas on animating images and other elements while smooth scrolling a page."
+  },
+  {
+    "name": "LoopScrolling",
+    "source": "https://github.com/codrops/LoopScrolling",
+    "demo": "https://tympanus.net/Tutorials/LoopScrolling/",
+    "title": "Infinite Loop Scrolling",
+    "technique": "Infinite loop scrolling based on the animation seen on Bureau DAM."
+  },
+  {
+    "name": "ReflectionScroll",
+    "source": "https://github.com/codrops/ReflectionScroll",
+    "demo": "https://tympanus.net/Development/ReflectionScroll/",
+    "title": "Reflection Scroll Effect",
+    "technique": "An decorative reflection effect where we simulate a reflected page and scroll it along with the content."
+  },
+  {
+    "name": "ScrollingLettersAnimation",
+    "source": "https://github.com/codrops/ScrollingLettersAnimation",
+    "demo": "https://tympanus.net/Development/ScrollingLettersAnimation/",
+    "title": "Scrolling Letters Animation",
+    "technique": "A switching title effect where a fixed element changes depending on the scroll position. "
+  },
+  {
+    "name": "OnScrollLetterAnimations",
+    "source": "https://github.com/codrops/OnScrollLetterAnimations",
+    "demo": "https://tympanus.net/Development/OnScrollLetterAnimations/",
+    "title": "On-Scroll Letter Animations",
+    "technique": "Some examples of how to animate letters on scroll."
+  },
+  {
+    "name": "TileScroll",
+    "source": "https://github.com/codrops/TileScroll",
+    "demo": "https://tympanus.net/Development/TileScroll/",
+    "title": "Image Tiles Scroll Animation",
+    "technique": "Scroll animations for image grids using Locomotive Scroll"
+  },
+  {
+    "name": "ScrollPanels",
+    "source": "https://github.com/codrops/ScrollPanels",
+    "demo": "https://tympanus.net/Development/ScrollPanels/",
+    "title": "Scroll Panels",
+    "technique": "An exploration of smooth panel scroll effects based on Margot Priolet's website."
+  },
+  {
+    "name": "OnScrollShapeMorph",
+    "source": "https://github.com/codrops/OnScrollShapeMorph",
+    "demo": "https://tympanus.net/Development/OnScrollShapeMorph/",
+    "title": "On-Scroll Shape Morph",
+    "technique": "Morphing shape animations on scroll"
+  },
+  {
+    "name": "OneElementScroll",
+    "source": "https://github.com/codrops/OneElementScroll",
+    "demo": "https://tympanus.net/Development/OneElementScroll/",
+    "title": "One Element Scroll",
+    "technique": "A simple concept of animating one element across different waypoints on scroll using GSAP Flip and ScrollTrigger."
+  },
+  {
+    "name": "OnScrollColumnsRows",
+    "source": "https://github.com/codrops/OnScrollColumnsRows",
+    "demo": "https://tympanus.net/Development/OnScrollColumnsRows/",
+    "title": "On-Scroll Column & Row Animations",
+    "technique": "Scroll-driven animations for columns and rows powered by GSAP."
+  },
+  {
+    "name": "3DStackMotion",
+    "source": "https://github.com/codrops/3DStackMotion",
+    "demo": "https://tympanus.net/Development/3DStackMotion/",
+    "title": "3D Stack Motion Effect",
+    "technique": "An experimental 3D card stack animation on scroll."
+  },
+  {
+    "name": "OnScrollViewSwitch",
+    "source": "https://github.com/codrops/OnScrollViewSwitch",
+    "demo": "https://tympanus.net/Development/OnScrollViewSwitch/",
+    "title": "On-Scroll Animations and View Switch",
+    "technique": "A layout with some scroll animations and a view switch where the content items animate to a grid."
+  },
+  {
+    "name": "ScrollLoopMenu",
+    "source": "https://github.com/codrops/ScrollLoopMenu",
+    "demo": "https://tympanus.net/Tutorials/ScrollLoopMenu/",
+    "title": "Scroll Loop Menu",
+    "technique": "A simple infinitely scrollable menu based on the looping scroll illusion of cloned items."
+  },
+  {
+    "name": "OnScrollTypoAnimations",
+    "source": "https://github.com/codrops/OnScrollTypoAnimations",
+    "demo": "https://tympanus.net/Development/OnScrollTypoAnimations/",
+    "title": "On-Scroll Letter Animations",
+    "technique": "Letter animation on scroll, inferred from demo title"
+  }
+]

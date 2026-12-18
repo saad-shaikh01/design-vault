@@ -1,0 +1,154 @@
+[
+  {
+    "name": "gold",
+    "prompt": "Commercial food campaign, thick golden sea salt chocolate chunk cookie, directional upper left warm light, real texture, crisp micro details, no text, isolated, 25 degree downward angle, transparent ground and complete outline",
+    "sources": [
+      {
+        "file": ".studio/source/cookies.png",
+        "crop": [
+          0,
+          0,
+          627,
+          627
+        ]
+      }
+    ],
+    "transparent": true,
+    "minWidth": 600,
+    "minHeight": 600,
+    "maxKB": 380
+  },
+  {
+    "name": "dark",
+    "prompt": "Commercial food campaign, thick double chocolate cookie glossy pools of dark chocolate, directional upper left warm light, real texture, crisp micro details, no text, isolated, 25 degree downward angle, transparent ground and complete outline",
+    "sources": [
+      {
+        "file": ".studio/source/cookies.png",
+        "crop": [
+          627,
+          0,
+          627,
+          627
+        ]
+      }
+    ],
+    "transparent": true,
+    "minWidth": 600,
+    "minHeight": 600,
+    "maxKB": 380
+  },
+  {
+    "name": "green",
+    "prompt": "Commercial food campaign, pistachio white chocolate cookie, directional upper left warm light, real texture, crisp micro details, no text, isolated, 25 degree downward angle, transparent ground and complete outline",
+    "sources": [
+      {
+        "file": ".studio/source/cookies.png",
+        "crop": [
+          0,
+          627,
+          627,
+          627
+        ]
+      }
+    ],
+    "transparent": true,
+    "minWidth": 600,
+    "minHeight": 600,
+    "maxKB": 380
+  },
+  {
+    "name": "slab",
+    "prompt": "Commercial food campaign, melting dark chocolate square with one long drip, directional upper left warm light, real texture, crisp micro details, no text, isolated, 25 degree downward angle, transparent ground and complete outline",
+    "sources": [
+      {
+        "file": ".studio/source/cookies.png",
+        "crop": [
+          627,
+          627,
+          627,
+          627
+        ]
+      }
+    ],
+    "transparent": true,
+    "minWidth": 600,
+    "minHeight": 600,
+    "maxKB": 380
+  },
+  {
+    "name": "mallow",
+    "prompt": "Commercial food campaign, toasted marshmallow disk, directional upper left warm light, real texture, crisp micro details, no text, isolated, 25 degree downward angle, transparent ground and complete outline",
+    "sources": [
+      {
+        "file": ".studio/source/extra.png",
+        "crop": [
+          0,
+          0,
+          887,
+          887
+        ]
+      }
+    ],
+    "transparent": true,
+    "minWidth": 750,
+    "minHeight": 850,
+    "maxKB": 380
+  },
+  {
+    "name": "bits",
+    "prompt": "Commercial food campaign, scattered chocolate shards and cookie crumbs, directional upper left warm light, real texture, crisp micro details, no text, isolated, 25 degree downward angle, transparent ground and complete outline",
+    "sources": [
+      {
+        "file": ".studio/source/extra.png",
+        "crop": [
+          887,
+          0,
+          887,
+          887
+        ]
+      }
+    ],
+    "transparent": true,
+    "minWidth": 750,
+    "minHeight": 850,
+    "maxKB": 380
+  },
+  {
+    "name": "dunk",
+    "prompt": "Commercial food campaign, cookie dunk into milk with splash on cobalt backdrop, directional upper left warm light, real texture, crisp micro details, no text, full bleed editorial portrait",
+    "sources": [
+      {
+        "file": ".studio/source/dunk.png",
+        "crop": [
+          3,
+          0,
+          762,
+          1024
+        ]
+      }
+    ],
+    "transparent": false,
+    "minWidth": 750,
+    "minHeight": 850,
+    "maxKB": 380
+  },
+  {
+    "name": "macro",
+    "prompt": "Commercial food campaign, extreme macro of a warm cookie surface and chocolate pools, directional upper left warm light, real texture, crisp micro details, no text, full bleed editorial portrait",
+    "sources": [
+      {
+        "file": ".studio/source/dunk.png",
+        "crop": [
+          771,
+          0,
+          762,
+          1024
+        ]
+      }
+    ],
+    "transparent": false,
+    "minWidth": 750,
+    "minHeight": 850,
+    "maxKB": 380
+  }
+]

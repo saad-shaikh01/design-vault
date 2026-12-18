@@ -1,0 +1,60 @@
+{
+  "brand": "Dunk Club",
+  "industry": "cookies",
+  "slug": "dunk-club",
+  "product": "cookie",
+  "audience": "New York cookie fans mixing a six-pack",
+  "action": "Build a six-cookie box",
+  "direction": "Cobalt condensed display on yolk yellow, product-led editorial spreads and an opening carton",
+  "motion": "sticky stack",
+  "routes": [
+    "/",
+    "/gold",
+    "/dark",
+    "/green",
+    "/box",
+    "/guide"
+  ],
+  "story": [
+    [
+      "oven",
+      "What am I buying?",
+      "Three cookies and six-for-$30 price sticker"
+    ],
+    [
+      "stack",
+      "What can I make?",
+      "Assemble a s'more with two flavors"
+    ],
+    [
+      "flavors",
+      "Which dough?",
+      "Compare ingredients and choose a detail page"
+    ],
+    [
+      "dip",
+      "How should I eat it?",
+      "Show a three-second milk dip"
+    ],
+    [
+      "crumb",
+      "Why this texture?",
+      "Zoom into hand-cut chocolate"
+    ],
+    [
+      "mix",
+      "How do I choose a gift?",
+      "Open a carton and offer the house mix"
+    ],
+    [
+      "care",
+      "What if I have allergies?",
+      "Explain ingredients, storage and cross-contact"
+    ],
+    [
+      "last",
+      "How do I start?",
+      "Link to the editable box"
+    ]
+  ]
+}
