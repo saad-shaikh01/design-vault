@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "id": "WAT-001",
+  "version": "0.1.0",
+  "status": "draft",
+  "name": "VELMONT",
+  "industry": "watches",
+  "niche": "swiss-watchmaking",
+  "styles": ["cinematic", "luxury", "macro", "scroll-driven"],
+  "theme": "dark",
+  "layout": "editorial",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    {
+      "path": "/",
+      "file": "pages/Home.tsx",
+      "sections": [
+        "nocturne",
+        "lunation",
+        "movement",
+        "proportions",
+        "editions",
+        "atelier",
+        "ownership",
+        "viewing"
+      ]
+    },
+    {
+      "path": "/grenat",
+      "file": "pages/Grenat.tsx",
+      "sections": ["portrait", "specifications", "closeup"]
+    },
+    {
+      "path": "/minuit",
+      "file": "pages/Minuit.tsx",
+      "sections": ["portrait", "specifications", "closeup"]
+    },
+    {
+      "path": "/ivoire",
+      "file": "pages/Ivoire.tsx",
+      "sections": ["portrait", "specifications", "closeup"]
+    },
+    {
+      "path": "/manufacture",
+      "file": "pages/Manufacture.tsx",
+      "sections": ["workshop", "finishing", "assembly", "viewing"]
+    },
+    {
+      "path": "/appointment",
+      "file": "pages/Appointment.tsx",
+      "sections": ["request"]
+    }
+  ],
+  "sections": [
+    {
+      "key": "nocturne",
+      "type": "hero",
+      "file": "sections/Hero.tsx"
+    },
+    {
+      "key": "lunation",
+      "type": "interactive",
+      "file": "sections/Lunation.tsx"
+    },
+    {
+      "key": "movement",
+      "type": "product",
+      "file": "sections/Movement.tsx"
+    },
+    {
+      "key": "proportions",
+      "type": "fit",
+      "file": "pages/Home.tsx"
+    },
+    {
+      "key": "editions",
+      "type": "collection",
+      "file": "pages/Home.tsx"
+    },
+    {
+      "key": "atelier",
+      "type": "about",
+      "file": "pages/Home.tsx"
+    },
+    {
+      "key": "ownership",
+      "type": "faq",
+      "file": "pages/Home.tsx"
+    },
+    {
+      "key": "viewing",
+      "type": "cta",
+      "file": "sections/Viewing.tsx"
+    },
+    {
+      "key": "portrait",
+      "type": "hero",
+      "file": "sections/Reference.tsx"
+    },
+    {
+      "key": "specifications",
+      "type": "specifications",
+      "file": "sections/Reference.tsx"
+    },
+    {
+      "key": "closeup",
+      "type": "gallery",
+      "file": "sections/Reference.tsx"
+    },
+    {
+      "key": "workshop",
+      "type": "hero",
+      "file": "pages/Manufacture.tsx"
+    },
+    {
+      "key": "finishing",
+      "type": "craft",
+      "file": "pages/Manufacture.tsx"
+    },
+    {
+      "key": "assembly",
+      "type": "craft",
+      "file": "pages/Manufacture.tsx"
+    },
+    {
+      "key": "request",
+      "type": "contact",
+      "file": "pages/Appointment.tsx"
+    }
+  ],
+  "components": [
+    {
+      "key": "edition",
+      "file": "components/Edition.tsx",
+      "section": "editions"
+    }
+  ],
+  "dependencies": [],
+  "sourceLicense": "owned"
+}
