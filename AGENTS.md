@@ -20,3 +20,21 @@ Read HANDOFF.md and the relevant contract or guide before editing. Preserve temp
 - Style small controls as carefully as the hero. Inspect the open dropdown as well as the trigger. Match the template typography, surfaces, indicators, hover, selected and focus states. Avoid unstyled operating-system menus. Verify pointer, touch, keyboard, Escape, outside dismissal and accessible names.
 - Give filtering, sorting and changing results immediate visual feedback with brief, interruptible motion. Preserve focus and adapt motion to the brand. Verify meaningful page and control transitions in a browser with normal and reduced motion.
 - Separate full-bleed artwork from constrained text where the reference calls for it. Inspect the actual subject crop, seams, header overlap and edge coverage at 1920px and 2560px as well as smaller widths. Overflow checks alone cannot verify the composition.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
