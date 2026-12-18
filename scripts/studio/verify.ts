@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { manifest } from "../../lib/model";
@@ -10,11 +11,18 @@ export async function verify(b: Brief, port: number) {
     json("templates/" + b.industry + "/" + b.slug + "/template.json"),
   );
   const next = "node_modules/next/dist/bin/next";
+  // This loopback server must never use the operator's database or long-lived credentials.
+  const password = randomUUID();
+  const env = {
+    ...process.env,
+    STUDIO_PASSWORD: password,
+    STUDIO_DIR: "exports/verify-" + randomUUID(),
+  };
   function script(name: string, ...args: string[]) {
     execFileSync(
       process.execPath,
       ["--import", "tsx", "scripts/" + name + ".ts", ...args],
-      { stdio: "inherit" },
+      { stdio: "inherit", env },
     );
   }
   script("vault", "validate");
@@ -27,7 +35,7 @@ export async function verify(b: Brief, port: number) {
     [next, "start", "-H", "127.0.0.1", "-p", String(port)],
     {
       stdio: ["ignore", "pipe", "inherit"],
-      env: { ...process.env, NO_COLOR: "1" },
+      env: { ...env, NO_COLOR: "1" },
     },
   );
   try {
@@ -41,6 +49,11 @@ export async function verify(b: Brief, port: number) {
         throw Error("Production server exited. Check the port.");
       if (output.includes("Ready in")) {
         const r = await fetch("http://127.0.0.1:" + port + "/preview/" + m.id, {
+          headers: {
+            Authorization:
+              "Basic " + Buffer.from("owner:" + password).toString("base64"),
+          },
+          redirect: "error",
           signal: AbortSignal.timeout(30000),
         });
         if (!r.ok) throw Error("Missing draft " + m.id);
@@ -50,7 +63,7 @@ export async function verify(b: Brief, port: number) {
       await delay(Math.min(2500, 150 * 2 ** i));
     }
     if (!ready) throw Error("Production server timed out");
-    const report = await audit(b, port);
+    const report = await audit(b, port, password);
     script("tools", "capture", "--id", m.id, "--port", String(port), "--force");
     script("vault", "index");
     return report;

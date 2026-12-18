@@ -1,3 +1,4 @@
+import { previewCredentials } from "../preview-auth";
 import { chromium } from "@playwright/test";
 import { existsSync, readFileSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -131,7 +132,7 @@ export function gate(b: Brief, notes: string) {
     );
   return { ...result, best };
 }
-export async function audit(b: Brief, port: number) {
+export async function audit(b: Brief, port: number, password?: string) {
   const { hash, m, dir } = current(b);
   const widths = [320, 390, 768, 1440, 1920, 2560];
   const issues = new Set<string>(),
@@ -157,6 +158,7 @@ export async function audit(b: Brief, port: number) {
         width === 320 ? 640 : width <= 390 ? 844 : width > 1600 ? 1080 : 900;
       const page = await browser.newPage({
         viewport: { width, height },
+        httpCredentials: previewCredentials(port, password),
         recordVideo: record
           ? {
               dir,
@@ -172,7 +174,7 @@ export async function audit(b: Brief, port: number) {
         if (r.status() >= 400) issues.add(r.url() + " " + r.status());
       });
       const video = page.video();
-      await page.goto("http://localhost:" + port + "/preview/" + m.id);
+      await page.goto("http://127.0.0.1:" + port + "/preview/" + m.id);
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all(

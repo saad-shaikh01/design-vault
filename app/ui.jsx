@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import {
   Layers,
+  BriefcaseBusiness,
   Compass,
   ArrowLeft,
   ArrowUpRight,
@@ -48,6 +49,10 @@ export function Shell({ children }) {
             <Link href="/explore" aria-current={explorer ? "page" : undefined}>
               <Compass />
               Explorer
+            </Link>
+            <Link href="/studio" prefetch={false}>
+              <BriefcaseBusiness />
+              Client Studio
             </Link>
           </nav>
           <div className="tools">

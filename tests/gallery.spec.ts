@@ -83,6 +83,9 @@ test.describe("touch controls", () => {
   });
   test("filters, outside dismissal and draft command", async ({ page }) => {
     await page.goto("/?view=draft");
+    await expect(
+      page.getByRole("link", { name: "Client Studio" }),
+    ).toBeInViewport();
     await page.getByRole("button", { name: "Filters" }).tap();
     await page.getByRole("combobox", { name: "Theme" }).tap();
     await page.getByRole("option", { name: "Dark" }).tap();

@@ -47,3 +47,21 @@ Use docs/STUDIO.md and the project skill for new briefs. The drawer of Codrops l
 COO-001 is a fictional draft at /preview/COO-001. Its eight homepage sections lead to three product pages, a six-cookie local box and a guide. The campaign uses generated food cutouts and photography, scroll-scrubbed assembly and a CSS 3D carton. No checkout or real inventory. See templates/cookies/dunk-club/DESIGN.md and MOTION.md. Keep all other drafts untouched.
 
 Validated on Node 24 with lint, strict types, 9 existing unit tests, 12 Studio and motion tests, 20 Playwright tests, 57 audited captures, AI archive integrity, production builds and a 320px standalone check of all six routes. The portable render helpers were exercised separately with Blender 4.3, FFmpeg and a Three.js WebGL shader smoke test. Two unrecorded 160-interval forward and reverse sweeps on headless Chromium at 390 and 1440 measured 16.8 ms p95. Desktop capture overhead and machine load increased recorded intervals to 50–83.3 ms. Verify on target hardware before deployment. Review notes are an agent judgment. The draft awaits owner review.
+
+## Client Studio · feature/client-studio
+
+See docs/CLIENT-STUDIO.md for the eight phases, environment settings, single-owner operating model and launch boundaries. Set STUDIO_PASSWORD to enable the workspace. The reference catalog is read-only to Studio. Client data belongs in a private persistent directory. No existing template was changed.
+
+Verified validation, build, TypeScript, lint, 12 unit tests and two production Studio flows including the MP4 path. The original browser suite passed 13 of 14 on its first full run. The Morrow touch test stopped at the second scene after mixing a swipe and wheel input. Kept the chapter and history assertions, used touch throughout and passed the isolated test. Provider credentials, production deployment, real billing and communications remain external. No live prospect data was used.
+
+## Optional integrations · feature/client-studio
+
+Local templates and CSV remain the defaults. Studio adds an Apify dataset reviewer and optional saved-task launcher, monthly usage accounting, local Lighthouse, Codex brief export and selectable AI providers for copy and outreach. Read docs/CLIENT-STUDIO.md for environment variables, cost controls and setup. Run npm ci to pick up the audit dependencies.
+
+Production build, validation, types, unit tests and Studio flows passed. The Lighthouse smoke check measured a synthetic page at mobile and desktop sizes. Public website access, external account permissions, quotas, model availability and live Apify charges were not tested. The provider suite uses simulated responses. No cloud tasks were started.
+
+## Combined vault, authoring skill and Client Studio
+
+The current library header links to Client Studio. The authoring skill remains at `.agents/skills/design-vault/SKILL.md`. See docs/CLIENT-STUDIO.md for owner authentication, standalone capture credentials and database storage. Preserve the private .studio directory. The two Studio test suites are distinct. Run both npm test and npm run test:studio.
+
+Verified on Node 24 with a clean install, validation of six templates, production build, lint, types, 31 unit and script tests, 21 library browser tests and three Client Studio flows including local MP4 generation. Both Morrow mobile input combinations passed. Checked header fit at 14 widths from 320 to 2560px, unconfigured Studio access, local Lighthouse against a fixture, COO-001 export and AI archive integrity. In an isolated checkout, protected Studio V2 verification regenerated 57 captures and passed the six-width audit and existing review gate. No existing template or capture was replaced in the merge. Live third-party accounts and deployment were outside this check.

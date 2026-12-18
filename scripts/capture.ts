@@ -1,3 +1,4 @@
+import { previewCredentials } from "./preview-auth";
 import { chromium } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { createHash } from "node:crypto";
@@ -69,6 +70,7 @@ export async function capture(
         for (let attempt = 0; attempt < 3; attempt++) {
           const context = await browser.newContext({
             viewport: { width, height },
+            httpCredentials: previewCredentials(port),
             reducedMotion: "reduce",
           });
           const page = await context.newPage();
@@ -76,7 +78,7 @@ export async function capture(
             const errors: string[] = [];
             page.on("pageerror", (err) => errors.push(err.message));
             const response = await page.goto(
-              "http://localhost:" + port + url(item.id, route.path),
+              "http://127.0.0.1:" + port + url(item.id, route.path),
             );
             if (!response?.ok())
               throw Error("Preview unavailable " + response?.status());
