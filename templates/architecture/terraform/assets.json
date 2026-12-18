@@ -1,0 +1,450 @@
+[
+  {
+    "path": "InstrumentSerif-Italic.ttf",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/instrumentserif",
+    "author": "instrumentserif project authors",
+    "license": "SIL OFL 1.1",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "InstrumentSerif-Regular.ttf",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/instrumentserif",
+    "author": "instrumentserif project authors",
+    "license": "SIL OFL 1.1",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "Manrope.ttf",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/manrope",
+    "author": "manrope project authors",
+    "license": "SIL OFL 1.1",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "OFL-Manrope.txt",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/manrope",
+    "author": "manrope project authors",
+    "license": "SIL OFL 1.1",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "OFL.txt",
+    "origin": "https://github.com/google/fonts/tree/main/ofl/instrumentserif",
+    "author": "instrumentserif project authors",
+    "license": "SIL OFL 1.1",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "m-bronze.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "m-char.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "m-concrete.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "m-oak.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "m-rammed.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "m-travertine.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "res-hero.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "res-living.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "sarai-dining.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "sarai-hero.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "sarai-terrace.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "villa-dining.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "villa-hero.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "villa-living.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "villa-pool.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f001.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f002.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f003.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f004.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f005.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f006.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f007.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f008.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f009.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f010.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f011.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f012.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f013.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f014.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f015.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f016.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f017.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f018.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f019.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f020.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f021.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f022.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f023.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f024.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f025.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f026.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f027.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f028.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f029.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f030.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f031.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f032.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f033.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f034.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f035.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  },
+  {
+    "path": "walk/f036.webp",
+    "origin": "Rendered from templates/architecture/terraform/animations/studio.py (Blender 4.5 Cycles)",
+    "author": "DesignVault",
+    "license": "Original project artwork",
+    "redistribute": true,
+    "clientUse": true
+  }
+]

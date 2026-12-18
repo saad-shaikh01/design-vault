@@ -47,3 +47,11 @@ Use docs/STUDIO.md and the project skill for new briefs. The drawer of Codrops l
 COO-001 is a fictional draft at /preview/COO-001. Its eight homepage sections lead to three product pages, a six-cookie local box and a guide. The campaign uses generated food cutouts and photography, scroll-scrubbed assembly and a CSS 3D carton. No checkout or real inventory. See templates/cookies/dunk-club/DESIGN.md and MOTION.md. Keep all other drafts untouched.
 
 Validated on Node 24 with lint, strict types, 9 existing unit tests, 12 Studio and motion tests, 20 Playwright tests, 57 audited captures, AI archive integrity, production builds and a 320px standalone check of all six routes. The portable render helpers were exercised separately with Blender 4.3, FFmpeg and a Three.js WebGL shader smoke test. Two unrecorded 160-interval forward and reverse sweeps on headless Chromium at 390 and 1440 measured 16.8 ms p95. Desktop capture overhead and machine load increased recorded intervals to 50–83.3 ms. Verify on target hardware before deployment. Review notes are an agent judgment. The draft awaits owner review.
+
+## Architecture · ARC-001 Terraform
+
+Draft at /preview/ARC-001, not approved. Seven routes: home (nine sections with a scroll walkthrough and plan), work index, three concept projects, materials and a local site brief. Fictional studio, nothing is sent. Read templates/architecture/terraform/DESIGN.md and MOTION.md. Imagery is original Blender 4.5 Cycles output from animations/studio.py (pass an absolute --out path).
+
+Verified on Node 24: validation, lint (no errors, 14 warnings), types, 9 unit tests, 12 Studio and motion tests, 24 Playwright tests, 66 captures, AI pack, and a standalone export install, build and route check. Audit widths 320 to 2560px had no issues. Unrecorded scroll sweeps measured 17 ms p95 at 390 and 1440px. The recorded audit measured 33 and 50 ms. Touch was emulated only.
+
+The quality gate fails at 83.65. Blockers: the renders are stylised, not photorealistic, and the three projects share one massing generator. Next pass needs better assets (for example CC0 PBR textures, an HDRI and modelled furniture) and a distinct plan per project, then new renders, audit and review.

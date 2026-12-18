@@ -1,0 +1,14 @@
+{
+  "hash": "ed4d46cdc093f68ca19b0910422822aca24ae148104e6b21a0294643ceae9e9b",
+  "assets": 68,
+  "direction": 89,
+  "motion": 87,
+  "typography": 91,
+  "responsive": 92,
+  "performance": 86,
+  "blockers": [
+    "Imagery is stylised CG, not the photorealistic visualisation the brief asked for: box-built furniture, smooth terrain, repeating procedural textures and simplified planting.",
+    "All three projects reuse one massing generator, so Casa Aloe, Marlow House and Sarai read as variants of one building."
+  ],
+  "notes": "Agent assessment of audit captures, scroll recordings and state screenshots. Camera path, pool view, hero crop, default material pair, caption timing and site diagram were corrected after inspection. Without recording, median and p95 frame intervals were 16.7 and 17.0 ms at 1440px and 390px; the recorded audit reported p95 50 ms at 1440px. Images are upscaled at 2560px. Touch was emulated; no physical device testing."
+}
