@@ -297,3 +297,74 @@ P0 → P1 → P2 → P3 → P4, P5 → P6 → P7 → P8 → P9
 - Every new setting has a default, validation, and an explanation in the UI.
 - Every outbound or destructive action has a confirmation that states the exact count and recipients.
 - Every phase ends with the commands in section 10, a PROGRESS.md update, and a list of anything that could not be verified without real accounts.
+
+---
+
+## 14. Track T — cheaper template production (independent of Studio phases)
+
+Goal: producing a template or a client demo should cost a fraction of the tokens it costs now, without lowering quality. Run these in parallel with the Studio phases, as separate branches `tooling/<id>` and PRs. This is **tooling work**: never create, redesign or restyle a template, and never change a template's id, status, captures or assets (AGENTS.md).
+
+### Measured problem (from local session logs, one large template session)
+
+- About 37 million tokens were cache reads: the long conversation was re-read on every turn. This is the dominant cost.
+- About 415 thousand tokens were model output: whole pages, DESIGN.md and MOTION.md written from scratch.
+- All tool results together were about 60 thousand tokens. Web research was about 2.6 thousand. Research is not the main cost.
+- 44 screenshots and long command output add to context for every later turn.
+
+So the savings come from shorter sessions, less writing by the model, and fewer round-trips, not from skipping research.
+
+### Principles
+
+1. The model decides and writes only what needs judgement: layout, copy direction, section code, motion intent.
+2. Scripts do everything mechanical: token extraction, asset manifests, doc skeletons, validation, checks, captures, export, handoff text.
+3. Each session has one job (research, build, polish, or verify) and starts from files, not from a long chat history.
+4. Scripts print short summaries and write full detail to files; only failures are shown to the model.
+
+### T0 — Conventions and a lite mode (do first)
+
+- Write `docs/LITE-MODE.md` and add a short pointer in AGENTS.md (do not remove or weaken any existing rule). Two modes:
+  - **Full mode** for a new vault template: today's process unchanged.
+  - **Lite mode** for a client demo derived from an existing template: reuse the closest template's structure and research notes, one reference site maximum, short DESIGN.md (generated skeleton plus decisions), checks limited to widths 390, 1440 and 1920 with normal and reduced motion, captures and AI pack skipped until the owner approves.
+- Define the per-template convention that scripts rely on: `tokens.json` is the single source of truth for colours, fonts, radii and spacing; CSS reads them as variables; each homepage section is its own file in `sections/`; all copy lives in `data/`; `assets.json` lists every asset with size and alt text.
+- Add a convention checker `npm run conform -- --id X` that reports which templates deviate and how. It never edits templates; migrating old templates is a separate, owner-approved task.
+- Accept: docs reviewed against AGENTS.md for no contradictions; checker output tested on fixtures and on all existing templates (read-only).
+
+### T1 — Extraction scripts
+
+- `npm run tokens -- --id X`: reads CSS Modules, Tailwind config and theme variables; writes or updates `tokens.json`; reports contrast failures against WCAG AA.
+- `npm run assets -- --id X`: scans images and video, records size, dimensions, format, missing alt text, unused files, oversized files.
+- `npm run docs -- --id X`: generates a DESIGN.md and MOTION.md skeleton from routes, sections, tokens, assets and animation timeline files. Research, rationale and licensing sections stay as `TODO(owner/agent)`, never invented.
+- Accept: golden-file tests with a fixture template; scripts are idempotent and never overwrite hand-written sections (use marked regions).
+
+### T2 — Component splitter (safe mode)
+
+- `npm run split -- --file path/to/Page.tsx --dry-run` uses the TypeScript compiler API to find top-level `<section>`, `<header>`, `<footer>` blocks and proposes `sections/*.tsx` files. It applies changes only with `--write` and only when it can prove the page still renders the same (props and imports preserved, type check passes). Otherwise it prints why and changes nothing.
+- Accept: fixture tests; refuses on ambiguous structure; type check and a render snapshot pass after `--write`.
+
+### T3 — Retheme and demo generator (shared with Studio P11)
+
+- `client.json` schema: business name, tagline, logo, colour overrides, font choice from a vetted list, services, contact details, images, language. Validated with zod.
+- `npm run demo -- --template X --client client.json --out DIR` copies the template, applies tokens and copy, rewrites asset references, checks for leftover fictional claims (fake reviews, awards, prices, addresses, template names) and fails if any remain, then builds a standalone export.
+- The model is needed only for unusual layout changes, not for every demo.
+- Accept: fixture client file produces a build that passes lint and type check; leftover-claim detector tested with positive and negative fixtures.
+
+### T4 — Quality gate with short output
+
+- `npm run gate -- --id X [--lite]` runs validate, lint, types, unit tests, overflow and contrast checks at the mode's widths, reduced-motion check and optional Lighthouse. It writes `gate-report.json` and prints at most 30 lines: pass or fail per check and the first failing items. Screenshots are saved to disk and referenced by path; they are not inlined unless asked.
+- Accept: deliberately broken fixtures fail with readable messages; passing fixture prints under 15 lines.
+
+### T5 — Handoff and session hygiene
+
+- `npm run handoff -- --id X` appends the HANDOFF.md entry from the gate report (status, widths checked, test counts, unverified items) so the model does not write it.
+- `docs/SESSION-PLAYBOOK.md`: one job per session; what files to read at the start (HANDOFF entry, template DESIGN.md, tokens.json, gate report) and what not to read; when to start a new session (after about 40 tool calls or when switching job); a one-paragraph "resume" note written to the template folder at the end of each session.
+- Model guidance: bulk edits, test runs and exports on the smaller model; layout and motion design on the larger one. Document it as a recommendation, not an enforced setting.
+- Accept: handoff generator tested on fixtures; playbook reviewed against AGENTS.md.
+
+### T6 — Measure the saving
+
+- `scripts/usage-report.ts` reads local Claude session logs (path passed as an argument, read-only) and prints tokens by category: output, cache reads, tool results by tool, images. Use it before and after Track T on one comparable demo and record the numbers in PROGRESS.md.
+- Target: a lite-mode client demo uses less than a quarter of the tokens of a full-mode template. Report honestly if it does not.
+
+### Order and dependencies
+
+T0 → T1 → T4 → T5 → T3 (T3 also feeds Studio P11) → T2 → T6. T2 is last because it is the riskiest and least needed once new templates follow the T0 convention.
