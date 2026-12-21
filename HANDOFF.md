@@ -65,3 +65,11 @@ Production build, validation, types, unit tests and Studio flows passed. The Lig
 The current library header links to Client Studio. The authoring skill remains at `.agents/skills/design-vault/SKILL.md`. See docs/CLIENT-STUDIO.md for owner authentication, standalone capture credentials and database storage. Preserve the private .studio directory. The two Studio test suites are distinct. Run both npm test and npm run test:studio.
 
 Verified on Node 24 with a clean install, validation of six templates, production build, lint, types, 31 unit and script tests, 21 library browser tests and three Client Studio flows including local MP4 generation. Both Morrow mobile input combinations passed. Checked header fit at 14 widths from 320 to 2560px, unconfigured Studio access, local Lighthouse against a fixture, COO-001 export and AI archive integrity. In an isolated checkout, protected Studio V2 verification regenerated 57 captures and passed the six-width audit and existing review gate. No existing template or capture was replaced in the merge. Live third-party accounts and deployment were outside this check.
+
+## Architecture · ARC-001 Terraform
+
+Draft at /preview/ARC-001, not approved. Seven routes: home (nine sections with a scroll walkthrough and plan), work index, three concept projects, materials and a local site brief. Fictional studio, nothing is sent. Read templates/architecture/terraform/DESIGN.md and MOTION.md. Imagery is original Blender 4.5 Cycles output from animations/studio.py (pass an absolute --out path).
+
+Verified on Node 24: validation, lint (no errors, 14 warnings), types, 9 unit tests, 12 Studio and motion tests, 24 Playwright tests, 66 captures, AI pack, and a standalone export install, build and route check. Audit widths 320 to 2560px had no issues. Unrecorded scroll sweeps measured 17 ms p95 at 390 and 1440px. The recorded audit measured 33 and 50 ms. Touch was emulated only.
+
+The quality gate fails at 83.65. Blockers: the renders are stylised, not photorealistic, and the three projects share one massing generator. Next pass needs better assets (for example CC0 PBR textures, an HDRI and modelled furniture) and a distinct plan per project, then new renders, audit and review.

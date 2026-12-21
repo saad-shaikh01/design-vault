@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "ARC-001",
+  "version": "0.1.0",
+  "status": "draft",
+  "name": "Terraform",
+  "industry": "architecture",
+  "niche": "architecture-studio",
+  "styles": [
+    "cinematic",
+    "editorial",
+    "architectural"
+  ],
+  "theme": "light",
+  "layout": "immersive",
+  "layoutFile": "layouts/Main.tsx",
+  "pages": [
+    {
+      "path": "/",
+      "file": "pages/Home.tsx",
+      "sections": [
+        "threshold",
+        "walk",
+        "plan",
+        "matter",
+        "works",
+        "ground",
+        "process",
+        "studio",
+        "invite"
+      ]
+    },
+    {
+      "path": "/work",
+      "file": "pages/Work.tsx",
+      "sections": [
+        "index"
+      ]
+    },
+    {
+      "path": "/work/casa-aloe",
+      "file": "pages/CasaAloe.tsx",
+      "sections": [
+        "casa"
+      ]
+    },
+    {
+      "path": "/work/marlow-house",
+      "file": "pages/MarlowHouse.tsx",
+      "sections": [
+        "marlow"
+      ]
+    },
+    {
+      "path": "/work/sarai",
+      "file": "pages/Sarai.tsx",
+      "sections": [
+        "sarai"
+      ]
+    },
+    {
+      "path": "/materials",
+      "file": "pages/MaterialRoom.tsx",
+      "sections": [
+        "library"
+      ]
+    },
+    {
+      "path": "/enquire",
+      "file": "pages/Enquire.tsx",
+      "sections": [
+        "enquiry"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "key": "threshold",
+      "type": "hero",
+      "file": "sections/Threshold.tsx"
+    },
+    {
+      "key": "walk",
+      "type": "story",
+      "file": "sections/Walk.tsx"
+    },
+    {
+      "key": "plan",
+      "type": "feature",
+      "file": "sections/Plan.tsx"
+    },
+    {
+      "key": "matter",
+      "type": "feature",
+      "file": "sections/Matter.tsx"
+    },
+    {
+      "key": "works",
+      "type": "portfolio",
+      "file": "sections/Works.tsx"
+    },
+    {
+      "key": "ground",
+      "type": "feature",
+      "file": "sections/Ground.tsx"
+    },
+    {
+      "key": "process",
+      "type": "process",
+      "file": "sections/Process.tsx"
+    },
+    {
+      "key": "studio",
+      "type": "about",
+      "file": "sections/Studio.tsx"
+    },
+    {
+      "key": "invite",
+      "type": "cta",
+      "file": "sections/Invite.tsx"
+    },
+    {
+      "key": "index",
+      "type": "portfolio",
+      "file": "sections/WorkIndex.tsx"
+    },
+    {
+      "key": "casa",
+      "type": "portfolio",
+      "file": "sections/Casa.tsx"
+    },
+    {
+      "key": "marlow",
+      "type": "portfolio",
+      "file": "sections/Marlow.tsx"
+    },
+    {
+      "key": "sarai",
+      "type": "portfolio",
+      "file": "sections/Sarai.tsx"
+    },
+    {
+      "key": "library",
+      "type": "feature",
+      "file": "sections/Library.tsx"
+    },
+    {
+      "key": "enquiry",
+      "type": "contact",
+      "file": "sections/Enquiry.tsx"
+    }
+  ],
+  "dependencies": [],
+  "sourceLicense": "owned",
+  "components": [
+    {
+      "key": "floor-plan",
+      "file": "components/FloorPlan.tsx",
+      "section": "plan"
+    },
+    {
+      "key": "first",
+      "file": "components/Materials.tsx",
+      "section": "library"
+    },
+    {
+      "key": "threshold-slider",
+      "file": "sections/Marlow.tsx",
+      "section": "marlow"
+    }
+  ]
+}

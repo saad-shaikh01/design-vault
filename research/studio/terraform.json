@@ -1,0 +1,19 @@
+{
+ "brand":"Terraform","industry":"architecture","slug":"terraform","product":"architecture villa",
+ "audience":"Private landowners and hospitality operators commissioning a villa, residence or small resort",
+ "action":"Send a site brief for a first conversation",
+ "direction":"Warm bone paper, basalt ink, fired-clay accent, Instrument Serif with Manrope, full-bleed rendered architecture and drawn plan lines",
+ "motion":"scroll walkthrough mask reveals",
+ "routes":["/","/work","/work/casa-aloe","/work/marlow-house","/work/sarai","/materials","/enquire"],
+ "story":[
+  ["threshold","What does this studio make?","Full-bleed dusk villa with a doorway-shaped opening"],
+  ["walk","What does living in one feel like?","Scroll-scrubbed continuous camera path from landscape into the living room"],
+  ["plan","How is it organised?","Interactive floor plan linking rooms to views"],
+  ["matter","What is it made of?","Raking-light material samples with tactile selector"],
+  ["works","Have you done my building type?","Three project thresholds that open like apertures"],
+  ["ground","Will it suit my site?","Four site conditions and the design response"],
+  ["process","What happens after I write?","Drawn section line advances through five stages with deliverables"],
+  ["studio","Who will I deal with?","Principal-led statement with engagement limits and fee stance"],
+  ["invite","How do I start?","Dusk view and link to the site brief"]
+ ]
+}
