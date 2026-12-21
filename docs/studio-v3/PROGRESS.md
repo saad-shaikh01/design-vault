@@ -14,6 +14,15 @@ Update at the end of every session. Keep entries short.
 | P7 Replies and inbox | not started | | | |
 | P8 Analytics and data safety | not started | | | |
 | P9 Deployment and hardening | not started | | | |
+| P10 Lead sourcing and enrichment | not started | | | |
+| P11 Pitch page and demo hosting | not started | | | |
+| P12 Notifications and daily digest | not started | | | |
+| P13 AI assistance | not started | | | |
+| P14 Proposals, packages, invoices | not started | | | |
+| P15 Delivery and client portal | not started | | | |
+| P16 CRM depth | not started | | | |
+| P17 Compliance and data rights | not started | | | |
+| P18 Platform, integrations, team | not started | | | |
 
 ## Open questions
 

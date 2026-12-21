@@ -201,3 +201,99 @@ Order is fixed because later phases depend on earlier ones: P0 → P1 → P2 →
 ## 12. Kickoff prompt for the cloud session
 
 > Read docs/studio-v3/PLAN.md and docs/studio-v3/PROGRESS.md. Implement the first phase that is not marked done, on branch `studio-v3/<phase-id>`. Follow the rules in section 10. When the phase's acceptance checks pass, push the branch, open a pull request, update PROGRESS.md and HANDOFF.md, then stop and summarise results and unverified items.
+
+---
+
+## 13. Extended roadmap (P10–P18)
+
+Do these after P9, or earlier where a dependency is noted. Same rules as section 10: one branch and PR per phase, mock external services, no secrets, update PROGRESS.md. Every feature that talks to a third party sits behind the adapter pattern from section 6 and is off until configured.
+
+**P10 — Lead sourcing and enrichment** (after P1)
+- Scheduled discovery: saved searches (industry + city) that run weekly and add only new, non-duplicate leads to a "Review" stage. Respect the existing usage caps and Places quotas.
+- Website enrichment: fetch the prospect's own public pages (home, contact, about) with the existing SSRF-safe HTTP helper to extract email, phone, social links, WhatsApp link, address, opening hours. Store the source URL for each fact. Never scrape gated or login pages, honour robots.txt, rate limit per host.
+- Site diagnosis tags: no HTTPS, no mobile viewport, slow (PageSpeed/local Lighthouse), outdated builder (WordPress theme age, Wix, Blogger), no contact form, no booking button, broken links. Tags feed lead score and the pitch's first line.
+- Configurable lead scoring: owner edits weights in settings; score explanation visible on the lead ("+20 no website, +10 4.5★ rating, −15 no contact info").
+- Duplicate merge screen (existing duplicate detection plus manual merge keeping the activity of both).
+- Import from CSV with column mapping UI, preview, and error report; Google Sheets import via exported CSV link only.
+- Accept: enrichment tests use recorded HTML fixtures; scoring is unit-tested; scheduled discovery uses an injectable clock.
+
+**P11 — Pitch page and demo hosting** (after P3)
+- Pitch link analytics: first open, repeat opens, time on page, which section viewed, with a notification to the owner when a prospect opens the link (counts are not unique people, label them so).
+- Before/after block: screenshot of the current site next to the concept. Optional short walkthrough video upload (stored locally, size capped) or external video URL.
+- Booking: owner sets a calendar link (Cal.com, Calendly, Google Appointment) shown as the primary action on the pitch.
+- Per-prospect demo deploy: `npm run demo -- --lead <id>` exports the static site and a Vercel/Cloudflare adapter publishes it to a unique subdomain with `noindex` and an expiry date. Deploy provider is configurable and mocked in tests. Pitch pages never contain fabricated reviews, awards, prices or claims; the generator must fail if it finds them.
+- Link controls: expiry, revoke, password option, "request changes" and "accept" buttons (existing) shown in the lead timeline.
+- Accept: tracking endpoint tests (bots ignored by user-agent, repeated opens deduplicated per minute), noindex headers verified.
+
+**P12 — Notifications and Today digest** (after P3)
+- Owner alerts: email, Telegram bot, and browser notification for: pitch opened, reply logged, follow-up due, send failed, cap reached. Quiet hours setting.
+- Daily digest at a chosen time: today's sends, follow-ups due, hot leads, tasks.
+- In-app notification centre with read/unread and per-type toggles.
+- Accept: notification dispatcher unit tests with mock transports; no alert contains lead contact details in a push title.
+
+**P13 — AI assistance** (after P3, uses the existing provider layer and usage caps)
+- First-line personalisation from the audit finding and services; three subject-line variants; tone options (formal, friendly, short); Urdu, English and mixed-language templates.
+- Reply classifier: interested, question, not now, not interested, opt-out, out-of-office. It only suggests; the owner confirms. Opt-out suggestion is always shown first.
+- Suggested reply drafts and objection-handling snippets ("we already have a website", "too expensive", "send details").
+- Audit summary in plain language for the owner and a client-safe version for the pitch.
+- Best-time-to-send suggestion from the owner's own past reply data; plain heuristics until there is enough data.
+- Every AI call shows estimated cost, counts toward monthly caps, and works with local Ollama. Only the minimum lead fields go into prompts (existing rule).
+- Accept: provider mocks; prompt-input tests prove that email, phone and private notes are never sent to a provider.
+
+**P14 — Proposals, packages and invoices** (after P2)
+- Package builder (Starter, Business, Premium, custom add-ons, monthly maintenance) with scope text, timeline and price; proposal page and PDF generated from a lead.
+- Proposal status: sent, viewed, accepted, declined, expired; link reuses the pitch bearer-link model.
+- Invoices and payment records: manual "mark paid", payment link field (Stripe, Payoneer, bank details, local wallets), deposit and milestones, recurring maintenance reminders, currency and tax settings. Studio does not process cards itself.
+- Contract template with e-acceptance lite (checkbox, name, timestamp, IP) clearly labelled as not a legal e-signature.
+- Revenue view: pipeline value, won revenue, average deal size, time to close.
+- Accept: PDF snapshot tests, totals and tax rounding tests, status transitions tested.
+
+**P15 — Delivery and client portal** (after P14)
+- Won leads become Projects: brief form, asset upload checklist (logo, photos, text, domain access), milestones, revision requests with a cap per package, approvals.
+- Client portal link (bearer, expiring) showing progress, files to provide, preview URL, invoices.
+- Handover checklist: domain and DNS, analytics, contact form routing, backups, credentials handed over safely (never stored in plain text; store only "provided" status).
+- Testimonial request after delivery, review link, referral tracking (existing client refers a new lead, source = referral).
+- Accept: portal access control tests (token scope, expiry, revoke), upload size and type limits.
+
+**P16 — CRM depth** (after P2)
+- Multiple contacts per business with roles, best channel and timezone per contact.
+- Custom fields and tags with colours; tag filters feed section 7 filters.
+- Tasks and reminders with calendar view; meeting log; call log with outcome and one-click `tel:` link; call script panel using the generated "Call" draft.
+- Unified timeline per lead: messages in both directions, notes, status changes, pitch views, tasks, payments.
+- Assisted Instagram and LinkedIn: copy-to-clipboard message and open-profile button, then "Mark as sent". No automation of those platforms.
+- Lead sources ROI: leads, replies, meetings, wins and revenue per source, industry, city, template and sequence.
+- Accept: merge/permission tests; timeline ordering tests.
+
+**P17 — Compliance and data rights** (any time after P3)
+- Consent and source record per lead (where the contact data came from, lawful-basis note, date).
+- "Export everything about this lead" and "Erase this lead" (keeps only a hashed suppression entry so they are not re-added).
+- Do-not-contact import (CSV of emails, phones, domains), automatic check on import and discovery.
+- Per-country quiet hours and message-footer presets; a pre-send checklist modal for the first batch of each new sequence.
+- Retention setting: auto-delete lost leads after N days unless a task is open.
+- Accept: erase test removes data from all tables, including `messages`, `activity`, `assets`, and leaves only the suppression hash.
+
+**P18 — Platform, integrations and team** (last)
+- Webhooks out (lead created, stage changed, reply, won) and a read-only API with scoped API keys so n8n, Zapier or Make can connect. Webhook delivery has retries and a signed header.
+- Scheduled off-site backup (S3-compatible or local path) with restore test.
+- PWA install and a mobile-first Today queue so the owner can work from a phone.
+- Optional second and third user with roles (owner, sales, viewer) and an audit log. Requires replacing the single Basic-auth login with sessions; do this only after the owner confirms they need teammates.
+- Light and dark theme, saved table density, keyboard shortcuts (`g` then `l` for leads, `/` search, `a` approve), command palette.
+- Accept: webhook signature tests, API scope tests, session auth tests with CSRF protection.
+
+### Dependency order
+
+```
+P0 → P1 → P2 → P3 → P4, P5 → P6 → P7 → P8 → P9
+        ↘ P10          ↘ P11, P12, P13
+                P2 → P14 → P15
+                P2 → P16
+                P3 → P17
+                P9 → P18
+```
+
+### Quality bar for all phases
+
+- A feature is done only when its empty, loading, error and permission states exist and are tested, and when its controls meet the AGENTS.md interaction rules (styled dropdowns, keyboard, Escape, outside click, accessible names, reduced motion).
+- Every new setting has a default, validation, and an explanation in the UI.
+- Every outbound or destructive action has a confirmation that states the exact count and recipients.
+- Every phase ends with the commands in section 10, a PROGRESS.md update, and a list of anything that could not be verified without real accounts.
