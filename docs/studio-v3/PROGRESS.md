@@ -23,7 +23,7 @@ Update at the end of every session. Keep entries short.
 | P16 CRM depth | not started | | | |
 | P17 Compliance and data rights | not started | | | |
 | P18 Platform, integrations, team | not started | | | |
-| T0 Conventions and lite mode | not started | | | |
+| T0 Conventions and production modes | not started | | | |
 | T1 Extraction scripts | not started | | | |
 | T2 Component splitter | not started | | | |
 | T3 Retheme and demo generator | not started | | | |
