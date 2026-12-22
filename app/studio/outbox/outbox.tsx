@@ -102,7 +102,7 @@ export function Outbox() {
               {schedule
                 ? `They become scheduled for ${new Date(at).toLocaleString()}. `
                 : "They become approved and can be sent from the outbox. "}
-              Nothing is sent by approving. Sending is a separate action, and the provider is in mock mode.
+              Nothing is sent by approving. Sending is a separate action{st?.mode === "live" ? ", and email goes to your real provider" : ", and the provider is in mock mode"}.
             </p>
             <strong>Recipients</strong>
             <ul>
@@ -180,10 +180,10 @@ export function Outbox() {
         </Link>
       </PageHead>
       {st && (
-        <div className="mg-banner" data-tone={blocked ? "warn" : "info"} role="status">
+        <div className="mg-banner" data-tone={blocked || st.mode === "live" ? "warn" : "info"} role="status">
           {blocked ? <TriangleAlert size={16} aria-hidden="true" /> : <Info size={16} aria-hidden="true" />}
           <span>
-            Provider is in <strong>mock mode</strong>: sends are written to a local test outbox and nobody receives them.
+            {st.mode === "live" ? <>Email is in <strong>live mode</strong>: approved emails are delivered to real people through {st.email.provider === "resend" ? "Resend" : "SMTP"}.</> : <>Provider is in <strong>mock mode</strong>: sends are written to a local test outbox and nobody receives them.</>}
             {blocked && (
               <>
                 {" "}

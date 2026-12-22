@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { messagingGet } from "../../../lib/studio/messaging/api";
 import { post, readJson } from "../client";
 import { useToast } from "../toast";
+import { useAsk } from "../dialog";
+import { Info, TriangleAlert } from "lucide-react";
 import { FormSelect, fields } from "../ui";
 
 type Data = ReturnType<typeof messagingGet>;
@@ -26,6 +28,7 @@ const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyl
 /** Sender identity, caps, send window, suppression list and the mock outbox. */
 export function MessagingSettings() {
   const toast = useToast();
+  const ask = useAsk();
   const [data, setData] = useState<Data>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -75,13 +78,14 @@ export function MessagingSettings() {
       </div>
     );
   const s = data.settings;
+  const email = data.email;
   const missing = [...new Set([...data.ready.email, ...data.ready.whatsapp])];
   return (
     <>
       <section className="mg-section" aria-labelledby="ms-id">
         <h2 id="ms-id">Sender and sending rules</h2>
         <p>
-          Provider mode: <strong>mock</strong>. Sends are written to a local test outbox and nothing is delivered. Email needs a sender name and a postal
+          Email needs a sender name and a postal
           address (they go in every email footer with an unsubscribe link). You are responsible for CAN-SPAM, GDPR/PECR and local telemarketing rules; this
           is not legal advice.
         </p>
@@ -143,6 +147,149 @@ export function MessagingSettings() {
             </button>
           </div>
         </form>
+      </section>
+
+      <section className="mg-section" aria-labelledby="ms-email">
+        <h2 id="ms-email">Email delivery</h2>
+        <div className="mg-banner" data-tone={email.live ? "warn" : "info"} role="status" data-mode={email.live ? "live" : "mock"}>
+          {email.live ? <TriangleAlert size={16} aria-hidden="true" /> : <Info size={16} aria-hidden="true" />}
+          <span>
+            {email.live ? (
+              <>
+                <strong>Live mode.</strong> Approved emails are delivered to real people through {email.provider === "resend" ? "Resend" : "SMTP"}.
+                {email.warmupLimit !== null && <> Warm-up day {email.warmupDay}: at most {email.warmupLimit} emails today.</>}
+              </>
+            ) : (
+              <>
+                <strong>Mock mode.</strong> Nothing is delivered. Emails go to the local test outbox below. Real sending is off until you choose a provider
+                and switch it on.
+              </>
+            )}
+          </span>
+        </div>
+        {email.warnings.map((w) => (
+          <div className="mg-banner" data-tone="warn" role="status" key={w}>
+            <TriangleAlert size={16} aria-hidden="true" />
+            <span>{w}</span>
+          </div>
+        ))}
+        <form
+          className="mg-form"
+          aria-label="Email provider settings"
+          onSubmit={(e: FormEvent<HTMLFormElement>) => {
+            const v = fields(e);
+            void run({
+              op: "settings",
+              emailProvider: v.emailProvider,
+              fromEmail: v.fromEmail,
+              replyTo: v.replyTo,
+              domainCap: v.domainCap,
+              spacingMin: v.spacingMin,
+              spacingMax: v.spacingMax,
+              warmup: v.warmup === "on",
+            });
+          }}
+        >
+          <FormSelect
+            name="emailProvider"
+            label="Provider"
+            items={[
+              { value: "mock", label: "Mock (nothing is delivered)" },
+              { value: "smtp", label: "SMTP server" },
+              { value: "resend", label: "Resend" },
+            ]}
+            value={s.emailProvider}
+          />
+          <p className="st-sub" style={{ margin: 0 }}>
+            {s.emailProvider === "mock"
+              ? "Credentials are never entered here. For a real provider set them in the server environment (SMTP: STUDIO_SMTP_HOST, STUDIO_SMTP_PORT, STUDIO_SMTP_USER, STUDIO_SMTP_PASS; Resend: RESEND_API_KEY) and restart."
+              : email.configured
+                ? "Server credentials found. They are read from the environment and never shown here."
+                : `Server credentials missing: ${email.missingEnv.join(", ")}. Add them to the server environment and restart.`}
+          </p>
+          <div className="mg-row">
+            <label>
+              From address
+              <input name="fromEmail" type="email" defaultValue={s.fromEmail} maxLength={254} placeholder="you@yourdomain.com" />
+            </label>
+            <label>
+              Reply-to address (optional)
+              <input name="replyTo" type="email" defaultValue={s.replyTo} maxLength={254} />
+            </label>
+          </div>
+          <div className="mg-row">
+            <label>
+              Emails per recipient domain per day
+              <input name="domainCap" type="number" min={1} max={50} defaultValue={s.domainCap} required />
+            </label>
+            <label className="mg-check">
+              <input name="warmup" type="checkbox" defaultChecked={s.warmup} />
+              <span>Warm-up ramp: start at 5 emails a day and grow over 9 days</span>
+            </label>
+          </div>
+          <div className="mg-row">
+            <label>
+              Shortest gap between emails (seconds)
+              <input name="spacingMin" type="number" min={0} max={600} defaultValue={s.spacingMin} required />
+            </label>
+            <label>
+              Longest gap (seconds)
+              <input name="spacingMax" type="number" min={0} max={900} defaultValue={s.spacingMax} required />
+            </label>
+          </div>
+          <div className="mg-actions">
+            <button className="primary" disabled={busy}>
+              Save email settings
+            </button>
+            {email.live ? (
+              <button type="button" disabled={busy} onClick={() => void run({ op: "settings", realSending: false })}>
+                Turn real sending off
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={busy || s.emailProvider === "mock" || !s.fromEmail}
+                title={s.emailProvider === "mock" || !s.fromEmail ? "Save a provider and a from address first" : undefined}
+                onClick={async () => {
+                  const ok = await ask.confirm({
+                    title: "Turn real email sending on?",
+                    confirm: "Turn real sending on",
+                    tone: "danger",
+                    body: (
+                      <p>
+                        Approved emails will be delivered to real people through {s.emailProvider === "resend" ? "Resend" : "SMTP"} from {s.fromEmail}. Daily
+                        limits, the warm-up ramp, the per-domain limit, spacing and the suppression list stay in force. You are responsible for compliance.
+                      </p>
+                    ),
+                  });
+                  if (ok) void run({ op: "settings", realSending: true, confirmRealSending: true });
+                }}
+              >
+                Turn real sending on…
+              </button>
+            )}
+          </div>
+        </form>
+        <form
+          className="mg-add"
+          aria-label="Send a test email to yourself"
+          onSubmit={(e) => {
+            const v = fields(e);
+            void run({ op: "test-email", to: v.to });
+          }}
+        >
+          <label>
+            Send a test email to myself
+            <input name="to" type="email" required defaultValue={s.fromEmail || s.replyTo} maxLength={254} placeholder="your own address" />
+          </label>
+          <button disabled={busy || missing.length > 0}>Send test email</button>
+          <span className="st-sub">{email.live ? "Delivered for real to your own address." : "Mock mode: written to the test outbox only."} Only your from or reply-to address is accepted.</span>
+        </form>
+        {email.bounces.sent > 0 && (
+          <p className="st-sub">
+            Last 7 days: {email.bounces.sent} real emails sent, {email.bounces.hard} hard bounces ({(email.bounces.rate * 100).toFixed(1)}%).
+          </p>
+        )}
       </section>
 
       <section className="mg-section" aria-labelledby="ms-sup">

@@ -5,6 +5,7 @@ import { post } from "../client";
 import { useToast } from "../toast";
 import { useAsk } from "../dialog";
 import type { MessageRow } from "../../../lib/studio/messaging/messages";
+import { useSendMode } from "../mode";
 
 export const api = "/api/studio/messages";
 export const statusLabel: Record<string, string> = {
@@ -42,6 +43,7 @@ type Props = {
 
 /** One message with the actions its status allows. Edit and schedule open inline and close with Escape. */
 export function MessageCard({ m, changed, selected, onSelect, hideLead }: Props) {
+  const sendMode = useSendMode();
   const toast = useToast();
   const ask = useAsk();
   const [mode, setMode] = useState<"view" | "edit" | "schedule">("view");
@@ -224,7 +226,7 @@ export function MessageCard({ m, changed, selected, onSelect, hideLead }: Props)
           {(s === "approved" || s === "scheduled") && (
             <>
               <button type="button" className="primary" disabled={busy} onClick={() => void run("send")}>
-                Send now (mock)
+                Send now ({m.channel === "email" ? sendMode : "mock"})
               </button>
               <button type="button" disabled={busy} data-act="schedule" onClick={() => open("schedule")}>
                 {s === "scheduled" ? "Reschedule…" : "Schedule…"}

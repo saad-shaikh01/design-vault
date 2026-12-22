@@ -18,6 +18,7 @@ import {
 import type { dashboard, QueueGroup, QueueItem } from "../../lib/studio/api/dashboard";
 import { endpoint, post, readJson } from "./client";
 import { useToast } from "./toast";
+import { useSendMode } from "./mode";
 import { Empty, PageHead } from "./ui";
 
 type Data = ReturnType<typeof dashboard>;
@@ -99,6 +100,7 @@ function Row({
   act: (fn: () => Promise<void>) => void;
 }) {
   const toast = useToast();
+  const mode = useSendMode();
   const lead = "/studio/leads/" + item.leadId;
   return (
     <li className="dq-row">
@@ -211,14 +213,14 @@ function Row({
             <button
               type="button"
               className="dq-primary"
-              aria-label={`Send message to ${item.name} (mock provider)`}
+              aria-label={`Send message to ${item.name} (${mode === "live" ? "live provider" : "mock provider"})`}
               onClick={() =>
                 act(async () => {
                   const r = await post<{ result: { ok: boolean; reason?: string } }>("/api/studio/messages", {
                     op: "send",
                     id: item.id,
                   });
-                  if (r.result.ok) toast(`Message to ${item.name} sent to the mock outbox`);
+                  if (r.result.ok) toast(mode === "live" ? `Email to ${item.name} sent` : `Message to ${item.name} sent to the mock outbox`);
                   else toast(r.result.reason ?? "Not sent", { tone: "error" });
                 })
               }

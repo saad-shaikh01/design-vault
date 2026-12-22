@@ -1,6 +1,6 @@
 import { db } from "../store";
 import { stages } from "../model";
-import { dailyCap, getSettings, missingSettings, sentToday as sentCounts } from "../messaging/settings";
+import { dailyCap, getSettings, missingSettings, realEmail, sentToday as sentCounts } from "../messaging/settings";
 
 const day = 86400000;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
@@ -173,12 +173,20 @@ export function dashboard(now = new Date(), limit = 8) {
       text: `Email sending is blocked until you add your ${missingSettings("email", settings).join(" and ")} in Settings.`,
       href: "/studio/settings",
     });
-  warnings.push({
-    id: "mock",
-    level: "info",
-    text: "Provider is in mock mode: messages are written to a local test outbox and nothing is delivered to anyone.",
-    href: "/studio/settings",
-  });
+  if (realEmail(settings)) {
+    warnings.push({
+      id: "live",
+      level: "warn",
+      text: `Email is in live mode through ${settings.emailProvider === "resend" ? "Resend" : "SMTP"}: approved emails are delivered to real people.`,
+      href: "/studio/settings",
+    });
+  } else
+    warnings.push({
+      id: "mock",
+      level: "info",
+      text: "Provider is in mock mode: messages are written to a local test outbox and nothing is delivered to anyone.",
+      href: "/studio/settings",
+    });
   const expiring = rows(
     "SELECT id,name FROM leads_index WHERE share_expires > ? AND share_expires <= ? ORDER BY share_expires LIMIT 3",
     now.getTime(),

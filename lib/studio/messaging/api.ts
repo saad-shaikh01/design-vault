@@ -1,5 +1,17 @@
 import { z } from "zod";
-import { dailyCap, getSettings, missingSettings, saveSettings, sentToday } from "./settings";
+import {
+  dailyCap,
+  getSettings,
+  missingCredentials,
+  missingSettings,
+  realEmail,
+  saveSettings,
+  sentToday,
+  zoned,
+} from "./settings";
+import { bounceStats, recordBounce } from "./compliance";
+import { providerConfigured } from "./email";
+import { sendTestEmail } from "./test-email";
 import {
   approve,
   batchPlan,
@@ -23,16 +35,43 @@ import { readLog } from "./log";
 
 const ids = z.array(z.string().min(1).max(80)).min(1).max(200);
 
+/** Provider state for the settings page. Names of missing environment variables only, never values. */
+export function emailStatus(s = getSettings(), now = new Date()) {
+  const provider = s.emailProvider;
+  const bounces = bounceStats(now);
+  const configured = provider === "mock" ? false : providerConfigured(provider);
+  const live = realEmail(s);
+  return {
+    provider,
+    live,
+    configured,
+    missingEnv: provider === "mock" ? [] : missingCredentials(provider),
+    warmupLimit: live && s.warmup ? dailyCap("email", s, now) : null,
+    warmupDay: s.warmupStart
+      ? Math.round((Date.parse(zoned(now, s.timezone).date) - Date.parse(s.warmupStart)) / 86400000) + 1
+      : null,
+    bounces,
+    warnings: [
+      ...(live && !configured ? ["Real sending is on but the provider credentials are missing on the server."] : []),
+      ...(bounces.spike
+        ? [`Bounce spike: ${bounces.hard} hard bounces from ${bounces.sent} emails in 7 days. Check list quality before sending more.`]
+        : []),
+    ],
+  };
+}
+
 /** Mode and readiness shown on every messaging screen. */
 export function messagingStatus(now = new Date()) {
   const s = getSettings();
   const used = sentToday(now, s);
   return {
-    mode: "mock" as const,
+    /** "mock": nothing is delivered. "live": email goes to a real provider. */
+    mode: realEmail(s) ? ("live" as const) : ("mock" as const),
+    email: emailStatus(s, now),
     settings: s,
     ready: { email: missingSettings("email", s), whatsapp: missingSettings("whatsapp", s) },
     caps: {
-      email: { used: used.email, cap: dailyCap("email", s) },
+      email: { used: used.email, cap: dailyCap("email", s, now) },
       whatsapp: { used: used.whatsapp, cap: dailyCap("whatsapp", s) },
     },
   };
@@ -87,7 +126,7 @@ export async function messagesPost(b: Record<string, unknown>, origin: string) {
     return batchPlan(ids.parse(b.ids));
   } else if (op === "send") {
     const r = await dispatch(z.string().parse(b.id), { ...c, manual: true });
-    return { result: r, message: r.ok ? "Sent to the mock outbox" : r.reason, message_row: getMessage(z.string().parse(b.id)), ...messagesGet(new URLSearchParams()) };
+    return { result: r, message: r.ok ? (getMessage(z.string().parse(b.id)).provider === "mock" ? "Sent to the mock outbox" : "Email sent") : r.reason, message_row: getMessage(z.string().parse(b.id)), ...messagesGet(new URLSearchParams()) };
   } else throw Error("Action unavailable");
   return { message, ...messagesGet(new URLSearchParams()) };
 }
@@ -122,12 +161,29 @@ export function messagingGet() {
     log: readLog({ limit: 30 }),
   };
 }
-export function messagingPost(b: Record<string, unknown>) {
+export async function messagingPost(b: Record<string, unknown>, origin = "http://localhost:3000") {
   const op = z.string().parse(b.op);
   let message = "";
   if (op === "settings") {
     saveSettings(b);
     message = "Settings saved";
+  } else if (op === "test-email") {
+    const r = await sendTestEmail(z.string().parse(b.to), origin);
+    return {
+      message: r.delivered
+        ? "Test email sent. Check your inbox."
+        : "Test email written to the mock outbox. Nothing was delivered.",
+      ...messagingGet(),
+    };
+  } else if (op === "bounce") {
+    const r = recordBounce({
+      email: z.string().parse(b.email),
+      kind: z.enum(["hard", "soft"]).parse(b.kind),
+      detail: z.string().max(300).default("").parse(b.detail ?? ""),
+    });
+    message = r.suppressed
+      ? `Address suppressed${r.cancelled ? ` · ${r.cancelled} queued cancelled` : ""}`
+      : "Soft bounce recorded";
   } else if (op === "suppress") {
     addSuppression(
       z.enum(["email", "phone", "domain"]).parse(b.kind),

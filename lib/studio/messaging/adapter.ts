@@ -1,7 +1,9 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Lead } from "../model";
-import type { Channel } from "./settings";
+import { getSettings, realEmail, type Channel } from "./settings";
+import { realEmailAdapter } from "./email";
+export { SendError } from "./send-error";
 
 export type Message = {
   id: string;
@@ -31,12 +33,18 @@ export type SendContext = {
   postalAddress: string;
   unsubscribeUrl: string;
   headers: Record<string, string>;
+  /** email only: HTML alternative, From and Reply-To (P4). The mock ignores them. */
+  html?: string;
+  from?: string;
+  replyTo?: string;
 };
 
 export interface ChannelAdapter {
   id: "email-smtp" | "email-resend" | "whatsapp-assisted" | "whatsapp-cloud" | "mock";
   channel: Channel;
   validate(lead: Lead): { ok: true } | { ok: false; reason: string };
+  /** Optional asynchronous check before sending (for email: an MX lookup). */
+  verify?(lead: Lead): Promise<{ ok: true } | { ok: false; reason: string; retryable?: boolean }>;
   send(msg: Message, ctx: SendContext): Promise<{ providerId: string }>;
 }
 
@@ -99,5 +107,12 @@ let override: Partial<Record<Channel, ChannelAdapter>> = {};
 export function setAdapters(a: Partial<Record<Channel, ChannelAdapter>>) {
   override = a;
 }
-export const adapterFor = (channel: Channel): ChannelAdapter =>
-  override[channel] ?? mock(channel);
+/** The adapter in force. Mock unless the owner configured a provider and switched real sending on. */
+export function adapterFor(channel: Channel): ChannelAdapter {
+  if (override[channel]) return override[channel]!;
+  if (channel === "email") {
+    const s = getSettings();
+    if (realEmail(s)) return realEmailAdapter(s.emailProvider as "smtp" | "resend");
+  }
+  return mock(channel);
+}

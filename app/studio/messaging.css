@@ -434,3 +434,23 @@
   gap: 6px;
   font-size: 14px;
 }
+
+/* email delivery settings (P4) */
+.mg-form .mg-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  align-self: end;
+  font-weight: 500;
+}
+.mg-form .mg-check input {
+  margin-top: 2px;
+}
+.mg-banner[data-mode="live"] {
+  border-color: #d9a441;
+  background: #fff4dd;
+}
+.mg-add .st-sub {
+  flex-basis: 100%;
+  margin: 0;
+}

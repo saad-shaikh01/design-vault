@@ -115,6 +115,21 @@ export const migrations: Migration[] = [
         ins.run(t.id, t.name, t.channel, t.subject, t.body, t.kind, now);
     },
   },
+  {
+    version: 5,
+    name: "email sending: recipient column and bounces",
+    up(d) {
+      const cols = d.prepare("PRAGMA table_info(messages)").all() as { name: string }[];
+      if (!cols.some((c) => c.name === "recipient"))
+        d.exec("ALTER TABLE messages ADD COLUMN recipient TEXT");
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS bounces(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,ts TEXT NOT NULL,email TEXT NOT NULL,kind TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',lead_id TEXT,message_id TEXT);
+ CREATE INDEX IF NOT EXISTS bounces_email ON bounces(email,ts);
+ CREATE INDEX IF NOT EXISTS messages_sent_at ON messages(channel,status,sent_at);`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

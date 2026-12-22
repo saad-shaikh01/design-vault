@@ -1,6 +1,8 @@
 import { db, get, save } from "../store";
 import { log, type Lead } from "../model";
-import { adapterFor, type Message, type SendContext } from "./adapter";
+import { adapterFor, SendError, type Message, type SendContext } from "./adapter";
+import { cleanHeader, fromHeader, htmlFromText } from "./email";
+import { domainOf, recordBounce, sentToDomainToday, spacingWait } from "./compliance";
 import { dailyCap, getSettings, inWindow, missingSettings, sentToday } from "./settings";
 import { getMessage, type Ctx } from "./messages";
 import { suppressedBy } from "./suppression";
@@ -15,6 +17,8 @@ export type GuardCode =
   | "blocked"
   | "link_expired"
   | "capped"
+  | "domain_capped"
+  | "too_soon"
   | "outside_window"
   | "settings_incomplete"
   | "invalid_recipient";
@@ -34,12 +38,20 @@ export function envelope(m: Message, l: Lead, c: Ctx): SendContext {
   if (m.channel === "email") {
     text += "\n\n--\n" + s.sender + "\n" + s.postalAddress;
     if (!m.body.includes(url)) text += "\nUnsubscribe: " + url;
-    headers["List-Unsubscribe"] = `<${url}>`;
+    headers["List-Unsubscribe"] = s.fromEmail
+      ? `<${url}>, <mailto:${s.fromEmail}?subject=unsubscribe>`
+      : `<${url}>`;
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
   }
+  const email = m.channel === "email";
   return {
-    to: m.channel === "email" ? l.profile.email : l.profile.phone,
-    subject: m.subject,
+    to: email ? l.profile.email.trim() : l.profile.phone,
+    subject: email ? cleanHeader(m.subject) : m.subject,
+    ...(email && {
+      html: htmlFromText(text),
+      from: s.fromEmail ? fromHeader(s.sender, s.fromEmail) : undefined,
+      replyTo: s.replyTo || undefined,
+    }),
     text,
     sender: s.sender,
     postalAddress: s.postalAddress,
@@ -101,21 +113,43 @@ export async function dispatch(
   if ((needsLink && !share) || linked.some((t) => t !== share?.token))
     return block(m, "link_expired", "The private pitch link in this message is expired or revoked", false, { status: "failed" }, now);
 
+  const adapter = adapterFor(m.channel);
+  const email = m.channel === "email";
+  const real = email && adapter.id !== "mock";
   const used = sentToday(now, s)[m.channel];
-  const cap = dailyCap(m.channel, s);
-  if (used >= cap)
-    return block(m, "capped", `Daily ${m.channel} cap reached (${used}/${cap})`, true, undefined, now);
+  const cap = dailyCap(m.channel, s, now);
+  if (used >= cap) {
+    const ramp = real && cap < s.emailCap ? " (warm-up limit)" : "";
+    return block(m, "capped", `Daily ${m.channel} cap reached (${used}/${cap})${ramp}`, true, undefined, now);
+  }
+  if (real) {
+    const domain = domainOf(l.profile.email);
+    const n = sentToDomainToday(domain, now, s);
+    if (n >= s.domainCap)
+      return block(m, "domain_capped", `Daily limit for ${domain} reached (${n}/${s.domainCap})`, true, undefined, now);
+  }
   if (!inWindow(now, s))
     return block(m, "outside_window", `Outside the send window ${s.windowStart}:00–${s.windowEnd}:00 (${s.timezone})`, true, undefined, now);
   const missing = missingSettings(m.channel, s);
   if (missing.length)
     return block(m, "settings_incomplete", "Settings incomplete: " + missing.join(", "), true, undefined, now);
 
-  const adapter = adapterFor(m.channel);
   const valid = adapter.validate(l);
   if (!valid.ok) return block(m, "invalid_recipient", valid.reason, false, { status: "failed", error: valid.reason }, now);
   if (!c.manual && m.scheduled_at && m.scheduled_at > now.toISOString())
     return block(m, "not_due", "Scheduled for " + m.scheduled_at, true, undefined, now);
+  if (adapter.verify) {
+    const v = await adapter.verify(l);
+    if (!v.ok) {
+      const next = v.retryable ? undefined : { status: "failed", error: v.reason };
+      return block(m, "invalid_recipient", v.reason, !!v.retryable, next, now);
+    }
+  }
+  if (real) {
+    const wait = spacingWait(m.id, now, s);
+    if (wait > 0)
+      return block(m, "too_soon", `Spacing between emails: try again in ${wait} s`, true, undefined, now);
+  }
 
   // claim the message so a second call cannot send it again
   const claim = db()
@@ -126,8 +160,8 @@ export async function dispatch(
   try {
     const { providerId } = await adapter.send(m, envelope(m, l, c));
     db()
-      .prepare("UPDATE messages SET status='sent',sent_at=?,provider_id=?,error=NULL WHERE id=?")
-      .run(now.toISOString(), providerId, m.id);
+      .prepare("UPDATE messages SET status='sent',sent_at=?,provider_id=?,error=NULL,recipient=? WHERE id=?")
+      .run(now.toISOString(), providerId, email ? l.profile.email.trim().toLowerCase() : null, m.id);
     logSend("sent", `${adapter.id} · ${providerId}`, { leadId: l.id, messageId: m.id, channel: m.channel }, now);
     afterSend(l.id, m, now);
     return { ok: true, status: "sent", providerId };
@@ -135,7 +169,11 @@ export async function dispatch(
     const reason = e instanceof Error ? e.message.slice(0, 240) : "Send failed";
     db().prepare("UPDATE messages SET status='failed',error=? WHERE id=?").run(reason, m.id);
     logSend("failed", reason, { leadId: l.id, messageId: m.id, channel: m.channel }, now);
-    return { ok: false, status: "failed", code: "adapter_error", reason, retryable: true };
+    const permanent = e instanceof SendError && e.permanent;
+    // the provider refused the address for good: suppress it so it is never tried again
+    if (permanent && email)
+      recordBounce({ email: l.profile.email, kind: "hard", detail: reason, messageId: m.id, leadId: l.id }, now);
+    return { ok: false, status: "failed", code: "adapter_error", reason, retryable: !permanent };
   }
 }
 

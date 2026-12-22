@@ -8,6 +8,7 @@ import { post } from "../../client";
 import { useToast } from "../../toast";
 import { Empty, FormSelect } from "../../ui";
 import { api, MessageCard } from "../../outbox/message-card";
+import { useSendMode } from "../../mode";
 
 export type LeadMessaging = {
   messages: MessageRow[];
@@ -28,6 +29,7 @@ export function LeadMessages({
   canDraft: boolean;
 }) {
   const toast = useToast();
+  const sendMode = useSendMode();
   const [channel, setChannel] = useState<"email" | "whatsapp">("email");
   const options = data.templates.filter((t) => t.channel === channel);
   const [template, setTemplate] = useState("");
@@ -52,7 +54,7 @@ export function LeadMessages({
       <div>
         <h2 id="lm-title">Drafts and approvals</h2>
         <p>
-          Create a draft from a template, check it, approve it, then send. Provider is in <strong>mock mode</strong>: nothing is delivered to the business.
+          Create a draft from a template, check it, approve it, then send. {sendMode === "live" ? <>Email is in <strong>live mode</strong>: sent emails reach the business.</> : <>Provider is in <strong>mock mode</strong>: nothing is delivered to the business.</>}
           {blocked.length > 0 && (
             <>
               {" "}

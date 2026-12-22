@@ -11,6 +11,13 @@ const tz = z.string().trim().min(1).max(64).refine((v) => {
     return false;
   }
 }, "Unknown time zone");
+const address = (label: string) =>
+  z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254)
+    .regex(/^$|^[^\s@<>,;"()]+@[^\s@<>,;"()]+\.[a-z]{2,}$/, `Enter a valid ${label} address`);
 export const messagingSettings = z
   .object({
     sender: z.string().trim().max(120).default(""),
@@ -20,6 +27,34 @@ export const messagingSettings = z
     windowStart: hour.default(9),
     windowEnd: hour.default(18),
     timezone: tz.default("UTC"),
+    /** Email delivery (P4). Credentials are never stored here: they come from environment variables. */
+    emailProvider: z.enum(["mock", "smtp", "resend"]).default("mock"),
+    /** Real delivery stays off until the owner switches it on explicitly. */
+    realSending: z.boolean().default(false),
+    fromEmail: address("from").default(""),
+    replyTo: address("reply-to").default(""),
+    domainCap: z.coerce.number().int().min(1).max(50).default(3),
+    spacingMin: z.coerce.number().int().min(0).max(600).default(45),
+    spacingMax: z.coerce.number().int().min(0).max(900).default(150),
+    warmup: z.boolean().default(true),
+    /** First day of the warm-up ramp (YYYY-MM-DD, settings time zone); set when real sending is first enabled. */
+    warmupStart: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default(""),
+  })
+  .refine((s) => s.spacingMin <= s.spacingMax, {
+    message: "The longest gap must not be shorter than the shortest",
+    path: ["spacingMax"],
+  })
+  .refine((s) => !s.realSending || (s.emailProvider !== "mock" && !!s.fromEmail), {
+    message: "Choose SMTP or Resend and enter a from address before turning real sending on",
+    path: ["realSending"],
+  })
+  .refine((s) => s.spacingMin <= s.spacingMax, {
+    message: "The longest gap must not be shorter than the shortest",
+    path: ["spacingMax"],
+  })
+  .refine((s) => !s.realSending || (s.emailProvider !== "mock" && !!s.fromEmail), {
+    message: "Choose SMTP or Resend and enter a from address before turning real sending on",
+    path: ["realSending"],
   })
   .refine((s) => s.windowStart < s.windowEnd, {
     message: "The send window must end after it starts",
@@ -41,8 +76,17 @@ export function getSettings(): MessagingSettings {
   const s = parsed.success ? parsed.data : messagingSettings.parse({});
   return { ...s, sender: s.sender || process.env.STUDIO_SENDER || "" };
 }
-export function saveSettings(input: unknown) {
-  const s = messagingSettings.parse(input);
+export function saveSettings(input: unknown, now = new Date()) {
+  const before = getSettings();
+  const patch = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  const { confirmRealSending, ...rest } = patch;
+  // partial updates keep what they do not mention (older callers only send the P3 fields)
+  const s = messagingSettings.parse({ ...before, ...rest });
+  if (s.realSending && !before.realSending) {
+    if (confirmRealSending !== true)
+      throw Error("Turning real sending on needs an explicit confirmation");
+    s.warmupStart = zoned(now, s.timezone).date;
+  }
   db()
     .prepare(
       "INSERT INTO studio_settings(name,value) VALUES('messaging',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",
@@ -52,15 +96,41 @@ export function saveSettings(input: unknown) {
 }
 
 export type Channel = "email" | "whatsapp";
+/** True when email goes to a real provider (never the default). */
+export const realEmail = (s = getSettings()) => s.realSending && s.emailProvider !== "mock";
 /** What must be filled in before a channel may send. Empty means ready. */
 export function missingSettings(channel: Channel, s = getSettings()) {
   const missing: string[] = [];
   if (!s.sender) missing.push("sender name");
   if (channel === "email" && !s.postalAddress) missing.push("postal address");
+  if (channel === "email" && realEmail(s)) {
+    if (!s.fromEmail) missing.push("from email address");
+    missing.push(...missingCredentials(s.emailProvider as "smtp" | "resend"));
+  }
   return missing;
 }
-export const dailyCap = (channel: Channel, s = getSettings()) =>
-  channel === "email" ? s.emailCap : s.whatsappCap;
+/** Environment variables a provider needs that are not set. Names only, never values. */
+export function missingCredentials(provider: "smtp" | "resend", env: NodeJS.ProcessEnv = process.env) {
+  const need =
+    provider === "resend" ? ["RESEND_API_KEY"] : ["STUDIO_SMTP_HOST", "STUDIO_SMTP_USER", "STUDIO_SMTP_PASS"];
+  return need.filter((k) => !env[k]?.trim()).map((k) => k + " (server environment)");
+}
+
+/** Warm-up ramp: the daily email limit for each day since the first real send day. */
+export const WARMUP_STEPS = [5, 8, 12, 18, 25, 35, 50, 70, 100];
+export function warmupLimit(startDate: string, today: string) {
+  if (!startDate) return WARMUP_STEPS[0];
+  const day = Math.round(
+    (Date.parse(today + "T00:00:00Z") - Date.parse(startDate + "T00:00:00Z")) / 86400000,
+  );
+  return WARMUP_STEPS[Math.min(Math.max(day, 0), WARMUP_STEPS.length - 1)];
+}
+/** Daily cap in force: the configured cap, lowered by the warm-up ramp while real email is on. */
+export function dailyCap(channel: Channel, s = getSettings(), now = new Date()) {
+  if (channel !== "email") return s.whatsappCap;
+  if (!realEmail(s) || !s.warmup) return s.emailCap;
+  return Math.min(s.emailCap, warmupLimit(s.warmupStart, zoned(now, s.timezone).date));
+}
 
 /** Calendar date and hour of an instant in a time zone. */
 export function zoned(at: Date, timeZone: string) {

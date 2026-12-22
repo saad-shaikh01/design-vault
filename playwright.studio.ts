@@ -8,6 +8,7 @@ export default defineConfig({
     "**/studio.leads.flow.ts",
     "**/studio.p2.flow.ts",
     "**/studio.p3.flow.ts",
+    "**/studio.p4.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
@@ -21,6 +22,12 @@ export default defineConfig({
     env: {
       STUDIO_DIR: "exports/test-" + randomUUID(),
       STUDIO_PASSWORD: password,
+      // loopback sink started by tests/studio.p4.flow.ts: no real provider is ever configured
+      STUDIO_SMTP_HOST: "127.0.0.1",
+      STUDIO_SMTP_PORT: "2599",
+      STUDIO_SMTP_USER: "sink",
+      STUDIO_SMTP_PASS: "sink-pass",
+      STUDIO_SMTP_SECURE: "false",
     },
   },
 });
