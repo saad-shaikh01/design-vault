@@ -65,6 +65,19 @@ export const migrations: Migration[] = [
       rebuildIndex(d);
     },
   },
+  {
+    version: 2,
+    name: "leads list indexes",
+    up(d) {
+      d.exec(`
+ CREATE INDEX IF NOT EXISTS leads_index_state ON leads_index(state);
+ CREATE INDEX IF NOT EXISTS leads_index_source ON leads_index(source);
+ CREATE INDEX IF NOT EXISTS leads_index_sort_created ON leads_index(created,id);
+ CREATE INDEX IF NOT EXISTS leads_index_sort_score ON leads_index(score,id);
+ CREATE INDEX IF NOT EXISTS leads_index_sort_name ON leads_index(name COLLATE NOCASE,id);
+ CREATE INDEX IF NOT EXISTS leads_index_sort_activity ON leads_index(last_activity,id);`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

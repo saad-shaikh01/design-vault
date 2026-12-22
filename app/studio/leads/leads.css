@@ -1,0 +1,315 @@
+.leads main {
+  width: min(94%, 1280px);
+}
+.leads .lv-sub {
+  margin: 0 0 16px;
+}
+.lv-bar,
+.lv-filters,
+.lv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.lv-search {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #d7dfeb;
+  border-radius: 9px;
+  background: #fff;
+}
+.lv-search:focus-within {
+  outline: 2px solid #2853db;
+  outline-offset: 1px;
+}
+.studio .lv-search input {
+  border: 0;
+  padding: 11px 0;
+  flex: 1;
+  outline: none;
+  background: transparent;
+}
+.lv-select {
+  position: relative;
+}
+.studio .lv-trigger {
+  gap: 8px;
+  font-weight: 500;
+}
+.studio .lv-trigger[data-active="true"] {
+  background: #e3eaff;
+  color: #123eb7;
+  border-color: #a9bcf5;
+}
+.lv-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  max-width: 320px;
+  max-height: 320px;
+  overflow: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #d7dfeb;
+  border-radius: 12px;
+  box-shadow: 0 14px 34px #18253b2e;
+  outline: none;
+  animation: lv-pop 0.12s ease-out;
+}
+.lv-menu li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.lv-menu li[data-active="true"] {
+  background: #eef2ff;
+}
+.lv-menu li[aria-selected="true"] {
+  font-weight: 600;
+  color: #123eb7;
+}
+.lv-menu .lv-none {
+  color: #546581;
+  cursor: default;
+}
+.lv-check {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b9c5db;
+  border-radius: 4px;
+  flex: none;
+}
+li[aria-selected="true"] > .lv-check {
+  background: #2853db;
+  border-color: #2853db;
+  color: #fff;
+}
+.lv-label {
+  flex: 1;
+  min-width: 0;
+}
+.lv-count {
+  color: #546581;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.studio .lv-chip[aria-pressed="true"] {
+  background: #2853db;
+  color: #fff;
+  border-color: transparent;
+}
+.lv-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #51637c;
+}
+.studio .lv-score input {
+  width: 68px;
+  padding: 9px 8px;
+}
+.studio .lv-clear {
+  border-color: transparent;
+  background: none;
+  color: #2246ad;
+}
+.lv-actions {
+  margin: 16px 0 4px;
+}
+.lv-spacer {
+  flex: 1;
+}
+.lv-save {
+  display: flex;
+  gap: 6px;
+}
+.studio .lv-save input {
+  width: 170px;
+}
+.studio .lv-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 13px;
+  border: 1px solid #d7dfeb;
+  border-radius: 9px;
+  background: #fff;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.studio .lv-button:hover {
+  background: #e3eaff;
+  color: #123eb7;
+}
+.lv-notice {
+  min-height: 22px;
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.lv-table {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e0e6f0;
+  border-radius: 12px;
+  transition: opacity 0.15s;
+}
+.lv-table[data-busy="true"] {
+  opacity: 0.55;
+}
+.lv-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.lv-table th,
+.lv-table td {
+  padding: 11px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f6;
+  vertical-align: top;
+}
+.lv-table thead th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #546581;
+  background: #f8f9fc;
+  white-space: nowrap;
+}
+.lv-table tbody th {
+  font-weight: 400;
+}
+.lv-table tr[data-picked="true"] {
+  background: #f1f5ff;
+}
+.lv-pick {
+  width: 40px;
+}
+.studio .lv-pick input {
+  padding: 0;
+  width: 16px;
+  height: 16px;
+}
+.lv-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.lv-name {
+  display: block;
+  font-weight: 600;
+}
+.lv-meta {
+  display: block;
+  font-size: 13px;
+  color: #546581;
+}
+.lv-contact {
+  max-width: 220px;
+}
+.lv-stage {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #eef2ff;
+  color: #123eb7;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lv-flag {
+  margin-left: 6px;
+  font-size: 12px;
+  color: #b3261e;
+}
+.lv-skeleton td {
+  padding: 14px 12px;
+}
+.lv-skeleton span {
+  display: block;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef1f7, #f8f9fc, #eef1f7);
+  background-size: 200% 100%;
+  animation: lv-shimmer 1s linear infinite;
+}
+.lv-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 40px 28px;
+  background: #fff;
+  border: 1px dashed #c8d2e4;
+  border-radius: 12px;
+}
+.lv-state[role="alert"] {
+  border-color: #e4a7a2;
+}
+.lv-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+.lv-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.leads :is(button, a, input, [role="listbox"]):focus-visible {
+  outline: 2px solid #2853db;
+  outline-offset: 2px;
+}
+@keyframes lv-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes lv-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (max-width: 760px) {
+  .leads {
+    grid-template-columns: 1fr;
+  }
+  .leads aside {
+    flex-direction: row;
+    padding: 12px;
+  }
+  .leads aside small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-menu,
+  .lv-skeleton span {
+    animation: none;
+  }
+  .lv-table {
+    transition: none;
+  }
+}
