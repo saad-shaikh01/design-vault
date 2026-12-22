@@ -28,7 +28,7 @@ Update at the end of every session. Keep entries short.
 | T2 Component splitter | not started | | | |
 | T3 Retheme and demo generator | not started | | | |
 | T4 Quality gate, short output | done, pending owner review | tooling/t4-quality-gate | tests/gate.test.ts (11 tests: pass fixture under 15 lines, broken fixtures fail readably, 30-line cap, real Chromium overflow/reduced-motion check on served fixture pages); npm test (44), lint (0 errors), typecheck pass; `gate --id COF-001 --lite` ran read-only on a real template | browser step not run against a real built template site (needs --url); Lighthouse path untested; reduced-motion check only detects infinite animations; vitest fails under the .claude worktree path unless run via a junction; open question: lint scope is the template folder only |
-| T5 Handoff automation, session playbook | not started | | | |
+| T5 Handoff automation, session playbook | done, pending owner review | tooling/t5-handoff-playbook | tests/handoff.test.ts (8 tests: entry content, marked-region append/replace, idempotence, hand-written text preserved, dry-run, missing/invalid/mismatched report refused); npm test (52), eslint on new files and typecheck pass | not run against the real HANDOFF.md; docs/SESSION-PLAYBOOK.md self-reviewed against AGENTS.md only, no owner review; generator cannot know test counts (passed via --tests) or manual checks; the Resume note is a documented convention, not generated; open question: should resume notes live in DESIGN.md (chosen) or a separate RESUME.md |
 | T6 Token usage report | not started | | | |
 
 ## Open questions
