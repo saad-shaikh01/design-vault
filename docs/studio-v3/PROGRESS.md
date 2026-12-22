@@ -23,7 +23,7 @@ Update at the end of every session. Keep entries short.
 | P16 CRM depth | not started | | | |
 | P17 Compliance and data rights | not started | | | |
 | P18 Platform, integrations, team | not started | | | |
-| T0 Conventions and production modes | not started | | | |
+| T0 Conventions and production modes | done, PR pending owner review | tooling/t0-production-modes | conform tests pass; conform --all run read-only on 9 templates (88 deviations reported, none edited) | AGENTS.md diff needs owner approval |
 | T1 Extraction scripts | not started | | | |
 | T2 Component splitter | not started | | | |
 | T3 Retheme and demo generator | not started | | | |
