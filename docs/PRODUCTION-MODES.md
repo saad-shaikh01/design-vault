@@ -66,3 +66,7 @@ npm run docs   -- --id MOT-001 [--dry-run]   # DESIGN.md and MOTION.md skeletons
 - `assets` adds or refreshes measured fields (`size`, `width`, `height`, `format`) and keeps hand-written fields such as `alt`, `origin` and `license`. It never deletes entries or invents alt text. "Unused" is a text-match heuristic.
 - `docs` creates a missing file from a skeleton, otherwise rewrites only text between `<!-- vault:auto:begin NAME -->` and `<!-- vault:auto:end NAME -->`; a missing region is appended at the end. Research, rationale and licensing stay `TODO(owner/agent)`.
 - Running a script on an existing template edits that template's files. Use `--dry-run` first; second runs produce no diff.
+
+## Quality gate
+
+`npm run gate -- --id X [--lite] [--url http://localhost:3000] [--screenshots] [--lighthouse [--min-score 0.9]]` wraps validate, conform, contrast (dry-run), lint (template folder), typecheck, `npm test`, and, when `--url` points at a running site, overflow and reduced-motion checks at the mode's widths (full 320 to 2560, lite 390, 1440, 1920). It prints at most 30 lines (pass, fail or skip per check, first three failing items) and writes full detail to `.vault-reports/<id>/gate-report.json`. A check that cannot run is reported as `not verified`, never as a pass. The gate does not replace the live motion, dropdown, wide-screen crop or export review in AGENTS.md and docs/QUALITY-CHECKLIST.md; it never writes into a template.
