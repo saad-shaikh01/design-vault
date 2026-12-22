@@ -19,12 +19,15 @@ export function indexRow(l: Lead) {
     phone: p.phone ?? "",
     has_email: p.email ? 1 : 0,
     has_phone: p.phone ? 1 : 0,
-    tags: "",
+    tags: (l.tags ?? []).join(","),
     owner_note: "",
     last_activity: events[0]?.date || l.created || "",
     next_action_at: l.blocked ? "" : l.follow || "",
     suppressed: l.blocked ? 1 : 0,
     created: l.created || "",
+    has_demo: l.demo ? 1 : 0,
+    share_expires: l.share && !l.blocked ? l.share.expires : 0,
+    sent: l.sent || 0,
     updated_at: new Date().toISOString(),
     search: [p.name, p.city, p.industry, p.email, p.phone, p.services]
       .map((v) => v ?? "")
@@ -54,6 +57,9 @@ const cols = [
   "next_action_at",
   "suppressed",
   "created",
+  "has_demo",
+  "share_expires",
+  "sent",
   "updated_at",
   "search",
 ] as const;

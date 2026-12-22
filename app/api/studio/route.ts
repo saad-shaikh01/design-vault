@@ -6,7 +6,7 @@ import { ranked } from "../../../lib/studio/generate";
 import { portable } from "../../../lib/studio/production";
 import { site, pages } from "../../../lib/studio/site";
 import { z } from "zod";
-import { fail, json, state, text } from "../../../lib/studio/api/common";
+import { fail, json, lean, state, text } from "../../../lib/studio/api/common";
 import { intakeOp, leadOp } from "../../../lib/studio/api/leads";
 import { outreachOp } from "../../../lib/studio/api/outreach";
 
@@ -14,7 +14,7 @@ export async function GET(r: Request) {
   if (!operator(r)) return json({}, 401);
   const q = new URL(r.url).searchParams,
     id = q.get("id");
-  if (!id) return state();
+  if (!id) return lean.run(q.has("lean"), () => state());
   try {
     const l = get(id),
       file = q.get("asset"),
@@ -62,16 +62,18 @@ export async function POST(r: Request) {
       ? Object.fromEntries(form)
       : await input.json();
     const op = text.parse(b.op);
-    const intake = await intakeOp(op, b);
-    if (intake) return intake;
-    const l = get(z.uuid().parse(b.id));
-    if (l.version !== Number(b.version))
-      throw Error("Record changed. Refresh before editing.");
-    const done = (await outreachOp(op, l, b)) || (await leadOp(op, l, b));
-    if (done instanceof Response) return done;
-    if (!done) throw Error("Action unavailable");
-    save(l);
-    return state("Saved", l.id);
+    return await lean.run(b.lean === true || b.lean === "true", async () => {
+      const intake = await intakeOp(op, b);
+      if (intake) return intake;
+      const l = get(z.uuid().parse(b.id));
+      if (l.version !== Number(b.version))
+        throw Error("Record changed. Refresh before editing.");
+      const done = (await outreachOp(op, l, b)) || (await leadOp(op, l, b));
+      if (done instanceof Response) return done;
+      if (!done) throw Error("Action unavailable");
+      save(l);
+      return state("Saved", l.id);
+    });
   } catch (e) {
     return fail(e);
   }

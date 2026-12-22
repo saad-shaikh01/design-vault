@@ -126,6 +126,7 @@ export type Lead = {
   opens: number;
   sent: number;
   channel?: string;
+  tags?: string[];
 };
 export function score(l: Lead) {
   const p = l.profile;

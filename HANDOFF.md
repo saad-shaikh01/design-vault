@@ -73,3 +73,7 @@ Draft at /preview/ARC-001, not approved. Seven routes: home (nine sections with 
 Verified on Node 24: validation, lint (no errors, 14 warnings), types, 9 unit tests, 12 Studio and motion tests, 24 Playwright tests, 66 captures, AI pack, and a standalone export install, build and route check. Audit widths 320 to 2560px had no issues. Unrecorded scroll sweeps measured 17 ms p95 at 390 and 1440px. The recorded audit measured 33 and 50 ms. Touch was emulated only.
 
 The quality gate fails at 83.65. Blockers: the renders are stylised, not photorealistic, and the three projects share one massing generator. Next pass needs better assets (for example CC0 PBR textures, an HDRI and modelled furniture) and a distinct plan per project, then new renders, audit and review.
+
+## Studio V3 P2 · studio-v3/p2-shell-workspace
+
+Studio now runs as routes under /studio (dashboard, leads table and board, lead workspace, discover, add, analytics, settings, placeholders for outbox, sequences, templates and inbox). The old single-page UI is split into route components. See docs/studio-v3/PROGRESS.md for what was verified and what was not. No template was changed.

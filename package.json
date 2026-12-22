@@ -49,7 +49,7 @@
     "start": "next start",
     "typecheck": "npm run index && tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run tests/model.test.ts tests/styling.test.ts tests/client-studio.test.ts tests/providers.test.ts tests/studio-db.test.ts tests/studio-leads.test.ts tests/studio-leads-perf.test.ts",
+    "test": "vitest run tests/model.test.ts tests/styling.test.ts tests/client-studio.test.ts tests/providers.test.ts tests/studio-db.test.ts tests/studio-leads.test.ts tests/studio-leads-perf.test.ts tests/studio-p2.test.ts tests/studio-p2-ui.test.ts",
     "postcreate": "npm run index",
     "e2e": "playwright test",
     "capture": "tsx scripts/tools.ts capture",

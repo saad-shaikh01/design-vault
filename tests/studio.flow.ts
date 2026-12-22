@@ -26,18 +26,24 @@ test("import → generate → pitch → outreach → client approval → revoke"
   await expect(page).toHaveURL(/\/studio$/);
   const click = async (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await click("Add leads");
+  await page
+    .getByRole("navigation", { name: "Studio" })
+    .getByRole("link", { name: "Add leads" })
+    .click();
   await page
     .getByLabel("CSV data")
     .fill(
       "name,industry,state,city,services\nNorth Place,Roofing,Missing,Austin,Repairs",
     );
   await click("Import CSV");
+  await expect(page).toHaveURL(/\/studio\/leads$/);
   await page
-    .getByRole("button", { name: /North Place/ })
+    .getByRole("link", { name: "North Place" })
     .click({ timeout: 8000 });
   await click("Website");
-  await expect(page.getByLabel("Copy provider")).toHaveValue("local");
+  await expect(
+    page.getByRole("button", { name: "Copy provider: Local template · no API" }),
+  ).toBeVisible();
   await expect(page.getByText("Download Codex brief ZIP")).toBeVisible();
   await click("Generate website");
   await expect(
@@ -91,13 +97,16 @@ test("import → generate → pitch → outreach → client approval → revoke"
   await client.getByLabel("Your name").fill("Alex");
   await client.getByText("Approve design").click();
   await expect(client.getByText("Design approved by Alex")).toBeVisible();
-  await click("Refresh");
+  await page.reload();
   await expect(page.getByText(/Won ·/)).toBeVisible();
   await click("Project");
   await expect(page.getByText(/Approved by Alex · Payment/)).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   await click("Revoke link");
-  await expect(page.getByText("Revoke link")).toHaveCount(0);
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Revoke link" })
+    .click();
+  await expect(page.getByRole("button", { name: "Revoke link" })).toHaveCount(0);
   expect((await client.request.get(url!)).status()).toBe(404);
   await client.close();
 });
@@ -175,9 +184,10 @@ test("local workspace lists providers, quota info and dataset input", async ({
 }) => {
   await page.context().setHTTPCredentials(owner);
   await page.goto("/studio");
-  await page.getByRole("button", { name: "Discover" }).click();
+  const nav = page.getByRole("navigation", { name: "Studio" });
+  await nav.getByRole("link", { name: "Discover" }).click();
   await expect(page.getByLabel("Dataset ID")).toBeVisible();
-  await page.getByRole("button", { name: "API usage" }).click();
+  await nav.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByText("Local Lighthouse")).toBeVisible();
   await expect(page.getByText("Google Places")).toBeVisible();
 });

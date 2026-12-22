@@ -1,0 +1,135 @@
+.lv-select {
+  position: relative;
+}
+.studio .lv-trigger {
+  gap: 8px;
+  font-weight: 500;
+}
+.studio .lv-trigger[data-active="true"] {
+  background: #e3eaff;
+  color: #123eb7;
+  border-color: #a9bcf5;
+}
+.lv-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  max-width: 320px;
+  max-height: 320px;
+  overflow: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #d7dfeb;
+  border-radius: 12px;
+  box-shadow: 0 14px 34px #18253b2e;
+  outline: none;
+  animation: lv-pop 0.12s ease-out;
+}
+.lv-menu li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.lv-menu li[data-active="true"] {
+  background: #eef2ff;
+}
+.lv-menu li[aria-selected="true"] {
+  font-weight: 600;
+  color: #123eb7;
+}
+.lv-menu .lv-none {
+  color: #546581;
+  cursor: default;
+}
+.lv-check {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #b9c5db;
+  border-radius: 4px;
+  flex: none;
+}
+li[aria-selected="true"] > .lv-check {
+  background: #2853db;
+  border-color: #2853db;
+  color: #fff;
+}
+.lv-label {
+  flex: 1;
+  min-width: 0;
+}
+.lv-count {
+  color: #546581;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lv-select[data-block] .lv-trigger,
+.lv-select.fs-select .lv-trigger {
+  width: 100%;
+  justify-content: space-between;
+  font-weight: 400;
+}
+.lv-select.fs-select {
+  display: block;
+}
+.lv-select.compact .lv-trigger {
+  padding: 6px 9px;
+  font-size: 13px;
+}
+.lv-menu {
+  background-color: #fff;
+}
+.studio .lv-trigger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.studio :is(button, a, input, textarea, [role="listbox"], summary):focus-visible {
+  outline: 2px solid #2853db;
+  outline-offset: 2px;
+}
+.lv-menu li[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-menu {
+    animation: none;
+  }
+}
+@keyframes lv-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes lv-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.studio .lv-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 13px;
+  border: 1px solid #d7dfeb;
+  border-radius: 9px;
+  background: #fff;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.studio .lv-button:hover {
+  background: #e3eaff;
+  color: #123eb7;
+}

@@ -1,8 +1,20 @@
 "use client";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { Check, ChevronDown } from "lucide-react";
 
-export type Option = { value: string; label: string; count?: number };
+export type Option = {
+  value: string;
+  label: string;
+  count?: number;
+  disabled?: boolean;
+};
 
 /**
  * Styled listbox dropdown (single or multiple). Keyboard: Enter/Space/ArrowDown open,
@@ -15,6 +27,10 @@ export function Select({
   onChange,
   multiple = false,
   summary,
+  disabled = false,
+  fixed = false,
+  valueInName = false,
+  className,
 }: {
   label: string;
   options: Option[];
@@ -22,12 +38,19 @@ export function Select({
   onChange: (next: string[]) => void;
   multiple?: boolean;
   summary?: string;
+  disabled?: boolean;
+  /** Position the menu against the viewport so scrolling ancestors cannot clip it. */
+  fixed?: boolean;
+  /** Include the chosen value in the accessible name (form fields). */
+  valueInName?: boolean;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
+  const [box, setBox] = useState<{ top: number; left: number }>();
 
   useEffect(() => {
     if (!open) return;
@@ -38,7 +61,33 @@ export function Select({
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
 
+  const place = useCallback(() => {
+    if (!trigger.current) return;
+    const r = trigger.current.getBoundingClientRect();
+    const height = Math.min(320, options.length * 38 + 12);
+    const below = r.bottom + 6;
+    setBox({
+      left: Math.max(8, Math.min(r.left, window.innerWidth - 240)),
+      top:
+        below + height > window.innerHeight
+          ? Math.max(8, r.top - 6 - height)
+          : below,
+    });
+  }, [options.length]);
+  // a fixed menu follows its trigger while the page scrolls or resizes
+  useEffect(() => {
+    if (!open || !fixed) return;
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, fixed, place]);
+
   const show = () => {
+    if (disabled) return;
+    if (fixed) place();
     const first = options.findIndex((o) => value.includes(o.value));
     setActive(Math.max(0, first));
     setOpen(true);
@@ -48,6 +97,7 @@ export function Select({
     if (focus) trigger.current?.focus();
   };
   const pick = (o: Option) => {
+    if (o.disabled) return;
     if (multiple)
       onChange(
         value.includes(o.value)
@@ -99,7 +149,11 @@ export function Select({
         : label
       : chosen[0]?.label || label);
   return (
-    <div className="lv-select" ref={root} onKeyDown={key}>
+    <div
+      className={"lv-select" + (className ? " " + className : "")}
+      ref={root}
+      onKeyDown={key}
+    >
       <button
         type="button"
         ref={trigger}
@@ -108,7 +162,8 @@ export function Select({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
-        aria-label={label}
+        aria-label={valueInName ? `${label}: ${text}` : label}
+        disabled={disabled}
         onClick={() => (open ? close(false) : show())}
       >
         <span>{text}</span>
@@ -123,6 +178,7 @@ export function Select({
           aria-multiselectable={multiple || undefined}
           aria-activedescendant={`${id}-${active}`}
           tabIndex={-1}
+          style={fixed && box ? { position: "fixed", ...box } : undefined}
           ref={(el) => el?.focus({ preventScroll: true })}
         >
           {options.length === 0 && <li className="lv-none">No options</li>}
@@ -134,6 +190,7 @@ export function Select({
                 id={`${id}-${i}`}
                 role="option"
                 aria-selected={on}
+                aria-disabled={o.disabled || undefined}
                 data-active={i === active}
                 onPointerEnter={() => setActive(i)}
                 onClick={() => pick(o)}

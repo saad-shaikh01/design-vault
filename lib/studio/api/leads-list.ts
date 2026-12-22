@@ -282,6 +282,36 @@ export function listLeads(qy: Query, now = new Date()) {
   return { items, total, page, pages, size: qy.size, facets };
 }
 
+/**
+ * Board view: every stage column with its total and the first `perStage` leads under the
+ * current filters. A stage filter narrows the columns that show cards.
+ */
+export function boardLeads(qy: Query, perStage = 20, now = new Date()) {
+  const d = db();
+  const w = where(clauses(qy, now));
+  const counts = new Map(
+    (
+      d
+        .prepare(
+          `SELECT stage,count(*) n FROM leads_index${w.sql} GROUP BY stage`,
+        )
+        .all(...w.args) as { stage: string; n: number }[]
+    ).map((r) => [r.stage, r.n]),
+  );
+  const join = w.sql ? w.sql + " AND stage = ?" : " WHERE stage = ?";
+  const list = d.prepare(
+    `SELECT ${columns} FROM leads_index${join} ORDER BY ${orderBy(qy.sort, qy.dir)} LIMIT ?`,
+  );
+  const cols = stages.map((stage) => ({
+    stage,
+    total: counts.get(stage) ?? 0,
+    items: (counts.get(stage)
+      ? list.all(...w.args, stage, perStage)
+      : []) as Row[],
+  }));
+  return { columns: cols, total: [...counts.values()].reduce((a, b) => a + b, 0) };
+}
+
 /** Ids of every lead matching the filter (for "select all matching"). Capped for safety. */
 export function matchingIds(qy: Query, cap = 10000, now = new Date()) {
   const w = where(clauses(qy, now));

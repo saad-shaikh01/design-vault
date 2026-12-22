@@ -4,6 +4,8 @@ import type { available } from "../../lib/studio/ai";
 import type { usage } from "../../lib/studio/usage";
 import type { apifyConfig } from "../../lib/studio/apify";
 import type { Profile } from "../../lib/studio/model";
+import { FormSelect } from "./ui";
+import { useAsk } from "./dialog";
 export type Providers = {
   engines: ReturnType<typeof available>;
   places: boolean;
@@ -24,17 +26,18 @@ const names = {
 };
 export function Engine({ providers }: { providers: Providers }) {
   return (
-    <label>
-      Copy provider
-      <select name="engine" defaultValue="local">
-        {providers.engines.map((p) => (
-          <option key={p.id} value={p.id} disabled={!p.enabled}>
-            {names[p.id]}
-            {!p.enabled ? " · key required" : p.model ? " · " + p.model : ""}
-          </option>
-        ))}
-      </select>
-    </label>
+    <FormSelect
+      name="engine"
+      label="Copy provider"
+      value="local"
+      items={providers.engines.map((p) => ({
+        value: p.id,
+        label:
+          names[p.id] +
+          (!p.enabled ? " · key required" : p.model ? " · " + p.model : ""),
+        disabled: !p.enabled,
+      }))}
+    />
   );
 }
 export function UsagePanel({
@@ -142,6 +145,7 @@ export function Apify({
   run: Action;
 }) {
   const last = config.run;
+  const ask = useAsk();
   const [dataset, set] = useState("");
   return (
     <section>
@@ -212,14 +216,18 @@ export function Apify({
             </p>
             <button
               onClick={() => {
-                if (
-                  window.confirm(
-                    "Start " +
+                void ask
+                  .confirm({
+                    title: "Start the saved Apify task?",
+                    body:
+                      "Start " +
                       config.task +
                       " on Apify with saved settings? This may incur charges.",
-                  )
-                )
-                  run("apifyRun", { confirmed: true });
+                    confirm: "Start task",
+                  })
+                  .then((ok) => {
+                    if (ok) void run("apifyRun", { confirmed: true });
+                  });
               }}
             >
               Start saved task

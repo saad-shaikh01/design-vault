@@ -22,7 +22,8 @@ export const migrations: Migration[] = [
   phone TEXT NOT NULL DEFAULT '',has_email INTEGER NOT NULL DEFAULT 0,has_phone INTEGER NOT NULL DEFAULT 0,
   tags TEXT NOT NULL DEFAULT '',owner_note TEXT NOT NULL DEFAULT '',last_activity TEXT NOT NULL DEFAULT '',
   next_action_at TEXT NOT NULL DEFAULT '',suppressed INTEGER NOT NULL DEFAULT 0,
-  created TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '',search TEXT NOT NULL DEFAULT '');
+  created TEXT NOT NULL DEFAULT '',has_demo INTEGER NOT NULL DEFAULT 0,share_expires INTEGER NOT NULL DEFAULT 0,
+  sent INTEGER NOT NULL DEFAULT 0,updated_at TEXT NOT NULL DEFAULT '',search TEXT NOT NULL DEFAULT '');
  CREATE INDEX IF NOT EXISTS leads_index_stage ON leads_index(stage);
  CREATE INDEX IF NOT EXISTS leads_index_industry ON leads_index(industry);
  CREATE INDEX IF NOT EXISTS leads_index_city ON leads_index(city);
@@ -76,6 +77,25 @@ export const migrations: Migration[] = [
  CREATE INDEX IF NOT EXISTS leads_index_sort_score ON leads_index(score,id);
  CREATE INDEX IF NOT EXISTS leads_index_sort_name ON leads_index(name COLLATE NOCASE,id);
  CREATE INDEX IF NOT EXISTS leads_index_sort_activity ON leads_index(last_activity,id);`);
+    },
+  },
+  {
+    version: 3,
+    name: "dashboard columns and lead tags",
+    up(d) {
+      // databases migrated by P0/P1 lack these columns; fresh ones already have them
+      const have = (
+        d.prepare("PRAGMA table_info(leads_index)").all() as { name: string }[]
+      ).map((c) => c.name);
+      for (const col of ["has_demo", "share_expires", "sent"])
+        if (!have.includes(col))
+          d.exec(
+            `ALTER TABLE leads_index ADD COLUMN ${col} INTEGER NOT NULL DEFAULT 0`,
+          );
+      d.exec(`
+ CREATE INDEX IF NOT EXISTS leads_index_share ON leads_index(share_expires);
+ CREATE INDEX IF NOT EXISTS tasks_due ON tasks(done,due_at);`);
+      rebuildIndex(d);
     },
   },
 ];
