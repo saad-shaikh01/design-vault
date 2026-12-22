@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 import { rebuildIndex } from "./index-sync";
+import { defaultTemplates } from "./messaging/defaults";
 
 type Migration = {
   version: number;
@@ -96,6 +97,22 @@ export const migrations: Migration[] = [
  CREATE INDEX IF NOT EXISTS leads_index_share ON leads_index(share_expires);
  CREATE INDEX IF NOT EXISTS tasks_due ON tasks(done,due_at);`);
       rebuildIndex(d);
+    },
+  },
+  {
+    version: 4,
+    name: "messaging core: unsubscribe tokens and default templates",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS unsubscribe_tokens(
+  token TEXT PRIMARY KEY,lead_id TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL,used_at TEXT);
+ CREATE INDEX IF NOT EXISTS messages_lead_status ON messages(lead_id,status);`);
+      const ins = d.prepare(
+        "INSERT OR IGNORE INTO templates(id,name,channel,subject,body,kind,active,updated_at) VALUES(?,?,?,?,?,?,1,?)",
+      );
+      const now = new Date().toISOString();
+      for (const t of defaultTemplates)
+        ins.run(t.id, t.name, t.channel, t.subject, t.body, t.kind, now);
     },
   },
 ];

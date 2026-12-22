@@ -3,6 +3,9 @@ import { z } from "zod";
 import { db, get, save } from "../store";
 import { log, type Lead } from "../model";
 import { tagName } from "./bulk";
+import { messagesForLead } from "../messaging/messages";
+import { messagingStatus } from "../messaging/api";
+import { listTemplates } from "../messaging/templates";
 
 export type TimelineItem = { ts: string; type: string; text: string };
 export type Task = {
@@ -89,7 +92,14 @@ export function setTags(l: Lead, input: unknown) {
 
 export function workspace(id: string) {
   const l = get(id);
-  return { lead: l, timeline: timeline(l), tasks: tasksFor(id) };
+  return {
+    lead: l,
+    timeline: timeline(l),
+    tasks: tasksFor(id),
+    messages: messagesForLead(id),
+    messaging: messagingStatus(),
+    templates: listTemplates().filter((t) => t.active),
+  };
 }
 
 export function saveTags(id: string, version: unknown, input: unknown) {

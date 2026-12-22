@@ -59,6 +59,7 @@ type Data = {
   tags: string[];
 };
 type BulkResult = {
+  reasons?: Record<string, number>;
   changed: number;
   skipped: number;
   previous: { id: string; stage: string }[];
@@ -363,6 +364,46 @@ export function LeadsList() {
       fail(e);
     }
   };
+  const bulkDrafts = async () => {
+    const n = count;
+    const ok = await ask.confirm({
+      title: `Generate email drafts for ${n.toLocaleString()} ${n === 1 ? "lead" : "leads"}?`,
+      body: (
+        <>
+          <p>
+            One draft per lead is created from the default first-email template. Leads without an email address, a current pitch link or that
+            are suppressed are skipped, and leads that already have a draft are not duplicated.
+          </p>
+          <p>Nothing is approved or sent. Review the drafts in the Outbox.</p>
+        </>
+      ),
+      confirm: "Generate drafts",
+    });
+    if (!ok) return;
+    try {
+      const r = await post<BulkResult>(api, {
+        op: "bulk",
+        action: "drafts",
+        channel: "email",
+        ...target(),
+      });
+      const why = Object.entries(r.reasons ?? {})
+        .map(([k, v]) => `${v} ${k}`)
+        .join("; ");
+      toast(
+        `${r.changed} ${r.changed === 1 ? "draft" : "drafts"} created${r.skipped ? ` · ${r.skipped} skipped (${why})` : ""}`,
+        {
+          action: r.changed
+            ? { label: "Open outbox", run: () => router.push("/studio/outbox?status=draft") }
+            : undefined,
+        },
+      );
+      setPicked(new Set());
+      announce();
+    } catch (e) {
+      fail(e);
+    }
+  };
   const bulkSuppress = async () => {
     const n = count;
     const ok = await ask.confirm({
@@ -641,6 +682,9 @@ export function LeadsList() {
             />
             <button type="button" onClick={() => void bulkTag()}>
               <Tag size={15} aria-hidden="true" /> Add tag
+            </button>
+            <button type="button" onClick={() => void bulkDrafts()}>
+              Generate drafts
             </button>
             <button
               type="button"

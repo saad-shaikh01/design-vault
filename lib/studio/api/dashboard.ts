@@ -1,5 +1,6 @@
 import { db } from "../store";
 import { stages } from "../model";
+import { dailyCap, getSettings, missingSettings, sentToday as sentCounts } from "../messaging/settings";
 
 const day = 86400000;
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
@@ -46,6 +47,22 @@ export function dashboard(now = new Date(), limit = 8) {
       name: String(r.name),
       detail: `${r.channel} message ready to send`,
       due: r.scheduled_at ? String(r.scheduled_at).slice(0, 10) : undefined,
+    })),
+  };
+
+  const draftWhere = "m.status = 'draft' AND m.kind != 'reply'";
+  const approvals: QueueGroup = {
+    total: one(`SELECT count(*) n FROM messages m WHERE ${draftWhere}`),
+    items: rows(
+      `SELECT m.id,m.lead_id,m.channel,m.subject,COALESCE(i.name,'Unknown lead') name
+       FROM messages m LEFT JOIN leads_index i ON i.id=m.lead_id WHERE ${draftWhere}
+       ORDER BY m.created_at DESC LIMIT ?`,
+      limit,
+    ).map((r) => ({
+      id: String(r.id),
+      leadId: String(r.lead_id),
+      name: String(r.name),
+      detail: `${r.channel} draft${r.subject ? " · " + String(r.subject).slice(0, 60) : ""}`,
     })),
   };
 
@@ -125,16 +142,8 @@ export function dashboard(now = new Date(), limit = 8) {
   const funnel = stages.map((stage) => ({ stage, count: byStage.get(stage) ?? 0 }));
   const total = funnel.reduce((a, f) => a + f.count, 0);
 
-  const sentToday = Object.fromEntries(
-    ["email", "whatsapp"].map((c) => [
-      c,
-      one(
-        "SELECT count(*) n FROM messages WHERE channel=? AND kind != 'reply' AND status IN ('sent','replied') AND sent_at LIKE ?",
-        c,
-        t + "%",
-      ),
-    ]),
-  ) as Record<"email" | "whatsapp", number>;
+  const settings = getSettings();
+  const sentToday = sentCounts(now, settings);
   const rate = (days: number) => {
     const since = new Date(now.getTime() - days * day).toISOString();
     const sent = one(
@@ -150,17 +159,24 @@ export function dashboard(now = new Date(), limit = 8) {
   const count = (...s: string[]) => s.reduce((n, k) => n + (byStage.get(k) ?? 0), 0);
 
   const warnings: { id: string; level: "warn" | "info"; text: string; href?: string }[] = [];
-  if (!process.env.STUDIO_SENDER)
+  if (!settings.sender)
     warnings.push({
       id: "sender",
       level: "warn",
-      text: "Sender identity is not set. Set STUDIO_SENDER before outreach drafts go out under your name.",
+      text: "Sender identity is not set. Add it in Settings before any message can be sent.",
+      href: "/studio/settings",
+    });
+  else if (missingSettings("email", settings).length)
+    warnings.push({
+      id: "settings",
+      level: "warn",
+      text: `Email sending is blocked until you add your ${missingSettings("email", settings).join(" and ")} in Settings.`,
       href: "/studio/settings",
     });
   warnings.push({
     id: "mock",
     level: "info",
-    text: "Sending is manual: nothing is sent automatically until an email or WhatsApp provider is connected.",
+    text: "Provider is in mock mode: messages are written to a local test outbox and nothing is delivered to anyone.",
     href: "/studio/settings",
   });
   const expiring = rows(
@@ -193,13 +209,16 @@ export function dashboard(now = new Date(), limit = 8) {
 
   return {
     today: t,
-    queue: { sendNow, followUps, replies, demos, tasks },
+    queue: { approvals, sendNow, followUps, replies, demos, tasks },
     cards: {
       total,
       funnel,
       sentToday,
-      /** daily cap per channel; null until sending settings exist (P4/P5) */
-      caps: { email: null, whatsapp: null } as Record<"email" | "whatsapp", number | null>,
+      /** daily cap per channel from Settings */
+      caps: {
+        email: dailyCap("email", settings),
+        whatsapp: dailyCap("whatsapp", settings),
+      } as Record<"email" | "whatsapp", number | null>,
       reply7: rate(7),
       reply30: rate(30),
       meetings: count("Meeting"),

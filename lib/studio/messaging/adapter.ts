@@ -1,0 +1,103 @@
+import { appendFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import type { Lead } from "../model";
+import type { Channel } from "./settings";
+
+export type Message = {
+  id: string;
+  lead_id: string;
+  channel: Channel;
+  kind: "first" | "followup" | "reply" | "manual";
+  subject: string;
+  body: string;
+  status: string;
+  scheduled_at: string | null;
+  sent_at: string | null;
+  provider: string | null;
+  provider_id: string | null;
+  error: string | null;
+  sequence_id: string | null;
+  step: number | null;
+  template_id: string | null;
+  created_at: string;
+};
+
+export type SendContext = {
+  to: string;
+  /** final text: body plus the sender, postal address and unsubscribe footer for email */
+  subject: string;
+  text: string;
+  sender: string;
+  postalAddress: string;
+  unsubscribeUrl: string;
+  headers: Record<string, string>;
+};
+
+export interface ChannelAdapter {
+  id: "email-smtp" | "email-resend" | "whatsapp-assisted" | "whatsapp-cloud" | "mock";
+  channel: Channel;
+  validate(lead: Lead): { ok: true } | { ok: false; reason: string };
+  send(msg: Message, ctx: SendContext): Promise<{ providerId: string }>;
+}
+
+export type MockEntry = {
+  providerId: string;
+  at: string;
+  messageId: string;
+  channel: Channel;
+  to: string;
+  subject: string;
+  text: string;
+  headers: Record<string, string>;
+};
+const outbox: MockEntry[] = [];
+let counter = 0;
+/** Messages the mock adapter "sent" in this process (tests inspect this). */
+export const mockOutbox = () => outbox;
+export function resetMockOutbox() {
+  outbox.length = 0;
+  counter = 0;
+}
+
+/** Stores messages in memory and in <STUDIO_DIR>/mock-outbox.jsonl. Nothing leaves the machine. */
+function mock(channel: Channel): ChannelAdapter {
+  return {
+    id: "mock",
+    channel,
+    validate(lead) {
+      if (channel === "email")
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.profile.email)
+          ? { ok: true }
+          : { ok: false, reason: "This lead has no valid email address" };
+      return lead.profile.phone.replace(/\D/g, "").length >= 7
+        ? { ok: true }
+        : { ok: false, reason: "This lead has no valid phone number" };
+    },
+    async send(msg, ctx) {
+      const entry: MockEntry = {
+        providerId: "mock-" + ++counter,
+        at: new Date().toISOString(),
+        messageId: msg.id,
+        channel,
+        to: ctx.to,
+        subject: ctx.subject,
+        text: ctx.text,
+        headers: ctx.headers,
+      };
+      outbox.push(entry);
+      if (process.env.STUDIO_MOCK_OUTBOX !== "memory") {
+        const dir = process.env.STUDIO_DIR || ".studio";
+        mkdirSync(dir, { recursive: true, mode: 0o700 });
+        appendFileSync(join(dir, "mock-outbox.jsonl"), JSON.stringify(entry) + "\n");
+      }
+      return { providerId: entry.providerId };
+    },
+  };
+}
+let override: Partial<Record<Channel, ChannelAdapter>> = {};
+/** Tests and later phases replace adapters here; the mock is the default. */
+export function setAdapters(a: Partial<Record<Channel, ChannelAdapter>>) {
+  override = a;
+}
+export const adapterFor = (channel: Channel): ChannelAdapter =>
+  override[channel] ?? mock(channel);

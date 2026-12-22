@@ -8,6 +8,8 @@ import { useAsk } from "../../dialog";
 import { ProfileForm } from "../../profile-form";
 import { Empty, Field, FormSelect, fields } from "../../ui";
 import { Outreach } from "./outreach";
+import { LeadMessages, type LeadMessaging } from "./messages";
+import { statusLabel } from "../../outbox/message-card";
 
 export type Ctx = {
   l: Lead;
@@ -18,6 +20,8 @@ export type Ctx = {
   references: typeof references;
   active: boolean;
   go: (tab: string) => void;
+  outbox: LeadMessaging;
+  reload: () => void;
 };
 const asset = (l: Lead, id: string) => endpoint + "?id=" + l.id + "&asset=" + id;
 
@@ -47,7 +51,7 @@ function PipelineForm({ l, run }: { l: Lead; run: Run }) {
   );
 }
 
-export function Overview({ l, run, active, go }: Ctx) {
+export function Overview({ l, run, active, go, outbox }: Ctx) {
   const a = l.audit;
   const s = l.share;
   return (
@@ -98,16 +102,27 @@ export function Overview({ l, run, active, go }: Ctx) {
         </section>
         <section>
           <h3>Messages</h3>
-          <Empty title="No messages yet">
-            {l.sent
-              ? `${l.sent} recorded as sent manually. Message history with approvals and scheduling arrives with the outbox.`
-              : "Drafts, scheduled sends and replies for this lead will appear here once the outbox is connected."}
-          </Empty>
-          {active && (
-            <button type="button" onClick={() => go("Outreach")}>
-              Prepare a message
-            </button>
+          {outbox.messages.length ? (
+            <ul className="ws-msgs">
+              {outbox.messages.slice(0, 3).map((m) => (
+                <li key={m.id}>
+                  <span className="mg-status" data-status={m.status}>
+                    {statusLabel[m.status] ?? m.status}
+                  </span>{" "}
+                  {m.channel === "email" ? "Email" : "WhatsApp"} · {m.subject || m.body.slice(0, 50)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Empty title="No messages yet">
+              {l.sent
+                ? `${l.sent} recorded as sent manually. Drafts you create here keep their approval and send history.`
+                : "Create a draft from a template, approve it and send it from the Outreach tab."}
+            </Empty>
           )}
+          <button type="button" onClick={() => go("Outreach")}>
+            {outbox.messages.length ? "Open messages" : "Prepare a message"}
+          </button>
         </section>
       </div>
     </>
@@ -398,16 +413,26 @@ export function PitchTab({ l, run, active }: Ctx) {
 }
 
 export function OutreachTab(c: Ctx) {
-  return c.active ? (
-    <Outreach
-      providers={c.providers}
-      l={c.l}
-      run={c.run}
-      origin={c.origin}
-      sender={c.sender}
-    />
-  ) : (
-    <section>Publish an active pitch to prepare outreach.</section>
+  return (
+    <>
+      <LeadMessages
+        leadId={c.l.id}
+        data={c.outbox}
+        reload={c.reload}
+        canDraft={!c.l.blocked}
+      />
+      {c.active ? (
+        <Outreach
+          providers={c.providers}
+          l={c.l}
+          run={c.run}
+          origin={c.origin}
+          sender={c.sender}
+        />
+      ) : (
+        <section>Publish an active pitch to prepare other channels.</section>
+      )}
+    </>
   );
 }
 

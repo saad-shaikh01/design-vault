@@ -24,6 +24,7 @@ import { useToast } from "../../toast";
 import { useAsk } from "../../dialog";
 import { ShareLink } from "../../profile-form";
 import { Notes, Tags, Tasks } from "./rail";
+import type { LeadMessaging } from "./messages";
 import {
   AuditTab,
   Overview,
@@ -43,7 +44,7 @@ type Data = {
   references: typeof references;
   providers: Providers;
   sender: string;
-};
+} & LeadMessaging;
 const announce = () => window.dispatchEvent(new Event("studio:changed"));
 const views: Record<string, (c: Ctx) => React.ReactNode> = {
   Overview,
@@ -213,6 +214,11 @@ export function Workspace() {
     references: data.references,
     active,
     go: setTab,
+    outbox: data,
+    reload: () => {
+      void load();
+      announce();
+    },
   };
   const View = views[tab];
   return (

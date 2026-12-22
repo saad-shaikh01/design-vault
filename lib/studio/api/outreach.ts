@@ -5,6 +5,7 @@ import { token } from "../http";
 import { channels } from "../outreach";
 import type { Lead } from "../model";
 import { json, text } from "./common";
+import { suppressLead } from "../messaging/optout";
 import { usageState } from "./usage";
 
 /**
@@ -34,11 +35,12 @@ export async function outreachOp(
   }
   if (op === "block" || op === "revoke") {
     if (op === "block") {
-      l.blocked = true;
-      l.follow = "";
+      // suppresses the lead's email and phone and cancels everything queued for it
+      suppressLead(l, "Do not contact");
+      return true;
     }
     delete l.share;
-    log(l, op === "block" ? "Do not contact" : "Link revoked");
+    log(l, "Link revoked");
     return true;
   }
   if (op === "publish") {

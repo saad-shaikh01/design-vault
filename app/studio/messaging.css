@@ -1,0 +1,436 @@
+/* Messaging (P3): outbox, templates, message cards, settings. Prefix mg- keeps these apart from the lead list. */
+.mg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.studio .mg-tabs button {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.studio .mg-tabs button[aria-pressed="true"] {
+  background: #2853db;
+  color: #fff;
+  border-color: transparent;
+}
+.studio .mg-tabs button em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+  font-weight: 700;
+}
+.mg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.mg-bar .mg-grow {
+  flex: 1;
+}
+.mg-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  border: 1px solid #c8d2e4;
+  background: #fff;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #3b4d68;
+}
+.mg-banner[data-tone="warn"] {
+  border-color: #e3c58a;
+  background: #fff9ec;
+}
+.mg-banner svg {
+  flex: none;
+  margin-top: 3px;
+  color: #274cac;
+}
+.mg-banner[data-tone="warn"] svg {
+  color: #9a6a00;
+}
+.mg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.mg-card {
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  animation: st-fade 0.16s ease-out;
+}
+.mg-card[data-selected="true"] {
+  border-color: #2853db;
+  box-shadow: 0 0 0 1px #2853db;
+}
+.mg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.mg-head input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: #2853db;
+}
+.studio .mg-name {
+  font-weight: 700;
+  color: #18253b;
+  text-decoration: none;
+}
+.studio .mg-name:hover {
+  text-decoration: underline;
+}
+.mg-to {
+  font-size: 13px;
+  color: #546581;
+}
+.mg-chip,
+.mg-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #eef0f5;
+  color: #3b4d68;
+}
+.mg-status[data-status="draft"] {
+  background: #eef2ff;
+  color: #2246ad;
+}
+.mg-status[data-status="approved"],
+.mg-status[data-status="scheduled"] {
+  background: #e3eaff;
+  color: #123eb7;
+}
+.mg-status[data-status="sent"],
+.mg-status[data-status="replied"] {
+  background: #e2f4e8;
+  color: #17683a;
+}
+.mg-status[data-status="failed"] {
+  background: #fde8e5;
+  color: #ac3724;
+}
+.mg-time {
+  margin-left: auto;
+  font-size: 12px;
+  color: #6a7a93;
+}
+.mg-subject {
+  font-weight: 700;
+  margin: 0;
+  color: #18253b;
+  white-space: normal;
+}
+.studio .mg-body {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 14px;
+  color: #3b4d68;
+  max-height: 7.5em;
+  overflow: hidden;
+}
+.mg-card[data-open="true"] .mg-body {
+  max-height: none;
+}
+.mg-error {
+  margin: 0;
+  font-size: 13px;
+  color: #ac3724;
+}
+.mg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.studio .mg-actions button,
+.studio .mg-actions a.mg-link {
+  padding: 7px 11px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.studio .mg-actions .primary {
+  background: #2853db;
+  color: #fff;
+  border-color: transparent;
+}
+.studio .mg-actions .primary:hover {
+  background: #153cac;
+  color: #fff;
+}
+.studio .mg-actions .mg-danger {
+  color: #ac3724;
+}
+.mg-edit,
+.mg-schedule {
+  display: grid;
+  gap: 8px;
+}
+.mg-edit label,
+.mg-schedule label,
+.mg-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+}
+.mg-edit textarea,
+.mg-form textarea {
+  min-height: 11em;
+  resize: vertical;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mg-schedule {
+  grid-template-columns: minmax(0, 260px) auto auto;
+  align-items: end;
+}
+.mg-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: #546581;
+}
+.mg-skeleton {
+  display: grid;
+  gap: 10px;
+}
+.mg-skeleton span {
+  display: block;
+  height: 92px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #eceff6 25%, #f6f7fb 50%, #eceff6 75%);
+  background-size: 200% 100%;
+  animation: st-shimmer 1.2s linear infinite;
+}
+@keyframes st-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.mg-plan {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  text-align: left;
+}
+.mg-plan ul {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 11em;
+  overflow: auto;
+}
+.mg-plan .mg-problem {
+  color: #ac3724;
+}
+.mg-plan dl {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.mg-plan dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* templates */
+.mg-split {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.mg-tlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.studio .mg-tlist button {
+  width: 100%;
+  justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  font-weight: 600;
+}
+.studio .mg-tlist button[aria-current="true"] {
+  background: #e3eaff;
+  border-color: #a9bcf5;
+  color: #123eb7;
+}
+.mg-tlist small {
+  font-weight: 400;
+}
+.mg-form {
+  display: grid;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 14px;
+  padding: 18px;
+}
+.mg-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mg-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studio .mg-vars button {
+  padding: 4px 9px;
+  font-size: 12px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  border-radius: 99px;
+}
+.mg-preview {
+  background: #f5f6fa;
+  border: 1px dashed #c8d2e4;
+  border-radius: 12px;
+  padding: 14px;
+}
+.mg-preview h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #546581;
+}
+.studio .mg-preview p {
+  margin: 0;
+  white-space: pre-wrap;
+  color: #18253b;
+}
+.mg-invalid {
+  color: #ac3724;
+  font-size: 13px;
+  margin: 0;
+}
+.mg-check {
+  display: flex !important;
+  grid-template-columns: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px !important;
+}
+.mg-check input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: #2853db;
+}
+
+/* settings */
+.mg-section {
+  margin: 0 0 28px;
+}
+.mg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.mg-table th,
+.mg-table td {
+  text-align: left;
+  padding: 9px 12px;
+  border-top: 1px solid #edf0f6;
+}
+.mg-table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #546581;
+  border-top: 0;
+  background: #f8f9fc;
+}
+.mg-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  margin: 0 0 12px;
+}
+.mg-add label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+}
+.studio .mg-mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.mg-lead-box {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .mg-split,
+  .mg-row {
+    grid-template-columns: 1fr;
+  }
+  .mg-schedule {
+    grid-template-columns: 1fr;
+  }
+  .mg-time {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-card,
+  .mg-skeleton span {
+    animation: none;
+  }
+}
+.studio .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ws-msgs {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}

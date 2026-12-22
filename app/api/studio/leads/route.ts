@@ -3,6 +3,7 @@ import { operator } from "../../../../lib/studio/auth";
 import { localPost, limited } from "../../../../lib/studio/http";
 import { db } from "../../../../lib/studio/store";
 import { fail, json } from "../../../../lib/studio/api/common";
+import { originOf } from "../../../../lib/studio/api/route";
 import { bulk, move } from "../../../../lib/studio/api/bulk";
 import {
   boardLeads,
@@ -55,7 +56,7 @@ export async function POST(r: Request) {
   try {
     localPost(r);
     const b = await (await limited(r, 150_000)).json();
-    if (b.op === "bulk") return json(bulk(b));
+    if (b.op === "bulk") return json(bulk(b, originOf(r)));
     if (b.op === "move") return json(move(b));
     if (b.op === "deleteView") {
       db().prepare("DELETE FROM saved_views WHERE id=?").run(String(b.id));

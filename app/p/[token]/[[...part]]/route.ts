@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { suppressLead } from "../../../../lib/studio/messaging/optout";
 import {
   shared,
   save,
@@ -81,9 +82,8 @@ export async function POST(req: Request, ctx: Context) {
     const note = (field: string) =>
       z.string().trim().min(1).max(1800).parse(f.get(field));
     if (intent === "stop") {
-      l.blocked = true;
-      l.follow = "";
-      log(l, "Client opted out");
+      // suppresses their contact details and cancels anything queued for them
+      suppressLead(l, "Client opted out");
       save({ ...l, share: undefined });
       return response(
         "Your preference is saved. This link is closed.",

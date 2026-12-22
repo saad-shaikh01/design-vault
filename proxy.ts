@@ -4,6 +4,8 @@ export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
   if (/^\/p\/[a-f0-9]{48}(\/[a-z0-9-]+)?$/.test(path))
     return NextResponse.next();
+  // public unsubscribe page: the token is the credential
+  if (/^\/u\/[a-f0-9]{48}$/.test(path)) return NextResponse.next();
   if (
     !process.env.STUDIO_PASSWORD &&
     !path.startsWith("/api/studio") &&

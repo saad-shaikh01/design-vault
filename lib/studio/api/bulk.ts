@@ -1,7 +1,9 @@
 import { z } from "zod";
-import { get, save, transaction } from "../store";
+import { db, get, save, transaction } from "../store";
+import { createDraft } from "../messaging/messages";
 import { log, stages, type Lead } from "../model";
 import { matchingIds, parseQuery } from "./leads-list";
+import { suppressLead } from "../messaging/optout";
 
 export const tagName = z
   .string()
@@ -20,6 +22,11 @@ export const bulkInput = z.discriminatedUnion("action", [
   target.extend({ action: z.literal("tag"), tag: tagName }),
   target.extend({ action: z.literal("suppress") }),
   target.extend({
+    action: z.literal("drafts"),
+    channel: z.enum(["email", "whatsapp"]).default("email"),
+    templateId: z.string().max(80).optional(),
+  }),
+  target.extend({
     action: z.literal("follow"),
     date: z.union([z.iso.date(), z.literal("")]),
   }),
@@ -32,6 +39,8 @@ export type BulkResult = {
   skipped: number;
   /** previous stage of each changed lead, so a stage change can be undone */
   previous: { id: string; stage: string }[];
+  /** why leads were skipped, with counts (drafts action) */
+  reasons?: Record<string, number>;
 };
 
 export function resolveIds(t: z.infer<typeof target>) {
@@ -43,12 +52,7 @@ export function resolveIds(t: z.infer<typeof target>) {
 
 /** Closes the pitch link and stops outreach (same effect as the per-lead "Do not contact"). */
 export function suppress(l: Lead) {
-  if (l.blocked) return false;
-  l.blocked = true;
-  l.follow = "";
-  delete l.share;
-  log(l, "Do not contact");
-  return true;
+  return suppressLead(l, "Do not contact");
 }
 export function moveStage(l: Lead, stage: Lead["stage"]) {
   if (l.stage === stage) return false;
@@ -92,7 +96,7 @@ function each(
   return out;
 }
 
-export function bulk(input: unknown): BulkResult {
+export function bulk(input: unknown, origin = ""): BulkResult {
   const b = bulkInput.parse(input);
   const list = resolveIds(b);
   if (b.action === "stage")
@@ -109,7 +113,42 @@ export function bulk(input: unknown): BulkResult {
       log(l, b.date ? "Follow up " + b.date : "Follow-up cleared");
       return true;
     });
+  if (b.action === "drafts") return generateDrafts(list, b.channel, b.templateId, origin);
   return each(list, suppress);
+}
+
+/** Creates one draft per lead from a template. Leads without a contact, a current pitch or that already have a draft queued are skipped with a reason. Nothing is approved or sent. */
+function generateDrafts(
+  idList: string[],
+  channel: "email" | "whatsapp",
+  templateId: string | undefined,
+  origin: string,
+): BulkResult {
+  const out: BulkResult = { changed: 0, skipped: 0, previous: [], reasons: {} };
+  const why = (r: string) => {
+    out.skipped++;
+    out.reasons![r] = (out.reasons![r] ?? 0) + 1;
+  };
+  const queued = db().prepare(
+    "SELECT 1 FROM messages WHERE lead_id=? AND channel=? AND status IN ('draft','approved','scheduled')",
+  );
+  for (const id of idList) {
+    try {
+      if (queued.get(id, channel)) {
+        why("already has a draft or approved message");
+        continue;
+      }
+      createDraft({ leadId: id, channel, templateId: templateId || "default-" + channel + "-first" }, { origin });
+      out.changed++;
+    } catch (e) {
+      why(
+        e instanceof Error
+          ? e.message.replace(/^.*?: (?=marked|on the|no )/, "")
+          : "could not draft",
+      );
+    }
+  }
+  return out;
 }
 
 /** Individual moves (board drag, undo): each lead goes to its own stage. */

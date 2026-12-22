@@ -39,11 +39,19 @@ type Group = {
 };
 const groups: Group[] = [
   {
+    key: "approvals",
+    title: "Drafts to approve",
+    icon: PenLine,
+    empty: "No drafts are waiting. Create drafts from a lead or generate them for selected leads.",
+    href: "/studio/outbox?status=draft",
+    more: "Open drafts",
+  },
+  {
     key: "sendNow",
     title: "Send now",
     icon: Send,
-    empty: "Nothing approved and due. Approved messages appear here once outreach is connected.",
-    href: "/studio/outbox",
+    empty: "Nothing approved and due. Approve a draft and it appears here.",
+    href: "/studio/outbox?status=approved,scheduled",
     more: "Open outbox",
   },
   {
@@ -180,11 +188,48 @@ function Row({
             Build draft <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         )}
-        {(group === "sendNow" || group === "replies") && (
-          <Link
-            className="dq-primary"
-            href={group === "sendNow" ? "/studio/outbox" : "/studio/inbox"}
-          >
+        {group === "approvals" && (
+          <>
+            <button
+              type="button"
+              className="dq-primary"
+              aria-label={`Approve draft for ${item.name}`}
+              onClick={() =>
+                act(async () => {
+                  await post("/api/studio/messages", { op: "approve", ids: [item.id] });
+                  toast(`Draft for ${item.name} approved`);
+                })
+              }
+            >
+              <Check size={14} aria-hidden="true" /> Approve
+            </button>
+            <Link href="/studio/outbox?status=draft">Review</Link>
+          </>
+        )}
+        {group === "sendNow" && (
+          <>
+            <button
+              type="button"
+              className="dq-primary"
+              aria-label={`Send message to ${item.name} (mock provider)`}
+              onClick={() =>
+                act(async () => {
+                  const r = await post<{ result: { ok: boolean; reason?: string } }>("/api/studio/messages", {
+                    op: "send",
+                    id: item.id,
+                  });
+                  if (r.result.ok) toast(`Message to ${item.name} sent to the mock outbox`);
+                  else toast(r.result.reason ?? "Not sent", { tone: "error" });
+                })
+              }
+            >
+              <Send size={14} aria-hidden="true" /> Send
+            </button>
+            <Link href="/studio/outbox?status=approved,scheduled">Open</Link>
+          </>
+        )}
+        {group === "replies" && (
+          <Link className="dq-primary" href="/studio/inbox">
             Open
           </Link>
         )}
@@ -260,7 +305,7 @@ const pct = (r: number | null) => (r === null ? "—" : Math.round(r * 100) + "%
 
 function Cards({ data }: { data: Data["cards"] }) {
   const cap = (c: "email" | "whatsapp") =>
-    data.caps[c] === null ? "no cap set" : `of ${data.caps[c]}`;
+    data.caps[c] === null ? "no cap set" : `of ${data.caps[c]} today`;
   return (
     <div className="dc-grid">
       <Funnel data={data} />
@@ -280,7 +325,7 @@ function Cards({ data }: { data: Data["cards"] }) {
             </dd>
           </div>
         </dl>
-        <p className="dc-note">Daily caps arrive with sending setup.</p>
+        <p className="dc-note">Caps and the send window are set in <Link href="/studio/settings">Settings</Link>.</p>
       </section>
       <section className="dc-card" aria-labelledby="c-reply">
         <h2 id="c-reply">Reply rate</h2>

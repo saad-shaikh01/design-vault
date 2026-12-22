@@ -1,5 +1,6 @@
 import { available } from "../ai";
 import { apifyConfig } from "../apify";
+import { getSettings } from "../messaging/settings";
 
 /** Provider availability and sender identity reported to the UI. */
 export function settingsState() {
@@ -9,6 +10,6 @@ export function settingsState() {
       engines: available(),
       apify: apifyConfig(),
     },
-    sender: process.env.STUDIO_SENDER || "Saad",
+    sender: getSettings().sender || process.env.STUDIO_SENDER || "Saad",
   };
 }
