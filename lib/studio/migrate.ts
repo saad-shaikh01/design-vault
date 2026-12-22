@@ -1,0 +1,107 @@
+import type { DatabaseSync } from "node:sqlite";
+import { existsSync } from "node:fs";
+import { rebuildIndex } from "./index-sync";
+
+type Migration = {
+  version: number;
+  name: string;
+  up: (d: DatabaseSync) => void;
+};
+
+/** Idempotent migrations. Never drop columns or rewrite leads.body. */
+export const migrations: Migration[] = [
+  {
+    version: 1,
+    name: "studio v3 foundations",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS leads_index(
+  id TEXT PRIMARY KEY,name TEXT NOT NULL DEFAULT '',industry TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT '',stage TEXT NOT NULL DEFAULT '',state TEXT NOT NULL DEFAULT '',
+  score INTEGER NOT NULL DEFAULT 0,source TEXT NOT NULL DEFAULT '',email TEXT NOT NULL DEFAULT '',
+  phone TEXT NOT NULL DEFAULT '',has_email INTEGER NOT NULL DEFAULT 0,has_phone INTEGER NOT NULL DEFAULT 0,
+  tags TEXT NOT NULL DEFAULT '',owner_note TEXT NOT NULL DEFAULT '',last_activity TEXT NOT NULL DEFAULT '',
+  next_action_at TEXT NOT NULL DEFAULT '',suppressed INTEGER NOT NULL DEFAULT 0,
+  created TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '',search TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS leads_index_stage ON leads_index(stage);
+ CREATE INDEX IF NOT EXISTS leads_index_industry ON leads_index(industry);
+ CREATE INDEX IF NOT EXISTS leads_index_city ON leads_index(city);
+ CREATE INDEX IF NOT EXISTS leads_index_score ON leads_index(score);
+ CREATE INDEX IF NOT EXISTS leads_index_next ON leads_index(next_action_at);
+ CREATE INDEX IF NOT EXISTS leads_index_updated ON leads_index(updated_at);
+ CREATE VIRTUAL TABLE IF NOT EXISTS leads_fts USING fts5(id UNINDEXED,name,industry,city,services,notes);
+ CREATE TABLE IF NOT EXISTS messages(
+  id TEXT PRIMARY KEY,lead_id TEXT NOT NULL,channel TEXT NOT NULL,kind TEXT NOT NULL DEFAULT 'first',
+  subject TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'draft',
+  scheduled_at TEXT,sent_at TEXT,provider TEXT,provider_id TEXT,error TEXT,sequence_id TEXT,step INTEGER,
+  template_id TEXT,created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS messages_lead ON messages(lead_id);
+ CREATE INDEX IF NOT EXISTS messages_status ON messages(status,scheduled_at);
+ CREATE TABLE IF NOT EXISTS templates(
+  id TEXT PRIMARY KEY,name TEXT NOT NULL,channel TEXT NOT NULL,subject TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',kind TEXT NOT NULL DEFAULT 'first',active INTEGER NOT NULL DEFAULT 1,updated_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS sequences(id TEXT PRIMARY KEY,name TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1);
+ CREATE TABLE IF NOT EXISTS sequence_steps(
+  id TEXT PRIMARY KEY,sequence_id TEXT NOT NULL,position INTEGER NOT NULL,channel TEXT NOT NULL,
+  delay_days INTEGER NOT NULL DEFAULT 0,template_id TEXT,condition TEXT NOT NULL DEFAULT 'no_reply');
+ CREATE TABLE IF NOT EXISTS lead_sequences(
+  lead_id TEXT NOT NULL,sequence_id TEXT NOT NULL,step INTEGER NOT NULL DEFAULT 0,
+  started_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'active',PRIMARY KEY(lead_id,sequence_id));
+ CREATE TABLE IF NOT EXISTS suppression(
+  key TEXT PRIMARY KEY,kind TEXT NOT NULL,reason TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS send_log(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,ts TEXT NOT NULL,lead_id TEXT,message_id TEXT,
+  channel TEXT,action TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '');
+ CREATE TRIGGER IF NOT EXISTS send_log_no_update BEFORE UPDATE ON send_log
+  BEGIN SELECT RAISE(ABORT,'send_log is append-only'); END;
+ CREATE TRIGGER IF NOT EXISTS send_log_no_delete BEFORE DELETE ON send_log
+  BEGIN SELECT RAISE(ABORT,'send_log is append-only'); END;
+ CREATE TABLE IF NOT EXISTS activity(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,lead_id TEXT NOT NULL,ts TEXT NOT NULL,type TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS activity_lead ON activity(lead_id,ts);
+ CREATE TABLE IF NOT EXISTS tasks(
+  id TEXT PRIMARY KEY,lead_id TEXT NOT NULL,due_at TEXT,title TEXT NOT NULL,done INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS saved_views(id TEXT PRIMARY KEY,name TEXT NOT NULL,query TEXT NOT NULL DEFAULT '{}');`);
+      rebuildIndex(d);
+    },
+  },
+];
+
+export const latest = migrations[migrations.length - 1].version;
+
+export function schemaVersion(d: DatabaseSync) {
+  const row = d
+    .prepare("SELECT value FROM studio_settings WHERE name='schema_version'")
+    .get() as { value: string } | undefined;
+  return row ? Number(row.value) || 0 : 0;
+}
+
+/**
+ * Brings the database to the latest schema. `file` is the on-disk path, used to
+ * take a consistent backup (VACUUM INTO) before the first migration of an
+ * existing database. Each migration runs in its own transaction.
+ */
+export function migrate(d: DatabaseSync, file?: string, existed = false) {
+  let current = schemaVersion(d);
+  if (current >= latest) return current;
+  const backup = file && `${file}.bak-${current}`;
+  if (backup && existed && !existsSync(backup)) {
+    d.exec(`VACUUM INTO '${backup.replaceAll("'", "''")}'`);
+  }
+  for (const m of migrations) {
+    if (m.version <= current) continue;
+    d.exec("BEGIN IMMEDIATE");
+    try {
+      m.up(d);
+      d.prepare(
+        "INSERT INTO studio_settings(name,value) VALUES('schema_version',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",
+      ).run(String(m.version));
+      d.exec("COMMIT");
+    } catch (e) {
+      d.exec("ROLLBACK");
+      throw e;
+    }
+    current = m.version;
+  }
+  return current;
+}

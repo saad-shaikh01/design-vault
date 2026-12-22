@@ -1,14 +1,18 @@
 import { DatabaseSync } from "node:sqlite";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { duplicate, log, type Lead, type Profile } from "./model";
+import { migrate } from "./migrate";
+import { dropIndex, rebuildIndex, syncIndex } from "./index-sync";
 let connection: DatabaseSync | undefined;
 export function db() {
   if (connection) return connection;
   const dir = process.env.STUDIO_DIR || ".studio";
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const d = new DatabaseSync(join(dir, "studio.sqlite"));
+  const file = join(dir, "studio.sqlite");
+  const existed = existsSync(file);
+  const d = new DatabaseSync(file);
   d.exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS studio_settings(name TEXT PRIMARY KEY,value TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS usage_month(
@@ -17,10 +21,21 @@ export function db() {
  CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY,rev INTEGER NOT NULL,token TEXT UNIQUE,body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,lead TEXT NOT NULL,data BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS counters(token TEXT PRIMARY KEY, views INTEGER DEFAULT 0,opens INTEGER DEFAULT 0);`);
+  migrate(d, file, existed);
   return (connection = d);
+}
+/** Closes the shared connection (tests and scripts). */
+export function closeDb() {
+  connection?.close();
+  connection = undefined;
+}
+/** Rebuilds leads_index and leads_fts from leads.body. Returns the lead count. */
+export function rebuildLeadIndex() {
+  return transaction(() => rebuildIndex(db()));
 }
 export function transaction<T>(fn: () => T) {
   const conn = db();
+  if (conn.isTransaction) return fn();
   conn.exec("BEGIN IMMEDIATE");
   try {
     const result = fn();
@@ -71,6 +86,9 @@ export function count(token: string, view: boolean) {
     .run(token, +view, +!view);
 }
 export function save(l: Lead) {
+  transaction(() => write(l));
+}
+function write(l: Lead) {
   const prev = l.version;
   l.version++;
   const values = [l.version, l.share?.token || null, JSON.stringify(l), l.id];
@@ -84,13 +102,15 @@ export function save(l: Lead) {
       .run(...values, prev).changes
   )
     throw Error("Changed by another session. Refresh before editing.");
+  syncIndex(db(), l);
 }
-export function add(profiles: Profile[]) {
+/** `check=false` skips the O(n²) duplicate scan; only for fixtures that are unique by construction. */
+export function add(profiles: Profile[], check = true) {
   return transaction(() => {
     const leads = all(),
       ids: string[] = [];
     for (const p of profiles) {
-      if (leads.some((l) => duplicate(l.profile, p))) continue;
+      if (check && leads.some((l) => duplicate(l.profile, p))) continue;
       const l: Lead = {
         profile: p,
         id: randomUUID(),
@@ -127,6 +147,8 @@ export function readAsset(id: string, lead: string) {
 }
 export function remove(l: Lead) {
   transaction(() => {
+    // index rows go first: leads_fts is keyed by the lead's rowid
+    dropIndex(db(), l.id);
     if (
       !db()
         .prepare("DELETE FROM leads WHERE id=? AND rev=?")

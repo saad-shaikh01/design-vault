@@ -4,7 +4,7 @@ Update at the end of every session. Keep entries short.
 
 | Phase | Status | Branch / PR | Verified | Not verified |
 |---|---|---|---|---|
-| P0 Foundations | not started | | | |
+| P0 Foundations | done, PR pending owner review | studio-v3/p0-foundations | typecheck, lint, npm test (24), test:studio (8), next build, e2e:studio (3) pass; seed 5000 + index rebuild 0.5 s; old-db upgrade with backup tested | Not verified on a real production database copy |
 | P1 Leads list API and UI | not started | | | |
 | P2 Shell, dashboard, lead workspace | not started | | | |
 | P3 Messaging core (mock) | not started | | | |
