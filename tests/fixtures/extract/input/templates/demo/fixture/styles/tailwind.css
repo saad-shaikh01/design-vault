@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@theme {
+  --color-ink: #222222;
+  --color-paper: #fafafa;
+  --color-mist: #bbbbbb;
+  --color-glow: rgb(255 0 0);
+  --font-display: "Fixture Display", serif;
+  --radius-card: 8px;
+  --breakpoint-lg: 64rem;
+}

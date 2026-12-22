@@ -1,0 +1,36 @@
+[
+  {
+    "path": "hero.png",
+    "origin": "Generated for the fixture",
+    "license": "Owned",
+    "alt": "A grey square",
+    "size": 176,
+    "format": "png",
+    "width": 64,
+    "height": 48
+  },
+  {
+    "path": "big.png",
+    "size": 49456,
+    "format": "png",
+    "width": 128,
+    "height": 128
+  },
+  {
+    "path": "clip.mp4",
+    "size": 2048,
+    "format": "mp4"
+  },
+  {
+    "path": "logo.svg",
+    "size": 64,
+    "format": "svg"
+  },
+  {
+    "path": "unused.png",
+    "size": 106,
+    "format": "png",
+    "width": 16,
+    "height": 16
+  }
+]

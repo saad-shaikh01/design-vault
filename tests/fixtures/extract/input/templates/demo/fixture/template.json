@@ -1,0 +1,14 @@
+{
+  "id": "FIX-001",
+  "name": "Fixture",
+  "industry": "demo",
+  "niche": "fixture",
+  "pages": [
+    { "path": "/", "file": "pages/Home.tsx", "sections": ["hero", "story"] },
+    { "path": "/about", "file": "pages/About.tsx", "sections": ["story"] }
+  ],
+  "sections": [
+    { "key": "hero", "type": "hero", "file": "sections/Hero.tsx" },
+    { "key": "story", "type": "story", "file": "sections/Story.tsx" }
+  ]
+}

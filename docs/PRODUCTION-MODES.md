@@ -52,3 +52,17 @@ npm run conform -- --all          # summary for every template
 ```
 
 `conform` is read-only. It never edits a template. Migrating existing templates to the convention is a separate task that needs owner approval.
+
+## Extraction scripts
+
+```
+npm run tokens -- --id MOT-001 [--dry-run]   # css/@theme variables -> tokens.json, WCAG AA contrast of colour/background pairs
+npm run assets -- --id MOT-001 [--dry-run]   # size, dimensions, format, alt, unused and oversized files -> assets.json
+npm run docs   -- --id MOT-001 [--dry-run]   # DESIGN.md and MOTION.md skeletons from routes, tokens, assets, animations/
+```
+
+- Each prints a short summary; full detail is written to `.vault-reports/<id>/<name>-report.json` (git-ignored). Options: `--root`, `--public`, `--out`, `--max-image-kb` (500), `--max-video-mb` (8).
+- `tokens` only adds keys `tokens.json` lacks (existing values win; differences are reported as drift). Contrast is checked for `color`/`background` pairs inside one flat CSS rule.
+- `assets` adds or refreshes measured fields (`size`, `width`, `height`, `format`) and keeps hand-written fields such as `alt`, `origin` and `license`. It never deletes entries or invents alt text. "Unused" is a text-match heuristic.
+- `docs` creates a missing file from a skeleton, otherwise rewrites only text between `<!-- vault:auto:begin NAME -->` and `<!-- vault:auto:end NAME -->`; a missing region is appended at the end. Research, rationale and licensing stay `TODO(owner/agent)`.
+- Running a script on an existing template edits that template's files. Use `--dry-run` first; second runs produce no diff.

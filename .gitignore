@@ -10,3 +10,4 @@ exports/
 .capture/
 .studio/
 test-results-studio/
+.vault-reports/
