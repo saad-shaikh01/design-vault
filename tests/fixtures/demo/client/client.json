@@ -1,0 +1,17 @@
+{
+  "businessName": "Harbor Bean Co",
+  "tagline": "Small-batch coffee for the morning commute",
+  "colors": { "paper": "#eef4f1", "ink": "#12332a" },
+  "fonts": { "display": "editorial-serif" },
+  "services": [{ "name": "Filter coffee", "description": "Brewed to order", "price": "R12" }],
+  "contact": { "phone": "+92 300 1234567", "email": "hello@harborbean.example", "address": "5 Canal Road, Lahore" },
+  "images": [{ "replace": "hero", "file": "storefront.png", "alt": "Harbor Bean storefront" }],
+  "copy": {
+    "Coffee worth waking up for": "Coffee for your morning",
+    "$22": "R12",
+    "★★★★★ Best espresso in town": "Open from 7am",
+    "Award-winning roasters since 2009": "Roasted weekly in Lahore",
+    "12 Harbour Street, Springfield": "5 Canal Road, Lahore"
+  },
+  "language": "en"
+}
