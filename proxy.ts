@@ -6,6 +6,8 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   // public proposal (/q) and invoice (/i) pages: the unguessable token is the credential
   if (/^\/(q|i)\/[a-f0-9]{48}(\/pdf)?$/.test(path)) return NextResponse.next();
+  // client portal (P15): the unguessable token is the credential; file downloads sit under it
+  if (/^\/portal\/[a-f0-9]{48}(\/file\/[a-f0-9]{24})?$/.test(path)) return NextResponse.next();
   // public unsubscribe page: the token is the credential
   if (/^\/u\/[a-f0-9]{48}$/.test(path)) return NextResponse.next();
   if (

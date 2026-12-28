@@ -25,6 +25,7 @@ import { useAsk } from "../../dialog";
 import { ShareLink } from "../../profile-form";
 import { Notes, Tags, Tasks } from "./rail";
 import { LeadBilling } from "../../billing/lead-billing";
+import { LeadProjects } from "../../projects/lead-projects";
 import type { LeadMessaging } from "./messages";
 import {
   AuditTab,
@@ -293,6 +294,7 @@ export function Workspace() {
             }
           />
           <LeadBilling leadId={lead.id} name={lead.profile.name} />
+          <LeadProjects leadId={lead.id} />
           <Notes
             items={data.timeline}
             note={async (text) => {

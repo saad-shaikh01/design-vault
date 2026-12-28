@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 import { rebuildIndex } from "./index-sync";
+import { deliverySchema } from "./portal/schema";
 import { defaultTemplates, lastNote } from "./messaging/defaults";
 
 type Migration = {
@@ -257,6 +258,13 @@ export const migrations: Migration[] = [
  CREATE INDEX IF NOT EXISTS billing_events_entity ON billing_events(entity,entity_id);
  CREATE TRIGGER IF NOT EXISTS billing_events_no_update BEFORE UPDATE ON billing_events BEGIN SELECT RAISE(ABORT,'billing_events is append-only'); END;
  CREATE TRIGGER IF NOT EXISTS billing_events_no_delete BEFORE DELETE ON billing_events BEGIN SELECT RAISE(ABORT,'billing_events is append-only'); END;`);
+    },
+  },
+  {
+    version: 80,
+    name: "delivery: projects, checklists, milestones, files, revisions, approvals, messages, portal links, testimonials, referrals",
+    up(d) {
+      d.exec(deliverySchema);
     },
   },
 ];
