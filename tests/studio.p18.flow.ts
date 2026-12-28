@@ -271,6 +271,8 @@ test("keyboard shortcuts, command palette, theme and density persist; reduced mo
   await page.keyboard.press("Escape");
   await expect(page.getByRole("listbox", { name: "Commands" })).toHaveCount(0);
   await page.keyboard.press("Control+k");
+  // wait until the palette is open before clicking outside it: an earlier click can land before its listener is attached
+  await expect(page.getByRole("listbox", { name: "Commands" })).toBeVisible();
   await page.mouse.click(4, 4);
   await expect(page.getByRole("listbox", { name: "Commands" })).toHaveCount(0);
   await page.keyboard.press("Control+k");
