@@ -17,6 +17,7 @@ import { site, pages, escape as e } from "../../../../lib/studio/site";
 import { pitch } from "../../../../lib/studio/pitch";
 import { log } from "../../../../lib/studio/model";
 import { image } from "../../../../lib/studio/audit";
+import { notifyPitchOpened } from "../../../../lib/studio/notify/events";
 type Context = { params: Promise<{ token: string; part?: string[] }> };
 const missing = () => response("Preview unavailable", "text/plain", "", 404);
 function present(l: ReturnType<typeof shared>, message = "") {
@@ -36,7 +37,7 @@ function present(l: ReturnType<typeof shared>, message = "") {
  <form ${action}><button name="intent" value="stop">Stop outreach and close link</button></form>`;
   return response(pitch(s, !!l.paid, nonce, message, portal), undefined, nonce);
 }
-export async function GET(_req: Request, ctx: Context) {
+export async function GET(req: Request, ctx: Context) {
   try {
     const { token: key, part = [] } = await ctx.params;
     if (!process.env.STUDIO_PASSWORD || part.length > 1) return missing();
@@ -44,7 +45,10 @@ export async function GET(_req: Request, ctx: Context) {
       s = l.share,
       page = part[0],
       root = "/p/" + key + "/";
-    if (s.tracking && (!page || page === "home")) count(key, !page);
+    if (s.tracking && (!page || page === "home")) {
+      count(key, !page);
+      if (!page) notifyPitchOpened(l.id, req.headers.get("user-agent") ?? "");
+    }
     if (!page) return present(l);
     if (pages.includes(page))
       return response(

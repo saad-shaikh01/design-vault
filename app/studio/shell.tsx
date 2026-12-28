@@ -15,6 +15,7 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  Bell,
   ListChecks,
   Mail,
   Plug,
@@ -29,6 +30,7 @@ import { ToastProvider } from "./toast";
 import { DialogProvider } from "./dialog";
 import { PlatformProvider, usePlatform } from "./platform/provider";
 import { Preferences } from "./platform/preferences";
+import { useUnread } from "./notifications/watcher";
 
 type Item = {
   href: string;
@@ -37,6 +39,8 @@ type Item = {
   /** pathname prefixes that mark the item as current */
   match?: string[];
   badge?: boolean;
+  /** shows the unread notification count */
+  unread?: boolean;
   soon?: boolean;
   /** roles that see the entry (default: all). The server enforces the same rules. */
   roles?: ("owner" | "sales" | "viewer")[];
@@ -71,6 +75,7 @@ const groups: { label: string; items: Item[] }[] = [
     label: "Insights",
     items: [
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+      { href: "/studio/notifications", label: "Notifications", icon: Bell, unread: true },
       { href: "/studio/settings", label: "Settings", icon: Settings, roles: ["owner"] },
     ],
   },
@@ -88,6 +93,7 @@ function Nav() {
   const { me } = usePlatform();
   const role = me?.role ?? "owner";
   const [due, setDue] = useState(0);
+  const unread = useUnread();
   // the badge follows the dashboard's follow-up count; pages announce changes with "studio:changed"
   useEffect(() => {
     let live = true;
@@ -129,6 +135,11 @@ function Nav() {
               {i.badge && due > 0 && (
                 <span className="st-badge" aria-label={`${due} due`}>
                   {due}
+                </span>
+              )}
+              {i.unread && unread > 0 && (
+                <span className="st-badge" aria-label={`${unread} unread`}>
+                  {unread}
                 </span>
               )}
               {i.soon && <em className="st-soon">Soon</em>}

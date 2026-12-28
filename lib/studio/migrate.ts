@@ -276,6 +276,22 @@ export const migrations: Migration[] = [
   detail TEXT NOT NULL DEFAULT '');`);
     },
   },
+  {
+    version: 50,
+    name: "notifications: in-app centre and per-channel deliveries",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS notifications(
+  id TEXT PRIMARY KEY,ts TEXT NOT NULL,type TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',
+  lead_id TEXT,link TEXT NOT NULL DEFAULT '',in_app INTEGER NOT NULL DEFAULT 1,read_at TEXT,dedupe_key TEXT);
+ CREATE UNIQUE INDEX IF NOT EXISTS notifications_dedupe ON notifications(dedupe_key) WHERE dedupe_key IS NOT NULL;
+ CREATE INDEX IF NOT EXISTS notifications_feed ON notifications(in_app,read_at,ts);
+ CREATE TABLE IF NOT EXISTS notification_deliveries(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,notification_id TEXT NOT NULL,channel TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,ts TEXT NOT NULL,error TEXT);
+ CREATE INDEX IF NOT EXISTS notification_deliveries_status ON notification_deliveries(status,channel);`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;
