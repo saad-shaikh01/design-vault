@@ -180,6 +180,32 @@ export const migrations: Migration[] = [
       );
     },
   },
+  {
+    version: 30,
+    name: "p11 pitch analytics, link options and demo deploys",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS pitch_events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,lead_id TEXT NOT NULL,token TEXT NOT NULL,ts TEXT NOT NULL,
+  kind TEXT NOT NULL,section TEXT NOT NULL DEFAULT '',value INTEGER NOT NULL DEFAULT 0,visitor TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS pitch_events_lead ON pitch_events(lead_id,ts);
+ CREATE INDEX IF NOT EXISTS pitch_events_token ON pitch_events(token,kind,visitor,ts);
+ CREATE TABLE IF NOT EXISTS pitch_options(
+  lead_id TEXT PRIMARY KEY,pw_hash TEXT NOT NULL DEFAULT '',pw_salt TEXT NOT NULL DEFAULT '',
+  video_url TEXT NOT NULL DEFAULT '',video_file TEXT NOT NULL DEFAULT '',video_name TEXT NOT NULL DEFAULT '',
+  video_size INTEGER NOT NULL DEFAULT 0,updated_at TEXT NOT NULL DEFAULT '');
+ CREATE TABLE IF NOT EXISTS pitch_alerts(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,lead_id TEXT NOT NULL,ts TEXT NOT NULL,kind TEXT NOT NULL,
+  text TEXT NOT NULL,read_at TEXT);
+ CREATE INDEX IF NOT EXISTS pitch_alerts_lead ON pitch_alerts(lead_id,ts);
+ CREATE TABLE IF NOT EXISTS demo_deploys(
+  id TEXT PRIMARY KEY,lead_id TEXT NOT NULL,provider TEXT NOT NULL,slug TEXT NOT NULL UNIQUE,
+  ref TEXT NOT NULL DEFAULT '',url TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'live',
+  expires_at INTEGER NOT NULL,created_at TEXT NOT NULL,revoked_at TEXT,files INTEGER NOT NULL DEFAULT 0,
+  bytes INTEGER NOT NULL DEFAULT 0,note TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS demo_deploys_lead ON demo_deploys(lead_id,status);`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;
