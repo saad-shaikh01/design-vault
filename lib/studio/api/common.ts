@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { all, get } from "../store";
 import { references } from "../generate";
+import { redact } from "../security/redact";
 import { settingsState } from "./settings";
 import { usageState } from "./usage";
 
@@ -18,7 +19,7 @@ export const fail = (e: unknown) => {
           !/SQLITE|ENOENT|ffmpeg|fetch failed|JSON|spawn|executable|launch|database|unknown error/i.test(
             e.message,
           )
-        ? e.message.slice(0, 240)
+        ? redact(e.message).slice(0, 240)
         : "Operation unavailable. Check server configuration and dependencies.";
   return json({ error }, 400);
 };

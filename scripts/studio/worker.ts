@@ -9,6 +9,7 @@ import { closeDb } from "../../lib/studio/store";
 import { getSettings, realEmail } from "../../lib/studio/messaging/settings";
 import { tick } from "../../lib/studio/sequences/worker";
 import { pollInbox } from "../../lib/studio/inbox/imap";
+import { redact } from "../../lib/studio/security/redact";
 
 const once = process.argv.includes("--once");
 const every = Math.max(10, Number(process.env.STUDIO_WORKER_INTERVAL) || 60) * 1000;
@@ -36,7 +37,7 @@ while (!stop) {
     const box = await pollInbox();
     if (!box.skipped) console.log(new Date().toISOString(), `inbox: ${box.fetched} read, ${box.stored} replies, ${box.bounces} bounces, ${box.errors} errors`);
   } catch (e) {
-    console.error(new Date().toISOString(), "tick failed:", e instanceof Error ? e.message : e);
+    console.error(new Date().toISOString(), "tick failed:", redact(e));
   }
   if (once) break;
   await new Promise((r) => setTimeout(r, every));

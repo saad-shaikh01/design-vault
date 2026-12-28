@@ -1,0 +1,42 @@
+# Studio on a small VPS. Put a reverse proxy with HTTPS in front (see docs/studio-v3/DEPLOY.md).
+#   cp .env.example .env   # then edit: STUDIO_PASSWORD, STUDIO_ORIGIN, sender identity
+#   docker compose up -d --build
+x-studio: &studio
+  build: .
+  image: designvault-studio:local
+  env_file: .env
+  environment:
+    STUDIO_DIR: /data
+    STUDIO_TRUST_PROXY: "1"
+  volumes:
+    - studio-data:/data
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  studio:
+    <<: *studio
+    environment:
+      STUDIO_DIR: /data
+      STUDIO_TRUST_PROXY: "1"
+      STUDIO_SEED_COUNT: "${STUDIO_SEED_COUNT:-0}"
+    ports:
+      # loopback only: the reverse proxy on the host terminates HTTPS and forwards here
+      - "127.0.0.1:3000:3000"
+  worker:
+    <<: *studio
+    command: ["npm", "run", "studio:worker"]
+    environment:
+      STUDIO_DIR: /data
+      STUDIO_ROLE: worker
+    healthcheck:
+      disable: true
+    depends_on:
+      studio:
+        condition: service_healthy
+
+volumes:
+  studio-data:

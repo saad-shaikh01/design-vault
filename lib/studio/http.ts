@@ -18,12 +18,31 @@ export function response(
     },
   });
 }
-export function localPost(r: Request) {
+/**
+ * CSRF guard for owner mutations: the browser must send an Origin that is this site (Host header) or the
+ * configured public address (STUDIO_ORIGIN, needed behind some proxies). Cross-site fetches are refused.
+ */
+export function localPost(r: Request, env: Record<string, string | undefined> = process.env) {
   const origin = r.headers.get("origin");
+  let host = "";
+  try {
+    host = origin ? new URL(origin).host : "";
+  } catch {
+    /* "null" and malformed values fall through to the mismatch error */
+  }
+  let configured = "";
+  try {
+    configured = env.STUDIO_ORIGIN ? new URL(env.STUDIO_ORIGIN).host : "";
+  } catch {
+    /* ignore a bad STUDIO_ORIGIN; the Host check still applies */
+  }
+  const site = r.headers.get("sec-fetch-site");
   if (
     !origin ||
-    new URL(origin).host !== r.headers.get("host") ||
-    r.headers.get("sec-fetch-site") === "cross-site"
+    !host ||
+    (host !== r.headers.get("host") && host !== configured) ||
+    site === "cross-site" ||
+    site === "same-site"
   )
     throw Error("Origin mismatch");
 }
