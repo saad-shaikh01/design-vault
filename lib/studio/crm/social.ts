@@ -42,7 +42,7 @@ export function socialAssist(l: Lead, channel: SocialChannel, origin: string, se
   const why = blocker(l);
   if (why) return { available: false as const, reason: why, text: "", url: null };
   try {
-    const { body } = draft(l, titled[channel], origin, sender || "—");
+    const { body } = draft(l, titled[channel], origin, sender || "[your name]");
     return { available: true as const, reason: "", text: body, url: profileUrl(l, channel) };
   } catch (e) {
     return { available: false as const, reason: e instanceof Error ? e.message : "Unavailable", text: "", url: profileUrl(l, channel) };
@@ -54,7 +54,7 @@ export function callScript(l: Lead, origin: string, sender: string) {
   const why = blocker(l);
   if (why) return { available: false as const, reason: why, text: "" };
   try {
-    return { available: true as const, reason: "", text: draft(l, "Call", origin, sender || "—").body };
+    return { available: true as const, reason: "", text: draft(l, "Call", origin, sender || "[your name]").body };
   } catch (e) {
     return { available: false as const, reason: e instanceof Error ? e.message : "Unavailable", text: "" };
   }

@@ -27,7 +27,7 @@ export default defineConfig({
     command: `npm start -- -p ${port}`,
     url: `http://localhost:${port}`,
     env: {
-      STUDIO_DIR: "exports/test-" + randomUUID(),
+      STUDIO_DIR: (process.env.STUDIO_DIR ||= "exports/test-" + randomUUID()),
       STUDIO_PASSWORD: password,
       // loopback sink started by tests/studio.p4.flow.ts: no real provider is ever configured
       STUDIO_SMTP_HOST: "127.0.0.1",

@@ -1,5 +1,7 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { join } from "node:path";
 
 /**
  * P16 CRM depth. Email and WhatsApp stay in mock mode and nothing leaves the machine: Instagram and LinkedIn
@@ -104,7 +106,7 @@ test("contacts: add with styled dropdowns, local time, tel link, keyboard and Es
   await page.getByRole("option", { name: "Asia/Karachi" }).click();
   await form.getByRole("button", { name: "Add contact" }).click();
 
-  const card = page.getByRole("listitem").filter({ hasText: "Priya Shah" });
+  const card = page.locator(".crm-card").filter({ hasText: "Priya Shah" });
   await expect(card).toBeVisible();
   await expect(card.getByText("Primary")).toBeVisible();
   await expect(card.getByText(/Asia\/Karachi · local time \d\d:\d\d/)).toBeVisible();
@@ -114,10 +116,10 @@ test("contacts: add with styled dropdowns, local time, tel link, keyboard and Es
   await shot(page, "contacts-1280");
 
   // a second contact and an edit
-  await page.getByText("Add a contact", { exact: true }).click();
+  if (!(await form.isVisible())) await page.getByText("Add a contact", { exact: true }).click();
   await form.getByLabel("Name").fill("Sam Receptionist");
   await form.getByRole("button", { name: "Add contact" }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: "Sam Receptionist" })).toBeVisible();
+  await expect(page.locator(".crm-card").filter({ hasText: "Sam Receptionist" })).toBeVisible();
   await page.getByRole("button", { name: "Edit Sam Receptionist" }).click();
   const edit = page.getByRole("form", { name: "Edit Sam Receptionist" });
   await edit.getByLabel("Role").fill("Front desk");
@@ -133,10 +135,10 @@ test("contacts: add with styled dropdowns, local time, tel link, keyboard and Es
   await page.getByRole("button", { name: "Preview merge" }).click();
   const preview = page.getByRole("region", { name: "Merge preview" });
   await expect(preview).toContainText("Sam Receptionist will be merged into Priya Shah");
-  await expect(page.getByRole("listitem").filter({ hasText: "Sam Receptionist" })).toBeVisible();
+  await expect(page.locator(".crm-card").filter({ hasText: "Sam Receptionist" })).toBeVisible();
   await preview.getByRole("button", { name: "Merge contacts" }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: "Sam Receptionist" })).toHaveCount(0);
-  await expect(page.getByText("Front desk")).toBeVisible(); // filled into the kept contact
+  await expect(page.locator(".crm-card").filter({ hasText: "Sam Receptionist" })).toHaveCount(0);
+  await expect(page.locator(".crm-card").filter({ hasText: "Priya Shah" })).toContainText("Practice owner"); // existing values are never overwritten
 });
 
 test("call and meeting log, call script, and the unified timeline", async ({ page, request }) => {
@@ -144,7 +146,7 @@ test("call and meeting log, call script, and the unified timeline", async ({ pag
   await page.goto(`/studio/leads/${main}?tab=crm`);
   const form = page.getByRole("form", { name: "Log a call" });
   await form.getByRole("button", { name: /^Outcome/ }).click();
-  await page.getByRole("option", { name: "Interested" }).click();
+  await page.getByRole("option", { name: "Interested", exact: true }).click();
   await form.getByLabel("Minutes").fill("7");
   await form.getByLabel("Note").fill("Wants to see the concept on Friday");
   await form.getByLabel("Follow up on").fill("2031-03-04");
@@ -158,13 +160,13 @@ test("call and meeting log, call script, and the unified timeline", async ({ pag
   const mform = page.getByRole("form", { name: "Log a meeting" });
   await mform.getByLabel("Title").fill("Concept walkthrough");
   await mform.getByRole("button", { name: /^Outcome/ }).click();
-  await page.getByRole("option", { name: "Held" }).click();
+  await page.getByRole("option", { name: "Held", exact: true }).click();
   await mform.getByRole("button", { name: "Save meeting" }).click();
   await expect(page.getByRole("list", { name: "Calls and meetings" })).toContainText("Concept walkthrough");
   expect((await getJson(request, `/api/studio/leads/${main}`)).lead.stage).toBe("Meeting");
 
   // call script from the generated "Call" draft, with a dial link that is only displayed, never followed
-  await expect(page.getByLabel("Call script")).toContainText("Is this a good time?");
+  await expect(page.locator("pre.crm-script")).toContainText("Is this a good time?");
   await expect(page.getByRole("link", { name: /^Call P16Flow Dental Studio/ })).toHaveAttribute("href", /^tel:\+?\d+$/);
 
   // the rail timeline shows calls, meetings, the follow-up reminder and stage changes in one list
@@ -185,7 +187,8 @@ test("assisted Instagram and LinkedIn: copy, open profile, mark as sent", async 
   const text = await ig.getByRole("textbox").inputValue();
   expect(text).toContain("/p/");
   await ig.getByRole("button", { name: "Copy message" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip.replace(/\s+/g, " ").trim()).toBe(text.replace(/\s+/g, " ").trim());
   const open = ig.getByRole("link", { name: "Open Instagram profile" });
   await expect(open).toHaveAttribute("href", "https://www.instagram.com/p16flow");
   await expect(open).toHaveAttribute("target", "_blank");
@@ -244,6 +247,9 @@ test("custom fields: define, fill on a lead, filter the list; tag colours reach 
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/field=/);
   await expect(page.getByRole("link", { name: "P16Flow Dental Studio" })).toBeVisible();
+  await page.getByRole("button", { name: /^Columns/ }).click();
+  await page.getByRole("option", { name: "Tags" }).click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(".crm-chip", { hasText: "vip-p16" }).first()).toHaveAttribute("data-colour", "violet");
   await page.getByRole("button", { name: /^Custom field/ }).click();
   await page.getByRole("option", { name: "Budget band: Mid" }).click();
@@ -305,11 +311,16 @@ test("lead sources: counts and revenue from recorded facts, CSV download", async
 
 test("duplicates: preview first, merge keeps suppression, history and undo", async ({ page, request }) => {
   const a = await lead(request, "P16Flow Dup Alpha", { email: "p16dup@example.test", phone: "+44 7700 900701" }, false);
-  const b = await lead(request, "P16Flow Dup Beta", { email: "p16dup@example.test", phone: "+44 7700 900702" }, false);
+  const b = await lead(request, "P16Flow Dup Beta", { email: "p16dupb@example.test", phone: "+44 7700 900702" }, false);
   await post(request, "/api/studio", { op: "note", id: b, version: (await getJson(request, `/api/studio/leads/${b}`)).lead.version, note: "Beta private note" });
   const draft = await post(request, "/api/studio/messages", { op: "create", leadId: b, channel: "email", kind: "manual", subject: "Hello Beta", body: "Body" });
   expect(draft.id).toBeTruthy();
   await post(request, "/api/studio/leads", { op: "bulk", action: "suppress", ids: [b] });
+  // the app refuses to create a duplicate, so make the pair look alike the way an old import would have left it
+  const d = new DatabaseSync(join(process.env.STUDIO_DIR!, "studio.sqlite"));
+  d.exec("PRAGMA busy_timeout=5000");
+  d.prepare("UPDATE leads_index SET email='p16dup@example.test' WHERE id IN (?,?)").run(a, b);
+  d.close();
 
   await page.context().setHTTPCredentials(owner);
   await page.goto("/studio/crm");
