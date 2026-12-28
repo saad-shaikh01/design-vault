@@ -6,7 +6,7 @@ import { dupKeys, log, setScoreWeights, defaultWeights, type Lead, type Profile 
 import { migrate } from "./migrate";
 import { dropIndex, rebuildIndex, syncIndex } from "./index-sync";
 import { leadSaved } from "./platform/webhooks";
-import { screenProfile } from "./compliance/tombstone";
+import { screener } from "./compliance/tombstone";
 let connection: DatabaseSync | undefined;
 export function db() {
   if (connection) return connection;
@@ -133,11 +133,12 @@ export function add(profiles: Profile[], check = true) {
       ids: string[] = [];
     // one pass over the existing leads, then O(1) lookups per new profile
     if (check) for (const l of all()) for (const k of dupKeys(l.profile)) seen.add(k);
+    const screen = screener();
     for (const p of profiles) {
       const keys = check ? dupKeys(p) : [];
       if (keys.some((k) => seen.has(k))) continue;
       // erased people and the do-not-contact list are never re-added (P17)
-      if (!screenProfile(p).ok) continue;
+      if (!screen(p).ok) continue;
       const l: Lead = {
         profile: p,
         id: randomUUID(),

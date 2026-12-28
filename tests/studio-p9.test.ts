@@ -232,8 +232,8 @@ test("every mutating route is owner-only with a CSRF check, or on the reviewed p
     const mutates = /export\s+(async\s+)?function\s+(POST|PUT|PATCH|DELETE)\b/.test(src) || /export\s+const\s+(POST|PUT|PATCH|DELETE)\b/.test(src);
     if (!mutates) continue;
     if (PUBLIC_MUTATING.has(rel(f))) continue;
-    expect(/localPost\(|ownerPost\(/.test(src), rel(f) + " must call localPost/ownerPost").toBe(true);
-    expect(/operator\(|ownerPost\(|ownerGet\(/.test(src), rel(f) + " must check operator()").toBe(true);
+    expect(/localPost\(|ownerPost\(|ownerUpload\(/.test(src), rel(f) + " must call localPost/ownerPost").toBe(true);
+    expect(/operator\(|ownerPost\(|ownerGet\(|ownerUpload\(/.test(src), rel(f) + " must check operator()").toBe(true);
   }
 });
 
@@ -242,12 +242,17 @@ test("every non-public API route authenticates the owner", () => {
     const p = rel(f);
     // P18: /api/v1 is authenticated by hashed Bearer API keys (tested in studio-p18.test.ts); invite by single-use token
     if (p.startsWith("app/api/studio/webhooks/") || p.startsWith("app/api/v1/") || p === "app/api/studio/invite/route.ts" || p === "app/api/health/route.ts") continue;
-    expect(/operator\(|ownerPost\(|ownerGet\(/.test(readFileSync(f, "utf8")), p + " must check operator()").toBe(true);
+    expect(/operator\(|ownerPost\(|ownerGet\(|ownerUpload\(|ownerDownload\(/.test(readFileSync(f, "utf8")), p + " must check operator()").toBe(true);
   }
 });
 
 test("no route sets cookies, so there are no cookie flags to get wrong (P18: only sign-in and invitation do, via one helper with fixed flags)", () => {
-  const sessionRoutes = ["app/api/studio/session/route.ts", "app/api/studio/invite/route.ts"];
+  // P11: the optional pitch password sets one path-scoped cookie through a helper with fixed flags (checked below)
+  const sessionRoutes = ["app/api/studio/session/route.ts", "app/api/studio/invite/route.ts", "app/p/[token]/[[...part]]/route.ts"];
+  const pitchCookie = readFileSync(join(root, "lib/studio/pitch/access.ts"), "utf8");
+  expect(pitchCookie).toMatch(/HttpOnly; SameSite=Strict/);
+  expect(pitchCookie).toMatch(/Path=\/p\//);
+  expect(pitchCookie).toMatch(/Secure/);
   const helper = readFileSync(join(root, "lib/studio/team/cookies.ts"), "utf8");
   expect(helper).toMatch(/HttpOnly/);
   expect(helper).toMatch(/SameSite=Strict/);

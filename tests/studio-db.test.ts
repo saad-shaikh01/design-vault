@@ -138,4 +138,4 @@ test("seeds 5,000 leads and rebuilds the index in under 10 seconds", () => {
   expect(count("leads_index")).toBe(n);
   expect(count("leads_fts")).toBe(n);
   expect(existsSync(dir)).toBe(true);
-});
+}, 60_000); // the 10 s bound above is for the rebuild; seeding 5,000 leads through save() (index, webhooks hook) shares the test timeout
