@@ -39,6 +39,7 @@ import {
 
 type Data = {
   lead: Lead;
+  score?: number;
   timeline: TimelineItem[];
   tasks: Task[];
   references: typeof references;
@@ -234,7 +235,7 @@ export function Workspace() {
           </p>
         </div>
         <span className="tag">
-          {lead.blocked ? "Do not contact" : lead.stage} · {score(lead)}/100
+          {lead.blocked ? "Do not contact" : lead.stage} · {data.score ?? score(lead)}/100
         </span>
       </header>
       <div className="ws-layout">

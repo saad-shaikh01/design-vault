@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db, get, save } from "../store";
-import { log, type Lead } from "../model";
+import { log, score, type Lead } from "../model";
 import { tagName } from "./bulk";
 import { messagesForLead } from "../messaging/messages";
 import { messagingStatus } from "../messaging/api";
@@ -94,6 +94,8 @@ export function workspace(id: string) {
   const l = get(id);
   return {
     lead: l,
+    /** server-side total: the owner may have changed the scoring weights */
+    score: score(l),
     timeline: timeline(l),
     tasks: tasksFor(id),
     messages: messagesForLead(id),

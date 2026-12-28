@@ -180,6 +180,32 @@ export const migrations: Migration[] = [
       );
     },
   },
+  {
+    version: 20,
+    name: "sourcing: review queue, saved searches, run log, robots cache, dismissed duplicates",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS sourcing_candidates(
+  id TEXT PRIMARY KEY,batch TEXT NOT NULL DEFAULT '',source TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pending',profile TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',
+  search_id TEXT,lead_id TEXT,created_at TEXT NOT NULL,decided_at TEXT);
+ CREATE INDEX IF NOT EXISTS sourcing_candidates_status ON sourcing_candidates(status,created_at,id);
+ CREATE INDEX IF NOT EXISTS sourcing_candidates_search ON sourcing_candidates(search_id);
+ CREATE TABLE IF NOT EXISTS saved_searches(
+  id TEXT PRIMARY KEY,name TEXT NOT NULL,industry TEXT NOT NULL,city TEXT NOT NULL,
+  rating REAL NOT NULL DEFAULT 0,reviews INTEGER NOT NULL DEFAULT 0,missing INTEGER NOT NULL DEFAULT 0,
+  interval_days INTEGER NOT NULL DEFAULT 7,active INTEGER NOT NULL DEFAULT 1,
+  last_run_at TEXT,next_run_at TEXT,last_status TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS saved_searches_due ON saved_searches(active,next_run_at);
+ CREATE TABLE IF NOT EXISTS search_runs(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,search_id TEXT NOT NULL,ts TEXT NOT NULL,
+  found INTEGER NOT NULL DEFAULT 0,added INTEGER NOT NULL DEFAULT 0,skipped INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS search_runs_search ON search_runs(search_id,ts);
+ CREATE TABLE IF NOT EXISTS robots_cache(host TEXT PRIMARY KEY,body TEXT NOT NULL,status INTEGER NOT NULL,fetched_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS duplicates_dismissed(pair TEXT PRIMARY KEY,created_at TEXT NOT NULL);`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

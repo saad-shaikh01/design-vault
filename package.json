@@ -53,7 +53,7 @@
     "start": "next start",
     "typecheck": "npm run index && tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run tests/model.test.ts tests/styling.test.ts tests/client-studio.test.ts tests/providers.test.ts tests/studio-db.test.ts tests/studio-leads.test.ts tests/studio-leads-perf.test.ts tests/studio-p2.test.ts tests/studio-p2-ui.test.ts tests/studio-p3.test.ts tests/studio-p4.test.ts tests/studio-p5.test.ts tests/studio-p6.test.ts",
+    "test": "vitest run tests/model.test.ts tests/styling.test.ts tests/client-studio.test.ts tests/providers.test.ts tests/studio-db.test.ts tests/studio-leads.test.ts tests/studio-leads-perf.test.ts tests/studio-p2.test.ts tests/studio-p2-ui.test.ts tests/studio-p3.test.ts tests/studio-p4.test.ts tests/studio-p5.test.ts tests/studio-p6.test.ts tests/studio-p10.test.ts",
     "postcreate": "npm run index",
     "e2e": "playwright test",
     "capture": "tsx scripts/tools.ts capture",
@@ -66,6 +66,7 @@
     "test:audit": "tsx tests/lighthouse.fixture.ts",
     "studio": "tsx scripts/studio/main.ts",
     "studio:worker": "tsx scripts/studio/worker.ts",
+    "studio:sourcing": "tsx scripts/studio/sourcing.ts",
     "test:studio": "node --test scripts/motion.test.mjs && vitest run tests/studio.test.ts"
   }
 }
