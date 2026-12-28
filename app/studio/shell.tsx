@@ -24,6 +24,7 @@ import {
   Mail,
   Plug,
   Plus,
+  Receipt,
   Settings,
   ShieldCheck,
   Smartphone,
@@ -81,6 +82,7 @@ const groups: { label: string; items: Item[] }[] = [
   {
     label: "Insights",
     items: [
+      { href: "/studio/billing", label: "Billing", icon: Receipt, match: ["/studio/billing"] },
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
       { href: "/studio/sources", label: "Lead sources", icon: Percent, roles: ["owner"] },
       { href: "/studio/notifications", label: "Notifications", icon: Bell, unread: true },
