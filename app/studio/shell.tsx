@@ -17,13 +17,18 @@ import {
   LayoutDashboard,
   ListChecks,
   Mail,
+  Plug,
   Plus,
   Settings,
+  ShieldCheck,
+  Smartphone,
   Users,
   Workflow,
 } from "lucide-react";
 import { ToastProvider } from "./toast";
 import { DialogProvider } from "./dialog";
+import { PlatformProvider, usePlatform } from "./platform/provider";
+import { Preferences } from "./platform/preferences";
 
 type Item = {
   href: string;
@@ -33,12 +38,15 @@ type Item = {
   match?: string[];
   badge?: boolean;
   soon?: boolean;
+  /** roles that see the entry (default: all). The server enforces the same rules. */
+  roles?: ("owner" | "sales" | "viewer")[];
 };
 const groups: { label: string; items: Item[] }[] = [
   {
     label: "Work",
     items: [
       { href: "/studio", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/studio/today", label: "Today (phone)", icon: Smartphone },
       { href: "/studio/leads", label: "Leads", icon: Users, match: ["/studio/leads"] },
       {
         href: "/studio/leads?due=overdue,today&sort=next:asc",
@@ -46,8 +54,8 @@ const groups: { label: string; items: Item[] }[] = [
         icon: CalendarClock,
         badge: true,
       },
-      { href: "/studio/discover", label: "Discover", icon: Compass },
-      { href: "/studio/add", label: "Add leads", icon: Plus },
+      { href: "/studio/discover", label: "Discover", icon: Compass, roles: ["owner", "sales"] },
+      { href: "/studio/add", label: "Add leads", icon: Plus, roles: ["owner", "sales"] },
     ],
   },
   {
@@ -63,13 +71,22 @@ const groups: { label: string; items: Item[] }[] = [
     label: "Insights",
     items: [
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
-      { href: "/studio/settings", label: "Settings", icon: Settings },
+      { href: "/studio/settings", label: "Settings", icon: Settings, roles: ["owner"] },
+    ],
+  },
+  {
+    label: "Platform",
+    items: [
+      { href: "/studio/team", label: "Team and audit", icon: ShieldCheck, roles: ["owner"] },
+      { href: "/studio/integrations", label: "Integrations", icon: Plug, roles: ["owner"] },
     ],
   },
 ];
 
 function Nav() {
   const path = usePathname();
+  const { me } = usePlatform();
+  const role = me?.role ?? "owner";
   const [due, setDue] = useState(0);
   // the badge follows the dashboard's follow-up count; pages announce changes with "studio:changed"
   useEffect(() => {
@@ -98,7 +115,7 @@ function Nav() {
         <Layers size={24} aria-hidden="true" />
         DesignVault
       </Link>
-      {groups.map((g) => (
+      {groups.map((g) => ({ ...g, items: g.items.filter((i) => !i.roles || i.roles.includes(role)) })).filter((g) => g.items.length).map((g) => (
         <div className="st-group" key={g.label} role="group" aria-label={g.label}>
           <small>{g.label}</small>
           {g.items.map((i) => (
@@ -119,6 +136,7 @@ function Nav() {
           ))}
         </div>
       ))}
+      <Preferences />
       <Link className="library" href="/">
         <ListChecks size={16} aria-hidden="true" />
         Template library ↗
@@ -127,16 +145,44 @@ function Nav() {
   );
 }
 
+const bare = (path: string) => path === "/studio/login" || path.startsWith("/studio/invite/");
+
+function Frame({ children }: { children: ReactNode }) {
+  const { me } = usePlatform();
+  return (
+    <>
+      <a className="pl-skip" href="#st-main">
+        Skip to content
+      </a>
+      <aside>
+        <Nav />
+      </aside>
+      <main id="st-main" tabIndex={-1}>
+        {me?.role === "viewer" && (
+          <p className="pl-viewer" role="status">
+            View only: you can read everything your role allows, but changes are switched off.
+          </p>
+        )}
+        {children}
+      </main>
+    </>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
+  const path = usePathname();
   return (
     <ToastProvider>
       <DialogProvider>
-        <div className="studio">
-          <aside>
-            <Nav />
-          </aside>
-          <main>{children}</main>
-        </div>
+        {bare(path) ? (
+          <div className="studio pl-bare">
+            <main>{children}</main>
+          </div>
+        ) : (
+          <PlatformProvider>
+            <Frame>{children}</Frame>
+          </PlatformProvider>
+        )}
       </DialogProvider>
     </ToastProvider>
   );

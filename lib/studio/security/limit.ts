@@ -51,6 +51,8 @@ export function limits(env: Record<string, string | undefined> = process.env) {
     unsubscribe: { max: num(env.STUDIO_RATE_UNSUBSCRIBE, 30), windowMs: 60_000 },
     pitch: { max: num(env.STUDIO_RATE_PITCH, 180), windowMs: 60_000 },
     webhook: { max: num(env.STUDIO_RATE_WEBHOOK, 600), windowMs: 60_000 },
+    session: { max: num(env.STUDIO_RATE_SESSION, 40), windowMs: 60_000 },
+    api: { max: num(env.STUDIO_RATE_API, 120), windowMs: 60_000 },
     authFail: { max: num(env.STUDIO_RATE_AUTH_FAIL, 10), windowMs: 15 * 60_000 },
   };
 }
@@ -61,5 +63,7 @@ export function surface(path: string): LimitName | undefined {
   if (path.startsWith("/u/")) return "unsubscribe";
   if (path.startsWith("/p/")) return "pitch";
   if (path.startsWith("/api/studio/webhooks/")) return "webhook";
+  if (path === "/api/studio/session" || path === "/api/studio/invite" || path.startsWith("/studio/invite/") || path === "/studio/login") return "session";
+  if (path.startsWith("/api/v1/")) return "api";
   return undefined;
 }

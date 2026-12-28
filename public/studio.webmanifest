@@ -1,0 +1,21 @@
+{
+  "name": "DesignVault Client Studio",
+  "short_name": "Studio",
+  "description": "Work today's follow-ups and replies from your phone.",
+  "id": "/studio",
+  "start_url": "/studio/today",
+  "scope": "/studio",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111e32",
+  "theme_color": "#111e32",
+  "icons": [
+    { "src": "/studio-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/studio-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/studio-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "/studio/today" },
+    { "name": "Inbox", "url": "/studio/inbox" }
+  ]
+}

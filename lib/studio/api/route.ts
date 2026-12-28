@@ -1,4 +1,4 @@
-import { operator } from "../auth";
+import { deny, operator } from "../auth";
 import { limited, localPost } from "../http";
 import { fail, json } from "./common";
 
@@ -7,7 +7,7 @@ export const originOf = (r: Request) =>
 
 /** Owner-only JSON route: auth, error mapping, and for POST the same-origin check and body limit. */
 export async function ownerGet(r: Request, fn: (q: URLSearchParams) => unknown) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     return json(await fn(new URL(r.url).searchParams));
   } catch (e) {
@@ -18,7 +18,7 @@ export async function ownerPost(
   r: Request,
   fn: (b: Record<string, unknown>, origin: string) => unknown,
 ) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     const b = await (await limited(r, 100_000)).json();

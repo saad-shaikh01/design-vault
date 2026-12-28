@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { operator } from "../../../../lib/studio/auth";
+import { deny, operator } from "../../../../lib/studio/auth";
 import { localPost, limited } from "../../../../lib/studio/http";
 import { db } from "../../../../lib/studio/store";
 import { fail, json } from "../../../../lib/studio/api/common";
@@ -17,7 +17,7 @@ import {
 } from "../../../../lib/studio/api/leads-list";
 
 export async function GET(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     const q = new URL(r.url).searchParams;
     const qy = parseQuery(q);
@@ -52,7 +52,7 @@ export async function GET(r: Request) {
  * Bulk: {op:"bulk",action,ids|query,...} and board moves {op:"move",moves}.
  */
 export async function POST(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     const b = await (await limited(r, 150_000)).json();

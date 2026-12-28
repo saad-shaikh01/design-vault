@@ -1,3 +1,4 @@
+import { emit } from "../platform/webhooks";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db, get, save, transaction } from "../store";
@@ -230,6 +231,7 @@ export function ingestInbound(input: InboundInput, now = new Date()): IngestResu
       save(lead);
     }
     logSend("reply", `${auto ? "auto-reply" : c.label} · ${snippet(text, 100) || channel + " reply"}`, { leadId: lead.id, messageId: id, channel }, now);
+    if (!auto) emit(db(), "reply.received", { leadId: lead.id, name: lead.profile.name, messageId: id, channel, classification: c.label }, now);
     activity(lead.id, auto ? "auto-reply" : "reply", `${channel === "email" ? "Email" : "WhatsApp"} ${auto ? "auto-reply" : "reply"}${input.source === "manual" ? " logged" : ""} · ${snippet(text, 100)}`, now);
     return {
       status: "stored",

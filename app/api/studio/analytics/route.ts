@@ -1,10 +1,10 @@
-import { operator } from "../../../../lib/studio/auth";
+import { deny, operator } from "../../../../lib/studio/auth";
 import { fail, json } from "../../../../lib/studio/api/common";
 import { analytics, analyticsCsv, GROUPS, parseRange, type Group } from "../../../../lib/studio/analytics/metrics";
 
 /** GET ?range=7|30|90|all, optional &format=csv&part=funnel|sequence|template|industry|channel */
 export async function GET(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     const q = new URL(r.url).searchParams;
     const a = analytics(parseRange(q.get("range")));

@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { duplicate, log, type Lead, type Profile } from "./model";
 import { migrate } from "./migrate";
 import { dropIndex, rebuildIndex, syncIndex } from "./index-sync";
+import { leadSaved } from "./platform/webhooks";
 let connection: DatabaseSync | undefined;
 export function db() {
   if (connection) return connection;
@@ -102,7 +103,9 @@ function write(l: Lead) {
       .run(...values, prev).changes
   )
     throw Error("Changed by another session. Refresh before editing.");
+  const before = (db().prepare("SELECT stage FROM leads_index WHERE id=?").get(l.id) as { stage: string } | undefined)?.stage;
   syncIndex(db(), l);
+  leadSaved(db(), l, before); // queues outgoing webhooks for created / stage changed / won
 }
 /** `check=false` skips the O(n²) duplicate scan; only for fixtures that are unique by construction. */
 export function add(profiles: Profile[], check = true) {

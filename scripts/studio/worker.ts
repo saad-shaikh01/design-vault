@@ -9,6 +9,8 @@ import { closeDb } from "../../lib/studio/store";
 import { getSettings, realEmail } from "../../lib/studio/messaging/settings";
 import { tick } from "../../lib/studio/sequences/worker";
 import { pollInbox } from "../../lib/studio/inbox/imap";
+import { processDeliveries } from "../../lib/studio/platform/webhooks";
+import { offsiteDue, runOffsite } from "../../lib/studio/platform/offsite";
 import { redact } from "../../lib/studio/security/redact";
 
 const once = process.argv.includes("--once");
@@ -36,6 +38,13 @@ while (!stop) {
     // optional read-only mailbox check (off unless switched on in the Inbox); one failure never stops the loop
     const box = await pollInbox();
     if (!box.skipped) console.log(new Date().toISOString(), `inbox: ${box.fetched} read, ${box.stored} replies, ${box.bounces} bounces, ${box.errors} errors`);
+    // outgoing webhooks (signed, retried) and the scheduled off-site backup with its restore test
+    const hooks = await processDeliveries();
+    if (hooks.sent || hooks.failed || hooks.retried) console.log(new Date().toISOString(), `webhooks: ${hooks.sent} sent, ${hooks.retried} to retry, ${hooks.failed} failed`);
+    if (offsiteDue()) {
+      const run = await runOffsite();
+      console.log(new Date().toISOString(), `off-site backup: ${run.ok ? "ok" : "FAILED"} ${run.detail}`);
+    }
   } catch (e) {
     console.error(new Date().toISOString(), "tick failed:", redact(e));
   }

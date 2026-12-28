@@ -283,7 +283,7 @@ export function MessageCard({ m, changed, selected, onSelect, hideLead }: Props)
               <button type="button" disabled={busy} data-act="edit" onClick={() => open("edit")}>
                 Edit
               </button>
-              <button type="button" className="primary" disabled={busy} onClick={() => void run("approve", {}, "Approved")}>
+              <button type="button" className="primary" data-shortcut="approve" disabled={busy} onClick={() => void run("approve", {}, "Approved")}>
                 Approve
               </button>
               <button type="button" disabled={busy} data-act="schedule" onClick={() => open("schedule")}>

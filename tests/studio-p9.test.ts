@@ -219,6 +219,7 @@ const PUBLIC_MUTATING = new Set([
   "app/p/[token]/[[...part]]/route.ts", // token is the credential; guarded by localPost + STUDIO_PASSWORD
   "app/api/studio/webhooks/resend/route.ts", // HMAC signature
   "app/api/studio/webhooks/whatsapp/route.ts", // HMAC signature
+  "app/api/studio/invite/route.ts", // P18: the invitation token is the credential (single use, expiring, hashed)
 ]);
 
 test("every mutating route is owner-only with a CSRF check, or on the reviewed public list", () => {
@@ -236,13 +237,19 @@ test("every mutating route is owner-only with a CSRF check, or on the reviewed p
 test("every non-public API route authenticates the owner", () => {
   for (const f of routes.filter((r) => /[\\/]api[\\/]/.test(r))) {
     const p = rel(f);
-    if (p.startsWith("app/api/studio/webhooks/") || p === "app/api/health/route.ts") continue;
+    // P18: /api/v1 is authenticated by hashed Bearer API keys (tested in studio-p18.test.ts); invite by single-use token
+    if (p.startsWith("app/api/studio/webhooks/") || p.startsWith("app/api/v1/") || p === "app/api/studio/invite/route.ts" || p === "app/api/health/route.ts") continue;
     expect(/operator\(|ownerPost\(|ownerGet\(/.test(readFileSync(f, "utf8")), p + " must check operator()").toBe(true);
   }
 });
 
-test("no route sets cookies, so there are no cookie flags to get wrong", () => {
-  for (const f of [...routes, join(root, "proxy.ts")]) expect(/set-cookie|cookies\(\)|\.cookies\.set/i.test(readFileSync(f, "utf8")), rel(f)).toBe(false);
+test("no route sets cookies, so there are no cookie flags to get wrong (P18: only sign-in and invitation do, via one helper with fixed flags)", () => {
+  const sessionRoutes = ["app/api/studio/session/route.ts", "app/api/studio/invite/route.ts"];
+  const helper = readFileSync(join(root, "lib/studio/team/cookies.ts"), "utf8");
+  expect(helper).toMatch(/HttpOnly/);
+  expect(helper).toMatch(/SameSite=Strict/);
+  expect(helper).toMatch(/Secure/);
+  for (const f of [...routes, join(root, "proxy.ts")].filter((x) => !sessionRoutes.includes(rel(x)))) expect(/set-cookie|cookies\(\)|\.cookies\.set/i.test(readFileSync(f, "utf8")), rel(f)).toBe(false);
 });
 
 test("logging never prints environment values or raw request headers", () => {

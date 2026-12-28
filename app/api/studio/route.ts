@@ -1,4 +1,5 @@
-import { operator } from "../../../lib/studio/auth";
+import { deny, operator, principalOf } from "../../../lib/studio/auth";
+import { opAllowed } from "../../../lib/studio/team/roles";
 import { get, save, readAsset } from "../../../lib/studio/store";
 import { limited, localPost, response } from "../../../lib/studio/http";
 import { codexPack } from "../../../lib/studio/codex";
@@ -11,7 +12,7 @@ import { intakeOp, leadOp } from "../../../lib/studio/api/leads";
 import { outreachOp } from "../../../lib/studio/api/outreach";
 
 export async function GET(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   const q = new URL(r.url).searchParams,
     id = q.get("id");
   if (!id) return lean.run(q.has("lean"), () => state());
@@ -51,7 +52,7 @@ export async function GET(r: Request) {
   }
 }
 export async function POST(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     const input = await limited(r, 6_000_000);
@@ -62,6 +63,8 @@ export async function POST(r: Request) {
       ? Object.fromEntries(form)
       : await input.json();
     const op = text.parse(b.op);
+    const who = principalOf(r);
+    if (!who || !opAllowed(who.role, op)) return deny(r); // paid or destructive actions are owner-only
     return await lean.run(b.lean === true || b.lean === "true", async () => {
       const intake = await intakeOp(op, b);
       if (intake) return intake;

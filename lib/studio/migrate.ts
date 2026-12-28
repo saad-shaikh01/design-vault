@@ -217,6 +217,65 @@ export const migrations: Migration[] = [
  CREATE UNIQUE INDEX IF NOT EXISTS inbox_unmatched_once ON inbox_unmatched(source,rfc_id) WHERE rfc_id IS NOT NULL;`);
     },
   },
+  {
+    version: 70,
+    name: "team: users, sessions, invitations and the audit log",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS users(
+  id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE COLLATE NOCASE,name TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL CHECK(role IN ('sales','viewer')),password_hash TEXT NOT NULL,
+  disabled INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL,created_by TEXT NOT NULL DEFAULT '',
+  last_login_at TEXT,prefs TEXT NOT NULL DEFAULT '{}');
+ CREATE TABLE IF NOT EXISTS sessions(
+  id TEXT PRIMARY KEY,user_id TEXT NOT NULL,csrf_hash TEXT NOT NULL,created_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,expires_at TEXT NOT NULL,revoked_at TEXT,ip TEXT NOT NULL DEFAULT '',ua TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+ CREATE TABLE IF NOT EXISTS invitations(
+  id TEXT PRIMARY KEY,token_hash TEXT NOT NULL UNIQUE,email TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('sales','viewer')),
+  created_by TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL,expires_at TEXT NOT NULL,used_at TEXT,used_by TEXT,revoked_at TEXT);
+ CREATE TABLE IF NOT EXISTS audit_log(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,ts TEXT NOT NULL,actor_id TEXT NOT NULL DEFAULT '',actor_name TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL DEFAULT '',action TEXT NOT NULL,target TEXT NOT NULL DEFAULT '',detail TEXT NOT NULL DEFAULT '',ip TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS audit_log_ts ON audit_log(ts);
+ CREATE INDEX IF NOT EXISTS audit_log_actor ON audit_log(actor_id,ts);
+ CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log
+  BEGIN SELECT RAISE(ABORT,'audit_log is append-only'); END;
+ CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
+  BEGIN SELECT RAISE(ABORT,'audit_log is append-only'); END;`);
+    },
+  },
+  {
+    version: 71,
+    name: "integrations: API keys, outgoing webhooks and their delivery queue",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS api_keys(
+  id TEXT PRIMARY KEY,name TEXT NOT NULL,secret_hash TEXT NOT NULL,scopes TEXT NOT NULL DEFAULT '[]',
+  created_by TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL,expires_at TEXT,last_used_at TEXT,revoked_at TEXT);
+ CREATE TABLE IF NOT EXISTS webhook_endpoints(
+  id TEXT PRIMARY KEY,url TEXT NOT NULL,events TEXT NOT NULL DEFAULT '[]',active INTEGER NOT NULL DEFAULT 1,
+  secret_version INTEGER NOT NULL DEFAULT 1,secret_hash TEXT NOT NULL,created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,disabled_reason TEXT NOT NULL DEFAULT '');
+ CREATE TABLE IF NOT EXISTS webhook_deliveries(
+  id TEXT PRIMARY KEY,endpoint_id TEXT NOT NULL,event_id TEXT NOT NULL,type TEXT NOT NULL,payload TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,next_attempt_at TEXT NOT NULL,
+  last_status INTEGER,last_error TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL,delivered_at TEXT);
+ CREATE INDEX IF NOT EXISTS webhook_deliveries_due ON webhook_deliveries(status,next_attempt_at);
+ CREATE INDEX IF NOT EXISTS webhook_deliveries_endpoint ON webhook_deliveries(endpoint_id,created_at);`);
+    },
+  },
+  {
+    version: 72,
+    name: "off-site backup runs",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS backup_runs(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,ts TEXT NOT NULL,target TEXT NOT NULL,name TEXT NOT NULL DEFAULT '',
+  bytes INTEGER NOT NULL DEFAULT 0,sha256 TEXT NOT NULL DEFAULT '',status TEXT NOT NULL,verified INTEGER NOT NULL DEFAULT 0,
+  detail TEXT NOT NULL DEFAULT '');`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

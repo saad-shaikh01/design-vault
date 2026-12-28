@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { operator } from "../../../../../lib/studio/auth";
+import { deny, operator } from "../../../../../lib/studio/auth";
 import { limited, localPost } from "../../../../../lib/studio/http";
 import { fail, json } from "../../../../../lib/studio/api/common";
 import { references } from "../../../../../lib/studio/generate";
@@ -24,7 +24,7 @@ const payload = (id: string) => ({
 
 /** Lead workspace payload: the lead, its merged timeline and tasks, plus provider settings. */
 export async function GET(r: Request, { params }: Ctx) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     return json(payload(z.uuid().parse((await params).id)));
   } catch (e) {
@@ -34,7 +34,7 @@ export async function GET(r: Request, { params }: Ctx) {
 
 /** Task and tag operations: addTask, toggleTask, deleteTask, tags. */
 export async function POST(r: Request, { params }: Ctx) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     const id = z.uuid().parse((await params).id);

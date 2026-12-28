@@ -1,4 +1,4 @@
-import { test, expect, beforeAll, afterAll, beforeEach } from "vitest";
+import { test, expect, beforeAll, afterAll, beforeEach, vi } from "vitest";
 (await import("node:module")).createRequire(import.meta.url)("node:sqlite"); // vite cannot resolve node:sqlite itself
 import { randomUUID } from "node:crypto";
 import { rmSync } from "node:fs";
@@ -483,6 +483,16 @@ test("bulk add to sequence and bulk approve-and-schedule, delivered by the worke
 });
 
 test("API: save, enroll, plan, approve, run now, stop, pause and log reply", async () => {
+  // the API reads the wall clock (send window 09:00-18:00): pin only Date to t0 so the test never depends on the real time
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(t0);
+  try {
+    await apiFlow();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+async function apiFlow() {
   const saved = (await sequencesPost({ op: "save", name: "API flow", steps: [{ channel: "email", delay_days: 0, template_id: "default-email-first" }, { channel: "email", delay_days: 3, template_id: "default-email-followup" }] }, origin)) as { id: string };
   const l = lead();
   await sequencesPost({ op: "enroll", sequenceId: saved.id, ids: [l.id] }, origin);
@@ -499,7 +509,7 @@ test("API: save, enroll, plan, approve, run now, stop, pause and log reply", asy
   const after = sequencesGet(new URLSearchParams({ sequence: saved.id }));
   expect(after.enrollments?.rows.find((x) => x.lead_id === l.id)).toMatchObject({ status: "stopped", stop_reason: "replied" });
   await expect(sequencesPost({ op: "nope" }, origin)).rejects.toThrow();
-});
+}
 
 test("dashboard warns about leads waiting for approval and a worker that is not running", () => {
   const l = lead();

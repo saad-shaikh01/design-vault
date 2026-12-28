@@ -1,0 +1,658 @@
+/* P18: platform, integrations and team. Same palette as the rest of Studio (navy sidebar, #2853db accent). */
+.pl-skip {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff;
+  color: #123eb7;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pl-skip:focus {
+  top: 8px;
+}
+.studio.pl-bare {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.studio.pl-bare main {
+  width: min(94%, 440px);
+  padding: 32px 0;
+}
+.pl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.studio .pl-viewer {
+  margin: 12px 0 0;
+  padding: 9px 13px;
+  border: 1px solid #d7dfeb;
+  border-radius: 10px;
+  background: #eef2ff;
+  color: #274080;
+  font-size: 13.5px;
+}
+
+/* ---- sidebar preferences ---- */
+.studio aside .pl-prefs {
+  display: grid;
+  gap: 12px;
+  margin: 26px 6px 0;
+  padding: 14px 10px 4px;
+  border-top: 1px solid #ffffff29;
+  color: #d5dded;
+  font-size: 12.5px;
+}
+.studio aside .pl-who {
+  display: grid;
+  margin: 0;
+  gap: 1px;
+}
+.studio aside .pl-who strong {
+  color: #fff;
+  font-size: 14px;
+}
+.studio aside .pl-who span {
+  color: #8fa1bf;
+}
+.studio aside .pl-seg {
+  display: grid;
+  gap: 5px;
+}
+.studio aside .pl-seg > span {
+  color: #8fa1bf;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 10.5px;
+}
+.studio aside .pl-seg > div {
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #0b1626;
+}
+.studio aside .pl-seg button {
+  flex: 1;
+  justify-content: center;
+  padding: 6px 4px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: #b7c4dc;
+  transition: background 0.14s, color 0.14s;
+}
+.studio aside .pl-seg button:hover {
+  background: #1d2d48;
+  color: #fff;
+}
+.studio aside .pl-seg button[aria-pressed="true"] {
+  background: #263959;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #8ca6ff66;
+}
+.studio aside .pl-tools {
+  display: grid;
+  gap: 2px;
+}
+.studio aside .pl-tools button {
+  padding: 8px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #d5dded;
+}
+.studio aside .pl-tools button:hover {
+  background: #263959;
+  color: #fff;
+}
+.studio aside .pl-tools button:focus-visible,
+.studio aside .pl-seg button:focus-visible {
+  outline: 2px solid #8ca6ff;
+  outline-offset: -2px;
+}
+.studio aside .pl-tools kbd {
+  margin-left: auto;
+}
+.studio kbd,
+.pl-help kbd,
+.pl-palette kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border: 1px solid #b9c5db;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #fff;
+  color: #274080;
+  font: 600 11.5px/1.5 Arial, sans-serif;
+  text-align: center;
+}
+.studio aside kbd {
+  background: #0b1626;
+  border-color: #3b4f73;
+  color: #b7c4dc;
+}
+
+/* ---- dialogs: shortcuts and command palette ---- */
+.pl-help dl {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 0;
+}
+.pl-help dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf0f6;
+}
+.pl-help dt {
+  white-space: nowrap;
+}
+.pl-help dd {
+  margin: 0;
+  color: #51637c;
+  text-align: right;
+}
+.st-dialog.pl-palette {
+  top: 18vh;
+  translate: -50% 0;
+  width: min(580px, calc(100vw - 24px));
+  padding: 0;
+  overflow: hidden;
+}
+.pl-palette .pl-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid #dde4f0;
+  color: #546581;
+}
+.pl-palette input {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 16px/1.4 Arial, sans-serif;
+  color: #18253b;
+}
+.pl-palette .pl-search:focus-within {
+  box-shadow: inset 0 -2px 0 #2853db;
+}
+.pl-palette ul {
+  max-height: min(52vh, 420px);
+  overflow: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+.pl-palette li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14.5px;
+}
+.pl-palette li[data-active="true"] {
+  background: #eef2ff;
+  color: #123eb7;
+}
+.pl-palette li.pl-none {
+  color: #546581;
+  cursor: default;
+}
+.pl-palette li kbd {
+  margin-left: auto;
+}
+.pl-palette .pl-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: #b9c5db;
+  margin: 0 4.5px;
+}
+
+/* ---- dark theme ----
+   The Studio stylesheet is a set of fixed colours, so dark mode inverts the page and turns hue back
+   (the usual filter technique), then restores photographs, the navy sidebar and charts. Applied on the root so
+   fixed dialogs and menus keep their position. */
+html:has(.studio[data-theme="dark"]) {
+  filter: invert(1) hue-rotate(180deg);
+  background: #fff;
+}
+/* the same filter a second time cancels the first: photographs, embedded pages and the navy sidebar keep their colours */
+html:has(.studio[data-theme="dark"]) :is(img, video, canvas, iframe, picture, [data-keep-colors]),
+html:has(.studio[data-theme="dark"]) .studio aside {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ---- table density ---- */
+.studio[data-density="compact"] .lv-table th,
+.studio[data-density="compact"] .lv-table td {
+  padding: 5px 10px;
+  font-size: 13.5px;
+}
+.studio[data-density="compact"] .mg-card {
+  padding-block: 8px;
+}
+.studio[data-density="compact"] .dq-row {
+  padding-block: 6px;
+}
+
+/* ---- shared page parts ---- */
+.pl-card {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 14px;
+}
+.pl-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.pl-card > p,
+.pl-note {
+  margin: 0 0 14px;
+  color: #51637c;
+  font-size: 14px;
+}
+.pl-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 0 0 6px;
+}
+.pl-form label,
+.pl-form .fs-field {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pl-form input[type="text"],
+.pl-form input[type="email"],
+.pl-form input[type="url"],
+.pl-form input[type="password"],
+.pl-form input[type="number"] {
+  font: inherit;
+  font-weight: 400;
+  padding: 11px 13px;
+  border: 1px solid #d7dfeb;
+  border-radius: 9px;
+  background: #fff;
+  color: #18253b;
+}
+.pl-form input:focus-visible {
+  outline: 2px solid #2853db;
+  outline-offset: 1px;
+}
+.pl-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pl-checks legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pl-checks label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 400;
+  font-size: 14px;
+}
+.pl-table {
+  overflow-x: auto;
+}
+.pl-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.pl-table th,
+.pl-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f6;
+  vertical-align: middle;
+}
+.pl-table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #546581;
+  background: #f8f9fc;
+  white-space: nowrap;
+}
+.pl-table td .lv-select .lv-trigger {
+  padding: 6px 9px;
+  font-size: 13px;
+}
+.pl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studio .pl-actions button,
+.studio .pl-card button.pl-btn {
+  padding: 7px 11px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.studio .pl-card button.pl-danger {
+  color: #a3281c;
+  border-color: #f0b8b1;
+}
+.studio .pl-card button.pl-danger:hover {
+  background: #fdeceb;
+}
+.pl-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #edf0f6;
+  color: #3b4d68;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pl-pill[data-tone="good"] {
+  background: #e1f5ea;
+  color: #12633a;
+}
+.pl-pill[data-tone="warn"] {
+  background: #fff1d6;
+  color: #7a4b00;
+}
+.pl-pill[data-tone="bad"] {
+  background: #fdeceb;
+  color: #a3281c;
+}
+.pl-muted {
+  color: #546581;
+  font-size: 13px;
+}
+.pl-secret {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid #a9bcf5;
+  border-radius: 12px;
+  background: #eef2ff;
+}
+.pl-secret strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.pl-secret code {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #d7dfeb;
+  font: 13px/1.5 Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.pl-secret .pl-actions {
+  margin-top: 10px;
+}
+.pl-code {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #111e32;
+  color: #dbe5fa;
+  font: 12.5px/1.55 Consolas, monospace;
+  overflow-x: auto;
+  white-space: pre;
+}
+.pl-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.pl-fade {
+  animation: pl-in 0.16s ease-out;
+}
+@keyframes pl-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.pl-rows tr {
+  transition: background 0.12s;
+}
+.pl-rows tr:hover {
+  background: #f8f9fc;
+}
+
+/* ---- sign-in and invitation ---- */
+.pl-auth {
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 16px;
+  box-shadow: 0 18px 44px #18253b1f;
+}
+.pl-auth h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.pl-auth .pl-form {
+  grid-template-columns: 1fr;
+  margin-top: 18px;
+}
+.studio .pl-auth button.primary {
+  width: 100%;
+  padding: 13px;
+  font-size: 15px;
+}
+.pl-auth .pl-err {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fdeceb;
+  color: #a3281c;
+  font-size: 14px;
+}
+.pl-auth .pl-foot {
+  margin: 16px 0 0;
+  color: #546581;
+  font-size: 13px;
+}
+
+/* ---- Today (phone) ---- */
+.pt-page {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 80px;
+}
+.pt-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+}
+.pt-chips a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d7dfeb;
+  border-radius: 99px;
+  background: #fff;
+  color: #18253b;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pt-chips a b {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: #2853db;
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+.pt-group h2 {
+  margin: 8px 0 8px;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: #3b4d68;
+}
+.pt-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px 14px;
+  min-height: 64px;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 14px;
+}
+.pt-list a.pt-name {
+  font-weight: 700;
+  color: #18253b;
+  text-decoration: none;
+  font-size: 16px;
+}
+.pt-list .pt-detail {
+  grid-column: 1;
+  color: #546581;
+  font-size: 13.5px;
+}
+.pt-list .pt-go {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #123eb7;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pt-empty {
+  padding: 18px;
+  border: 1px dashed #b9c5db;
+  border-radius: 14px;
+  color: #546581;
+  text-align: center;
+}
+.pt-install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #111e32;
+  color: #e8eefc;
+}
+.studio .pt-install button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: #8ca6ff;
+  color: #0b1730;
+  border: 0;
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio aside {
+    position: static;
+    height: auto;
+    padding: 10px 12px;
+  }
+  .studio aside nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .studio aside .st-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .studio aside .st-group small,
+  .studio aside .library,
+  .studio aside .pl-prefs .pl-seg {
+    display: none;
+  }
+  .studio aside .pl-prefs {
+    margin: 4px 0 0;
+    padding: 6px 0 0;
+  }
+  .studio aside .pl-tools {
+    grid-auto-flow: column;
+    overflow-x: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-fade,
+  .pl-rows tr {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* long URLs, keys and table content wrap or scroll inside their card instead of widening the page */
+.pl-card,
+.pl-table,
+.pl-secret,
+.pl-two > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.pl-card code,
+.pl-secret code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.pl-code {
+  max-width: 100%;
+}
+.pl-form > * {
+  min-width: 0;
+}
+.pl-form input {
+  max-width: 100%;
+}
+/* visually hidden table headers must stay inside their scroll box, not widen the page */
+.pl-table {
+  position: relative;
+}

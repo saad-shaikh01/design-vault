@@ -1,6 +1,8 @@
 import { defineConfig } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const password = (process.env.STUDIO_TEST_PASSWORD ||= randomUUID());
+// several agents may run this suite at once: pick a private port with STUDIO_E2E_PORT (default 3211)
+const port = process.env.STUDIO_E2E_PORT || "3211";
 export default defineConfig({
   outputDir: "test-results-studio",
   testMatch: [
@@ -14,20 +16,23 @@ export default defineConfig({
     "**/studio.p7.flow.ts",
     "**/studio.p8.flow.ts",
     "**/studio.p9.flow.ts",
+    "**/studio.p18.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
   use: {
-    baseURL: "http://localhost:3211",
+    baseURL: `http://localhost:${port}`,
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: "npm start -- -p 3211",
-    url: "http://localhost:3211",
+    command: `npm start -- -p ${port}`,
+    url: `http://localhost:${port}`,
     env: {
       STUDIO_DIR: "exports/test-" + randomUUID(),
       STUDIO_PASSWORD: password,
       STUDIO_TRUST_PROXY: "1",
+      // P18: the webhook sink in tests/studio.p18.flow.ts listens on loopback, so private targets are switched on for this suite only
+      STUDIO_WEBHOOK_ALLOW_PRIVATE: "1",
       // loopback sink started by tests/studio.p4.flow.ts: no real provider is ever configured
       STUDIO_SMTP_HOST: "127.0.0.1",
       STUDIO_SMTP_PORT: "2599",

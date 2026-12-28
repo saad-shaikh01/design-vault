@@ -1,11 +1,11 @@
-import { operator } from "../../../../lib/studio/auth";
+import { deny, operator } from "../../../../lib/studio/auth";
 import { limited, localPost } from "../../../../lib/studio/http";
 import { fail, json } from "../../../../lib/studio/api/common";
 import { importSuppression, suppressionCsv } from "../../../../lib/studio/backup/suppression-csv";
 
 /** GET ?format=csv exports the suppression list. */
 export async function GET(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     return new Response(suppressionCsv(), {
       headers: {
@@ -22,7 +22,7 @@ export async function GET(r: Request) {
 
 /** POST {csv, dryRun?}: adds entries; it can never remove one. */
 export async function POST(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     const b = await (await limited(r, 2_000_000)).json();
