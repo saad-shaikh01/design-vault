@@ -38,7 +38,7 @@ async function lead(request: APIRequestContext, name: string, over: object = {},
     city: "Leeds",
     contact: "Alex",
     email: `${name.replace(/\W/g, "").toLowerCase()}@example.test`,
-    phone: "+44 7700 900" + String(Math.floor(Math.random() * 900) + 100),
+    phone: "+44 7933 " + Math.floor(100000 + Math.random() * 899999),
     social: "https://www.instagram.com/p16flow",
     ...over,
   });
@@ -310,8 +310,8 @@ test("lead sources: counts and revenue from recorded facts, CSV download", async
 });
 
 test("duplicates: preview first, merge keeps suppression, history and undo", async ({ page, request }) => {
-  const a = await lead(request, "P16Flow Dup Alpha", { email: "p16dup@example.test", phone: "+44 7700 900701" }, false);
-  const b = await lead(request, "P16Flow Dup Beta", { email: "p16dupb@example.test", phone: "+44 7700 900702" }, false);
+  const a = await lead(request, "P16Flow Dup Alpha", { email: "p16dup@example.test", phone: "+44 7911 " + Math.floor(100000 + Math.random() * 899999) }, false);
+  const b = await lead(request, "P16Flow Dup Beta", { email: "p16dupb@example.test", phone: "+44 7922 " + Math.floor(100000 + Math.random() * 899999) }, false);
   await post(request, "/api/studio", { op: "note", id: b, version: (await getJson(request, `/api/studio/leads/${b}`)).lead.version, note: "Beta private note" });
   const draft = await post(request, "/api/studio/messages", { op: "create", leadId: b, channel: "email", kind: "manual", subject: "Hello Beta", body: "Body" });
   expect(draft.id).toBeTruthy();
