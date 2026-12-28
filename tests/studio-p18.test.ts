@@ -258,7 +258,7 @@ test("every mutating studio route rejects the wrong role server-side (and anonym
     }
   }
   expect(checked).toBeGreaterThanOrEqual(20);
-});
+}, 60_000);
 
 test("cookie sessions need the CSRF header on every change; the owner's Basic login still works", async () => {
   const sales = person("sales");

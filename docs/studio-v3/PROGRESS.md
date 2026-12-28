@@ -31,7 +31,45 @@ Update at the end of every session. Keep entries short. Per-phase detail is in t
 | T5 Handoff automation, playbook | done | entry content, marked-region replace, idempotence, dry-run | the real HANDOFF.md; the playbook was not owner-reviewed |
 | T6 Token usage report | done | synthetic fixtures: sums, dedupe, tool-result sizes, no message text | real logs; the one-quarter token target is unmeasured |
 
-@@INTEGRATION@@
+## Integration
+
+Branch `integration/studio-v3-and-tooling` (from `studio-v3/p18-platform-team`; nothing merged into `main`).
+
+**Merged, in order:** P12, P13, P16, P17, P10, P11, P14, P15, then `tooling/t6-token-report` (which carries T0 to T6). The P0 to P9 and P18 chain was already in the base. Conflicts were in `package.json` (test list), `playwright.studio.ts`, `lib/studio/migrate.ts`, `app/studio/shell.tsx`, `proxy.ts`, `store.ts`, `dispatch.ts`, the lead workspace tabs, the worker, `.gitignore` and this file. Every one was resolved by keeping both sides.
+
+**What changed beyond merging**
+
+- **Migrations.** `migrate()` kept one `schema_version` and skipped anything lower, so a database that had run 40 would never run 30. It now records each version in `schema_migrations(version, name, applied_at, backfilled)` and runs every missing migration in ascending order, each in its own transaction, after the same pre-migration `VACUUM INTO` backup. A database from the old runner is back-filled with what the old marker proves (1 to 8 and the block that holds the marker, for example 70 to 72); the sibling ranges it never had run now (they are idempotent). `schemaVersion()` is the highest version present, `pendingMigrations()` is new, `/api/health` and backup verification use it. `tests/studio-migrate.test.ts`: fresh database, old marker at 8 upgrading through 9 to 100, a database that had only 40 getting 20 and 30, rollback of one failing migration, every migration run twice. Old migration bodies are untouched.
+- **Lead references** (`lib/studio/lead-refs.ts`). One registry of every table that points at a lead, shared by P16 merge and P17 erasure. Merge now moves rows of P10, P11, P12, P13, P14, P15 and P17 tables; one-row-per-lead tables (pitch options, consent record) keep the kept lead's row and park the other in the merge log for undo. Erasure also deletes child tables (invoice payments, project files/messages/milestones/revisions/approvals/checklist, portal links, testimonials), removes delivered files from storage, drops referrals made by the person and queued sourcing suggestions with their email, and exports the same set (without link tokens). `tests/studio-lead-refs.test.ts` fails when a table with a `lead`, `lead_id` or `*_lead_id` column, or a child of `projects`/`invoices`, is in neither the registry nor the erasure sweep.
+- **Accounting records.** Issued proposals and invoices (and their payments and credit notes) are frozen by database triggers. Erasure therefore keeps them and says so in its preview; merge leaves them under the old lead id, and the delivery gate resolves that id through `lead_aliases` so P15 still gates on P14 invoices after a merge.
+- **P11 to P12.** The pitch-open alert is raised from the new tracking: once per counted open (bots and repeat visits inside the dedupe window raise none; P12 still folds alerts per lead per hour).
+- **P10 and P17.** Suggestions of erased or do-not-contact people are never offered; queued ones are rejected on approval.
+- **Public routes** (`tests/studio-public-routes.test.ts`). Each public route is classified with its credential: unsubscribe, pitch, proposal, invoice, portal, hosted demo, health, provider webhooks, invitation, `/api/v1`. The P9 edge limiter now also covers `/q`, `/i`, `/portal` and `/d`. Every owner API route has a reviewed role. Owner-only now: billing, compliance, portal, notifications and the matching pages (teammates were previously allowed everything not listed). Routes that answered 401 to a signed-in teammate now answer 403.
+- **Dispatch guard order** is pinned by a test: suppressed, blocked, link expired, caps, domain cap, window, quiet hours (P17), settings, recipient, due time, opt-in/template, spacing. The sequence worker treats quiet hours like the window (waits, never fails).
+- **Test infrastructure.** `playwright.studio.ts` is one config (private port with `STUDIO_E2E_PORT`, one data folder for `STUDIO_DIR` and `STUDIO_TEST_DIR`, all fixture env, every flow file); flow files are zero-padded (`studio.p02` to `studio.p18`) because Playwright runs files alphabetically and later phases leave data behind. `tests/studio-e2e-config.test.ts` fails if a flow is not listed. Perf tests run serially after the parallel suite (`npm run test:perf`). Flow fixes: P10 and P13 phone numbers collided with P8 and P7 leads, the P12 badge assertion assumed an empty database, the P18 palette test clicked before the palette opened.
+
+**Verification (this branch, Windows, Node 24)**
+
+- `tsc --noEmit` clean; `eslint --quiet` 0 errors (warnings remain).
+- `npm test -- --maxWorkers=3`: 612/612 unit tests in 37 files plus 3/3 serial perf tests. `npm run test:studio`: 8/8. `npm run build` succeeded.
+- `npm run e2e:studio` on a private port: 129/129 passed in ~6.7 min (flows run in phase order).
+- `npm run conform -- --all` (read only): 88 deviations in 9 templates, reported, nothing edited (templates untouched).
+- Tests that timed out only under parallel load (P18 and public-route role audits, P16 perf) now have explicit timeouts or run serially; no retries were added.
+
+**Not verified**
+
+- Nothing real was contacted: every adapter stayed on Mock/fakes. No real SMTP, Resend, WhatsApp, IMAP, Telegram, AI, hosting, storage, S3, Places or payment call was made, and no Docker image was built or run.
+- Production database copy (only fixtures and migrated-from-old-marker fixtures). 1920/2560 widths were checked by overflow and the phase flows only; touch devices and non-Chromium browsers not checked.
+- The previously reported failing check ("Copy provider: Local template" in `studio.flow.ts`) passed in every integration run; the cause of the earlier failure was not found, so it is not proven fixed.
+
+**Decisions for the owner (also in the open questions)**
+
+1. Billing, compliance, portal and notifications are owner-only for teammates; lead pages for a sales teammate still show the Billing and Projects tabs, which then answer 403. Hide them or allow sales?
+2. Erasure keeps issued invoices and proposals (bookkeeping). Is that the policy you want, or should a person be erasable even from accounting records?
+3. Merge leaves issued invoices under the removed lead's id. Acceptable, or should merging be refused while the removed lead has issued invoices?
+4. P12 folds pitch-open alerts per lead per hour; confirm that is enough for "once per open".
+5. `/studio/compliance` and billing links in the nav use owner-only roles; the earlier open questions of each phase below still stand.
+
 
 ## Open questions
 

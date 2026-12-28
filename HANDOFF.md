@@ -85,3 +85,12 @@ Sequences and follow-ups: builder at /studio/sequences, a sequence worker (`npm 
 ## Studio V3 P8 · studio-v3/p8-analytics-safety
 
 Analytics at /studio/analytics (funnel, send/reply/meeting rates by sequence, template, industry, channel, CSV export, send-log reconciliation) and data safety in Settings (backup now via VACUUM INTO into STUDIO_DIR/backups, verify, download, suppression CSV import with preview and export). Restore is deliberately a command: `npm run studio:restore -- <file> [--confirm]`. See docs/studio-v3/PROGRESS.md for definitions and open questions.
+
+## Studio V3 integration · integration/studio-v3-and-tooling
+
+All Studio V3 phases (P0 to P18) and Track T tooling (T0 to T6) are merged on this branch; `main` is untouched. Details, conflicts and open decisions: docs/studio-v3/PROGRESS.md (section "Integration").
+
+- Run: `npm ci`, `npm run index`, `npm run build`, set `STUDIO_PASSWORD` (16+ characters), `npm start`; second process `npm run studio:worker`. Deploy steps: docs/studio-v3/DEPLOY.md (Docker image not built or run here).
+- Migrations now use a `schema_migrations` ledger (versions 1 to 100); a backup is taken before any upgrade.
+- Tests: `npm test` (then serial `test:perf`), `npm run test:studio`, `STUDIO_E2E_PORT=<free port> npm run e2e:studio` (flows run in phase order). Vitest does not start under a `.claude` path: run from a junction outside it.
+- Every default adapter is Mock; nothing real is sent until the owner configures a provider.
