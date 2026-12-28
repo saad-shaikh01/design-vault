@@ -1,4 +1,5 @@
 import { db } from "../store";
+import { workerStatus } from "../sequences/worker";
 import { stages } from "../model";
 import { dailyCap, getSettings, missingSettings, realEmail, sentToday as sentCounts } from "../messaging/settings";
 
@@ -32,7 +33,8 @@ export function dashboard(now = new Date(), limit = 8) {
   const t = iso(now.getTime());
   const stamp = now.toISOString();
 
-  const sendWhere = `m.status IN ('approved','scheduled') AND (m.scheduled_at IS NULL OR m.scheduled_at <= ?)`;
+  // sequence WhatsApp steps are listed as tasks (one click opens the message), so they are not counted twice
+  const sendWhere = `m.status IN ('approved','scheduled') AND (m.scheduled_at IS NULL OR m.scheduled_at <= ?) AND NOT (m.sequence_id IS NOT NULL AND m.channel='whatsapp')`;
   const sendNow: QueueGroup = {
     total: one(`SELECT count(*) n FROM messages m WHERE ${sendWhere}`, stamp),
     items: rows(
@@ -115,7 +117,7 @@ export function dashboard(now = new Date(), limit = 8) {
     })),
   };
 
-  const taskWhere = "t.done = 0 AND t.due_at IS NOT NULL AND t.due_at != '' AND t.due_at <= ?";
+  const taskWhere = `t.done = 0 AND t.due_at IS NOT NULL AND t.due_at != '' AND t.due_at <= ? AND (t.id NOT LIKE 'seqmsg-%' OR EXISTS (SELECT 1 FROM messages sm WHERE 'seqmsg-' || sm.id = t.id AND sm.status IN ('draft','approved','scheduled')))`;
   const tasks: QueueGroup = {
     total: one(`SELECT count(*) n FROM tasks t WHERE ${taskWhere}`, t),
     items: rows(
@@ -203,6 +205,30 @@ export function dashboard(now = new Date(), limit = 8) {
       level: "warn",
       text: `${expiringTotal} pitch ${expiringTotal === 1 ? "link expires" : "links expire"} within 3 days: ${expiring.map((r) => r.name).join(", ")}${expiringTotal > 3 ? "…" : ""}`,
       href: expiring.length === 1 ? "/studio/leads/" + expiring[0].id : "/studio/leads",
+    });
+  const waiting = one("SELECT count(*) n FROM lead_sequences WHERE status='active' AND approved_at IS NULL");
+  if (waiting)
+    warnings.push({
+      id: "sequence-approval",
+      level: "info",
+      text: `${waiting} ${waiting === 1 ? "lead is" : "leads are"} waiting in a sequence for your approval. Nothing is scheduled until you approve the batch.`,
+      href: "/studio/sequences",
+    });
+  const running = one("SELECT count(*) n FROM lead_sequences WHERE status='active' AND approved_at IS NOT NULL");
+  const worker = workerStatus(now);
+  if (worker.paused)
+    warnings.push({
+      id: "worker-paused",
+      level: "warn",
+      text: "Automatic sending is paused. Sequence steps and scheduled emails wait until you resume it.",
+      href: "/studio/sequences",
+    });
+  else if (!worker.running && (running || one("SELECT count(*) n FROM messages WHERE status='scheduled' AND channel='email'")))
+    warnings.push({
+      id: "worker-stopped",
+      level: "warn",
+      text: "The sequence worker is not running (npm run studio:worker), so scheduled steps are not being processed.",
+      href: "/studio/sequences",
     });
   const bounces = one(
     "SELECT count(*) n FROM send_log WHERE action='bounced' AND ts >= ?",

@@ -10,6 +10,7 @@ export default defineConfig({
     "**/studio.p3.flow.ts",
     "**/studio.p4.flow.ts",
     "**/studio.p5.flow.ts",
+    "**/studio.p6.flow.ts",
   ],
   workers: 1,
   timeout: 90000,

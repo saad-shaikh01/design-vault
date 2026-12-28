@@ -182,8 +182,8 @@ export async function dispatch(
 
   // claim the message so a second call cannot send it again
   const claim = db()
-    .prepare("UPDATE messages SET status='sending',provider=? WHERE id=? AND status IN ('approved','scheduled')")
-    .run(adapter.id, m.id);
+    .prepare("UPDATE messages SET status='sending',provider=?,claimed_at=? WHERE id=? AND status IN ('approved','scheduled')")
+    .run(adapter.id, now.toISOString(), m.id);
   if (!claim.changes)
     return { ok: false, status: "sending", code: "not_sendable", reason: "Already being sent", retryable: false };
   try {

@@ -77,3 +77,7 @@ The quality gate fails at 83.65. Blockers: the renders are stylised, not photore
 ## Studio V3 P2 · studio-v3/p2-shell-workspace
 
 Studio now runs as routes under /studio (dashboard, leads table and board, lead workspace, discover, add, analytics, settings, placeholders for outbox, sequences, templates and inbox). The old single-page UI is split into route components. See docs/studio-v3/PROGRESS.md for what was verified and what was not. No template was changed.
+
+## Studio V3 P6 · studio-v3/p6-sequences
+
+Sequences and follow-ups: builder at /studio/sequences, a sequence worker (`npm run studio:worker`, mock email unless real sending is switched on in Settings), bulk add-to-sequence and approve-and-schedule in the lead list. The owner approves a batch once; the worker schedules due emails, turns WhatsApp steps into tasks, and stops on reply, opt-out, suppression or a later stage. A visible pause switch stops all automatic sending. Nothing real was sent in any test. See docs/studio-v3/PROGRESS.md.

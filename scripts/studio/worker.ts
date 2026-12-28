@@ -1,0 +1,40 @@
+/**
+ * Studio sequence worker: `npm run studio:worker` (loop every 60 s) or `npm run studio:worker -- --once`.
+ * Reads the same database as the app (STUDIO_DIR). It only works on sequences the owner approved, sends
+ * nothing while "Automatic sending" is paused in Studio, and goes through the same guards as the Send
+ * button. Email stays in mock mode (nothing delivered) until real sending is switched on in Settings.
+ * Set STUDIO_ORIGIN to the public address of Studio so pitch and unsubscribe links are correct.
+ */
+import { closeDb } from "../../lib/studio/store";
+import { getSettings, realEmail } from "../../lib/studio/messaging/settings";
+import { tick } from "../../lib/studio/sequences/worker";
+
+const once = process.argv.includes("--once");
+const every = Math.max(10, Number(process.env.STUDIO_WORKER_INTERVAL) || 60) * 1000;
+const origin = process.env.STUDIO_ORIGIN?.replace(/\/$/, "");
+
+if (!origin && realEmail(getSettings())) {
+  console.error("Real email sending is on, so STUDIO_ORIGIN (the public https address of Studio) must be set for the worker.");
+  process.exit(1);
+}
+let stop = false;
+for (const sig of ["SIGINT", "SIGTERM"] as const)
+  process.on(sig, () => {
+    stop = true;
+  });
+
+console.log(
+  `Studio worker started (${once ? "once" : `every ${every / 1000}s`}). Email: ${realEmail(getSettings()) ? "LIVE provider" : "mock, nothing is delivered"}.`,
+);
+while (!stop) {
+  try {
+    const r = await tick({ origin });
+    const note = r.skipped ? `skipped (${r.skipped})` : `scheduled ${r.scheduled}, tasks ${r.tasks}, sent ${r.sent}, held ${r.held}, stopped ${r.stopped}, completed ${r.completed}`;
+    console.log(new Date().toISOString(), note);
+  } catch (e) {
+    console.error(new Date().toISOString(), "tick failed:", e instanceof Error ? e.message : e);
+  }
+  if (once) break;
+  await new Promise((r) => setTimeout(r, every));
+}
+closeDb();

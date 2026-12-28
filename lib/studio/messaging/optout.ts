@@ -5,6 +5,7 @@ import { cancelPending } from "./messages";
 import { logSend } from "./log";
 import { tokenLead } from "./unsubscribe";
 import { db } from "../store";
+import { stopLeadSequences } from "../sequences/stop";
 
 /**
  * Do not contact: marks the lead, closes its pitch link, adds its email and phone to the
@@ -12,6 +13,7 @@ import { db } from "../store";
  */
 export function suppressLead(l: Lead, reason = "Do not contact", now = new Date()) {
   const cancelled = cancelPending(l.id, reason, now);
+  stopLeadSequences(l.id, reason, now);
   for (const k of leadKeys(l))
     if (k.kind !== "domain") addSuppression(k.kind, k.key, reason, now);
   logSend("suppress", reason + (cancelled ? ` · ${cancelled} queued cancelled` : ""), { leadId: l.id }, now);

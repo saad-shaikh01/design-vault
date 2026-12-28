@@ -1,0 +1,133 @@
+/* Sequences (P6). Prefix sq- keeps these apart from the outbox and lead list. Reuses the mg- form, table and banner styles. */
+.sq-main {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.sq-title {
+  margin: 0;
+  font-size: 17px;
+  outline: none;
+}
+.sq-worker {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sq-worker > span:first-of-type {
+  flex: 1 1 320px;
+}
+.sq-worker code {
+  font-size: 12px;
+  background: #0000000d;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+.sq-worker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studio .sq-worker-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.studio .sq-worker-actions button[aria-pressed="true"] {
+  background: #2853db;
+  color: #fff;
+  border-color: transparent;
+}
+.sq-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sq-step {
+  display: grid;
+  grid-template-columns: 28px 84px repeat(3, minmax(0, 1fr)) 36px;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  background: #f8f9fc;
+  border: 1px solid #e3e8f2;
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.sq-step:focus-within {
+  border-color: #a9bcf5;
+  background: #f3f6ff;
+}
+.sq-n {
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  background: #e3eaff;
+  color: #123eb7;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sq-day {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+}
+.sq-day input {
+  width: 100%;
+}
+.studio .sq-x {
+  padding: 8px;
+  display: grid;
+  place-items: center;
+}
+.sq-hint {
+  margin: 0;
+  font-size: 13px;
+  color: #546581;
+}
+.sq-leads {
+  display: grid;
+  gap: 4px;
+}
+.sq-table small {
+  color: #546581;
+}
+.sq-row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.studio .sq-row-actions button {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.sq-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.sq-table tbody tr:hover {
+  background: #f8f9fc;
+}
+@media (max-width: 900px) {
+  .sq-step {
+    grid-template-columns: 28px minmax(0, 1fr) 36px;
+  }
+  .sq-step > .fs-field {
+    grid-column: 2 / 4;
+  }
+  .sq-step .sq-day {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-step,
+  .sq-table tbody tr {
+    transition: none;
+  }
+}

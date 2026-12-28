@@ -4,6 +4,9 @@ import { createDraft } from "../messaging/messages";
 import { log, stages, type Lead } from "../model";
 import { matchingIds, parseQuery } from "./leads-list";
 import { suppressLead } from "../messaging/optout";
+import { enroll } from "../sequences/enroll";
+import { OPEN_STAGES, stopLeadSequences } from "../sequences/stop";
+import { approve, schedule } from "../messaging/messages";
 
 export const tagName = z
   .string()
@@ -26,6 +29,8 @@ export const bulkInput = z.discriminatedUnion("action", [
     channel: z.enum(["email", "whatsapp"]).default("email"),
     templateId: z.string().max(80).optional(),
   }),
+  target.extend({ action: z.literal("sequence"), sequenceId: z.string().min(1).max(80) }),
+  target.extend({ action: z.literal("schedule"), at: z.iso.datetime({ offset: true }) }),
   target.extend({
     action: z.literal("follow"),
     date: z.union([z.iso.date(), z.literal("")]),
@@ -58,6 +63,7 @@ export function moveStage(l: Lead, stage: Lead["stage"]) {
   if (l.stage === stage) return false;
   const from = l.stage;
   l.stage = stage;
+  if (!OPEN_STAGES.includes(stage)) stopLeadSequences(l.id, `stage changed to ${stage}`);
   if (l.blocked) l.follow = "";
   log(l, `Stage ${from} → ${stage}`);
   return true;
@@ -114,6 +120,11 @@ export function bulk(input: unknown, origin = ""): BulkResult {
       return true;
     });
   if (b.action === "drafts") return generateDrafts(list, b.channel, b.templateId, origin);
+  if (b.action === "sequence") {
+    const r = enroll(b.sequenceId, list);
+    return { changed: r.changed, skipped: r.skipped, previous: [], reasons: r.reasons };
+  }
+  if (b.action === "schedule") return approveAndSchedule(list, b.at, origin);
   return each(list, suppress);
 }
 
@@ -163,5 +174,36 @@ export function move(input: unknown): BulkResult {
       out.previous.push(...r.previous);
     }
   });
+  return out;
+}
+
+/**
+ * Approves and schedules the existing drafts of the chosen leads for one time. Leads without a draft,
+ * or whose draft can no longer be sent (suppressed, no address), are skipped with a reason. The worker
+ * (or the owner pressing Send) delivers them; nothing is sent here.
+ */
+function approveAndSchedule(idList: string[], at: string, origin: string): BulkResult {
+  const out: BulkResult = { changed: 0, skipped: 0, previous: [], reasons: {} };
+  const why = (r: string) => {
+    out.skipped++;
+    out.reasons![r] = (out.reasons![r] ?? 0) + 1;
+  };
+  const find = db().prepare("SELECT id FROM messages WHERE lead_id=? AND status='draft' AND kind!='reply' ORDER BY created_at");
+  for (const id of idList) {
+    const drafts = (find.all(id) as { id: string }[]).map((m) => m.id);
+    if (!drafts.length) {
+      why("no draft to schedule");
+      continue;
+    }
+    try {
+      transaction(() => {
+        approve(drafts, { origin });
+        schedule(drafts, at, { origin });
+      });
+      out.changed += drafts.length;
+    } catch (e) {
+      why(e instanceof Error ? e.message.replace(/^.*?: (?=marked|on the|no )/, "") : "could not schedule");
+    }
+  }
   return out;
 }

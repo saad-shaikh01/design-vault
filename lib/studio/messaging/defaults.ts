@@ -54,3 +54,16 @@ export const defaultTemplates: TemplateSeed[] = [
       "If you prefer no follow-up, just let me know.",
   },
 ];
+
+/** Final step of the default "Demo outreach" sequence (seeded by migration 7). */
+export const lastNote: TemplateSeed = {
+  id: "default-email-last",
+  name: "Website concept · last note",
+  channel: "email",
+  kind: "followup",
+  subject: "Closing the loop on {{business}}",
+  body:
+    "Hi {{contact}},\n\nI will stop here so I do not fill your inbox. The concept for {{business}} stays available for now: {{pitch_link}}\nIf the timing changes, just reply to this email.\n\n" +
+    close +
+    "If you prefer no follow-up, just let me know or unsubscribe: {{unsubscribe_link}}",
+};

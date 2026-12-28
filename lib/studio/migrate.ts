@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 import { rebuildIndex } from "./index-sync";
-import { defaultTemplates } from "./messaging/defaults";
+import { defaultTemplates, lastNote } from "./messaging/defaults";
 
 type Migration = {
   version: number;
@@ -135,6 +135,49 @@ export const migrations: Migration[] = [
     name: "whatsapp: index for inbound replies (consent and 24-hour window lookups)",
     up(d) {
       d.exec("CREATE INDEX IF NOT EXISTS messages_lead_channel_kind ON messages(lead_id,channel,kind,created_at)");
+    },
+  },
+  {
+    version: 7,
+    name: "sequences: approval, worker lock, idempotent steps, default sequence",
+    up(d) {
+      const has = (t: string, c: string) =>
+        (d.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).some((x) => x.name === c);
+      const add = (t: string, c: string, def: string) => {
+        if (!has(t, c)) d.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
+      };
+      add("sequences", "skip_weekends", "INTEGER NOT NULL DEFAULT 0");
+      add("sequences", "created_at", "TEXT NOT NULL DEFAULT ''");
+      add("lead_sequences", "approved_at", "TEXT");
+      add("lead_sequences", "stop_reason", "TEXT NOT NULL DEFAULT ''");
+      add("lead_sequences", "updated_at", "TEXT NOT NULL DEFAULT ''");
+      add("messages", "claimed_at", "TEXT");
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS worker_lock(name TEXT PRIMARY KEY,holder TEXT NOT NULL,expires_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS lead_sequences_status ON lead_sequences(status,approved_at);
+ CREATE INDEX IF NOT EXISTS sequence_steps_seq ON sequence_steps(sequence_id,position);
+ CREATE UNIQUE INDEX IF NOT EXISTS messages_sequence_step ON messages(lead_id,sequence_id,step)
+  WHERE sequence_id IS NOT NULL AND step IS NOT NULL;`);
+      const now = new Date().toISOString();
+      d.prepare(
+        "INSERT OR IGNORE INTO templates(id,name,channel,subject,body,kind,active,updated_at) VALUES(?,?,?,?,?,?,1,?)",
+      ).run(lastNote.id, lastNote.name, lastNote.channel, lastNote.subject, lastNote.body, lastNote.kind, now);
+      d.prepare(
+        "INSERT OR IGNORE INTO sequences(id,name,active,skip_weekends,created_at) VALUES('default-demo-outreach','Demo outreach',1,0,?)",
+      ).run(now);
+      const step = d.prepare(
+        "INSERT OR IGNORE INTO sequence_steps(id,sequence_id,position,channel,delay_days,template_id,condition) VALUES(?,?,?,?,?,?, 'no_reply')",
+      );
+      (
+        [
+          ["email", 0, "default-email-first"],
+          ["whatsapp", 2, "default-whatsapp-first"],
+          ["email", 5, "default-email-followup"],
+          ["email", 10, lastNote.id],
+        ] as const
+      ).forEach(([ch, day, tpl], i) =>
+        step.run(`default-demo-outreach-${i}`, "default-demo-outreach", i, ch, day, tpl),
+      );
     },
   },
 ];

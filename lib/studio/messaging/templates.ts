@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { db } from "../store";
 import { assertKnown, render, SAMPLE, usedVariables, VARIABLES } from "./vars";
-import { defaultTemplates } from "./defaults";
+import { defaultTemplates, lastNote } from "./defaults";
 
 export type Template = {
   id: string;
@@ -56,7 +56,7 @@ export function saveTemplate(input: unknown, now = new Date()) {
   return getTemplate(id);
 }
 export function deleteTemplate(id: string) {
-  if (defaultTemplates.some((d) => d.id === id)) throw Error("Default templates cannot be deleted. Turn them off instead.");
+  if (id === lastNote.id || defaultTemplates.some((d) => d.id === id)) throw Error("Default templates cannot be deleted. Turn them off instead.");
   if (!db().prepare("DELETE FROM templates WHERE id=?").run(id).changes) throw Error("Template not found");
 }
 export const variableList = VARIABLES;

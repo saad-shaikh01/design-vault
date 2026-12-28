@@ -151,7 +151,19 @@ function Row({
             </Link>
           </>
         )}
-        {group === "tasks" && (
+        {group === "tasks" && item.id.startsWith("seqmsg-") && (
+          <>
+            <Link
+              className="dq-primary"
+              href={"/studio/outbox?status=approved,scheduled&lead=" + item.leadId}
+              aria-label={`Open the WhatsApp message for ${item.name}`}
+            >
+              Open message <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+            <Link href={lead}>Open lead</Link>
+          </>
+        )}
+        {group === "tasks" && !item.id.startsWith("seqmsg-") && (
           <>
             <button
               type="button"

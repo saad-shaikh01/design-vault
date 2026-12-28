@@ -404,6 +404,86 @@ export function LeadsList() {
       fail(e);
     }
   };
+  // sequences for the "Add to sequence" menu, loaded when a selection exists
+  const [seqs, setSeqs] = useState<{ id: string; name: string; active: boolean; steps: number }[]>();
+  useEffect(() => {
+    if (count === 0 || seqs) return;
+    fetch("/api/studio/sequences", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j: { sequences: { id: string; name: string; active: boolean; steps: unknown[] }[] }) =>
+        setSeqs(j.sequences.map((q) => ({ id: q.id, name: q.name, active: q.active, steps: q.steps.length }))),
+      )
+      .catch(() => setSeqs([]));
+  }, [count, seqs]);
+  const bulkSequence = async (sequenceId: string) => {
+    const seq = seqs?.find((q) => q.id === sequenceId);
+    if (!seq) return;
+    const n = count;
+    const ok = await ask.confirm({
+      title: `Add ${n.toLocaleString()} ${n === 1 ? "lead" : "leads"} to “${seq.name}”?`,
+      body: (
+        <>
+          <p>
+            They wait in the sequence until you approve the batch on the Sequences page. Nothing is scheduled or sent by adding them. Suppressed leads,
+            leads that replied, are in a later stage or already ran this sequence are skipped.
+          </p>
+        </>
+      ),
+      confirm: "Add to sequence",
+    });
+    if (!ok) return;
+    try {
+      const r = await post<BulkResult>(api, { op: "bulk", action: "sequence", sequenceId, ...target() });
+      const why = Object.entries(r.reasons ?? {})
+        .map(([k, v]) => `${v} ${k}`)
+        .join("; ");
+      toast(`${r.changed} ${r.changed === 1 ? "lead" : "leads"} added, waiting for approval${r.skipped ? ` · ${r.skipped} skipped (${why})` : ""}`, {
+        action: r.changed ? { label: "Review and approve", run: () => router.push("/studio/sequences?sequence=" + sequenceId + "&status=waiting") } : undefined,
+      });
+      setPicked(new Set());
+      announce();
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const bulkSchedule = async () => {
+    const n = count;
+    const d = new Date(Date.now() + 3600_000);
+    d.setMinutes(0, 0, 0);
+    let when = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const ok = await ask.confirm({
+      title: `Approve and schedule drafts for ${n.toLocaleString()} ${n === 1 ? "lead" : "leads"}?`,
+      body: (
+        <>
+          <p>
+            Their existing drafts are approved and scheduled for the time below. The worker sends them inside your send window and daily caps; leads
+            without a draft, or that cannot be contacted, are skipped.
+          </p>
+          <label className="st-dialog-input">
+            Send at
+            <input type="datetime-local" defaultValue={when} onChange={(e) => (when = e.target.value)} />
+          </label>
+        </>
+      ),
+      confirm: "Approve and schedule",
+    });
+    if (!ok) return;
+    const at = new Date(when);
+    if (Number.isNaN(at.getTime())) return fail(Error("Choose a valid time"));
+    try {
+      const r = await post<BulkResult>(api, { op: "bulk", action: "schedule", at: at.toISOString(), ...target() });
+      const why = Object.entries(r.reasons ?? {})
+        .map(([k, v]) => `${v} ${k}`)
+        .join("; ");
+      toast(`${r.changed} ${r.changed === 1 ? "message" : "messages"} scheduled${r.skipped ? ` · ${r.skipped} skipped (${why})` : ""}`, {
+        action: r.changed ? { label: "Open outbox", run: () => router.push("/studio/outbox?status=approved,scheduled") } : undefined,
+      });
+      setPicked(new Set());
+      announce();
+    } catch (e) {
+      fail(e);
+    }
+  };
   const bulkSuppress = async () => {
     const n = count;
     const ok = await ask.confirm({
@@ -686,6 +766,17 @@ export function LeadsList() {
             <button type="button" onClick={() => void bulkDrafts()}>
               Generate drafts
             </button>
+            <button type="button" onClick={() => void bulkSchedule()}>
+              Approve and schedule
+            </button>
+            <Select
+              label="Add to sequence"
+              summary="Add to sequence"
+              disabled={!seqs?.some((q) => q.active)}
+              options={(seqs ?? []).filter((q) => q.active).map((q) => ({ value: q.id, label: q.name }))}
+              value={[]}
+              onChange={([id]) => void bulkSequence(id)}
+            />
             <button
               type="button"
               className="lv-danger"
