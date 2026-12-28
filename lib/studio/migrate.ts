@@ -180,6 +180,85 @@ export const migrations: Migration[] = [
       );
     },
   },
+  {
+    version: 40,
+    name: "billing: packages, proposals, invoices, payments, credit notes, recurring plans",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS billing_packages(
+  id TEXT PRIMARY KEY,kind TEXT NOT NULL,name TEXT NOT NULL,summary TEXT NOT NULL DEFAULT '',
+  scope TEXT NOT NULL DEFAULT '',timeline TEXT NOT NULL DEFAULT '',price_minor INTEGER NOT NULL,
+  currency TEXT NOT NULL,interval TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,
+  position INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS proposals(
+  id TEXT PRIMARY KEY,lead_id TEXT NOT NULL,token TEXT NOT NULL UNIQUE,status TEXT NOT NULL DEFAULT 'draft',
+  currency TEXT NOT NULL,lines TEXT NOT NULL DEFAULT '[]',discount_kind TEXT NOT NULL DEFAULT 'none',
+  discount_value INTEGER NOT NULL DEFAULT 0,tax_bps INTEGER NOT NULL DEFAULT 0,tax_label TEXT NOT NULL DEFAULT '',
+  tax_inclusive INTEGER NOT NULL DEFAULT 0,subtotal_minor INTEGER NOT NULL DEFAULT 0,discount_minor INTEGER NOT NULL DEFAULT 0,
+  tax_minor INTEGER NOT NULL DEFAULT 0,total_minor INTEGER NOT NULL DEFAULT 0,monthly_minor INTEGER NOT NULL DEFAULT 0,
+  title TEXT NOT NULL DEFAULT '',scope TEXT NOT NULL DEFAULT '',timeline TEXT NOT NULL DEFAULT '',
+  terms TEXT NOT NULL DEFAULT '',contract_text TEXT NOT NULL DEFAULT '',milestones TEXT NOT NULL DEFAULT '[]',
+  valid_days INTEGER NOT NULL DEFAULT 14,valid_until TEXT,seller TEXT NOT NULL DEFAULT '{}',client TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,updated_at TEXT NOT NULL,sent_at TEXT,viewed_at TEXT,accepted_at TEXT,accepted_name TEXT,
+  accepted_ip TEXT,accepted_via TEXT,declined_at TEXT,decline_reason TEXT,revoked_at TEXT);
+ CREATE INDEX IF NOT EXISTS proposals_lead ON proposals(lead_id);
+ CREATE INDEX IF NOT EXISTS proposals_status ON proposals(status,valid_until);
+ CREATE TRIGGER IF NOT EXISTS proposals_frozen BEFORE UPDATE OF currency,lines,discount_kind,discount_value,tax_bps,tax_label,
+  tax_inclusive,subtotal_minor,discount_minor,tax_minor,total_minor,monthly_minor,title,scope,timeline,terms,contract_text,
+  milestones,seller,client,lead_id,token ON proposals WHEN OLD.status<>'draft'
+  BEGIN SELECT RAISE(ABORT,'a sent proposal cannot be edited; duplicate it instead'); END;
+ CREATE TRIGGER IF NOT EXISTS proposals_no_delete BEFORE DELETE ON proposals WHEN OLD.status<>'draft'
+  BEGIN SELECT RAISE(ABORT,'only draft proposals can be deleted'); END;
+ CREATE TABLE IF NOT EXISTS billing_counters(name TEXT PRIMARY KEY,next INTEGER NOT NULL);
+ CREATE TRIGGER IF NOT EXISTS billing_counters_forward BEFORE UPDATE ON billing_counters WHEN NEW.next<=OLD.next
+  BEGIN SELECT RAISE(ABORT,'numbers are never reused'); END;
+ CREATE TRIGGER IF NOT EXISTS billing_counters_keep BEFORE DELETE ON billing_counters
+  BEGIN SELECT RAISE(ABORT,'numbers are never reused'); END;
+ CREATE TABLE IF NOT EXISTS invoices(
+  id TEXT PRIMARY KEY,number TEXT UNIQUE,seq INTEGER UNIQUE,lead_id TEXT NOT NULL,proposal_id TEXT,
+  kind TEXT NOT NULL DEFAULT 'standalone',label TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'draft',
+  token TEXT NOT NULL UNIQUE,currency TEXT NOT NULL,lines TEXT NOT NULL DEFAULT '[]',discount_kind TEXT NOT NULL DEFAULT 'none',
+  discount_value INTEGER NOT NULL DEFAULT 0,tax_bps INTEGER NOT NULL DEFAULT 0,tax_label TEXT NOT NULL DEFAULT '',
+  tax_inclusive INTEGER NOT NULL DEFAULT 0,subtotal_minor INTEGER NOT NULL DEFAULT 0,discount_minor INTEGER NOT NULL DEFAULT 0,
+  tax_minor INTEGER NOT NULL DEFAULT 0,total_minor INTEGER NOT NULL DEFAULT 0,fixed_amounts INTEGER NOT NULL DEFAULT 0,
+  paid_minor INTEGER NOT NULL DEFAULT 0,credited_minor INTEGER NOT NULL DEFAULT 0,seller TEXT NOT NULL DEFAULT '{}',
+  client TEXT NOT NULL DEFAULT '{}',notes TEXT NOT NULL DEFAULT '',payment_link TEXT NOT NULL DEFAULT '',
+  payment_instructions TEXT NOT NULL DEFAULT '',issue_date TEXT,due_date TEXT,link_expires TEXT,
+  created_at TEXT NOT NULL,updated_at TEXT NOT NULL,issued_at TEXT,paid_at TEXT,voided_at TEXT,void_reason TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS invoices_lead ON invoices(lead_id);
+ CREATE INDEX IF NOT EXISTS invoices_proposal ON invoices(proposal_id);
+ CREATE INDEX IF NOT EXISTS invoices_status ON invoices(status,due_date);
+ CREATE TRIGGER IF NOT EXISTS invoices_frozen BEFORE UPDATE OF number,seq,lead_id,proposal_id,kind,currency,lines,
+  discount_kind,discount_value,tax_bps,tax_label,tax_inclusive,subtotal_minor,discount_minor,tax_minor,total_minor,
+  seller,client,issue_date,due_date,issued_at,token,fixed_amounts ON invoices WHEN OLD.status<>'draft'
+  BEGIN SELECT RAISE(ABORT,'an issued invoice is immutable; use a credit note or void it'); END;
+ CREATE TRIGGER IF NOT EXISTS invoices_no_delete BEFORE DELETE ON invoices WHEN OLD.status<>'draft'
+  BEGIN SELECT RAISE(ABORT,'only draft invoices can be deleted'); END;
+ CREATE TABLE IF NOT EXISTS payments(
+  id TEXT PRIMARY KEY,invoice_id TEXT NOT NULL,amount_minor INTEGER NOT NULL CHECK(amount_minor>0),
+  method TEXT NOT NULL DEFAULT 'other',reference TEXT NOT NULL DEFAULT '',paid_on TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS payments_invoice ON payments(invoice_id);
+ CREATE TRIGGER IF NOT EXISTS payments_no_update BEFORE UPDATE ON payments BEGIN SELECT RAISE(ABORT,'payments are append-only'); END;
+ CREATE TRIGGER IF NOT EXISTS payments_no_delete BEFORE DELETE ON payments BEGIN SELECT RAISE(ABORT,'payments are append-only'); END;
+ CREATE TABLE IF NOT EXISTS credit_notes(
+  id TEXT PRIMARY KEY,number TEXT NOT NULL UNIQUE,seq INTEGER NOT NULL UNIQUE,invoice_id TEXT NOT NULL,
+  amount_minor INTEGER NOT NULL CHECK(amount_minor>0),reason TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS credit_notes_invoice ON credit_notes(invoice_id);
+ CREATE TRIGGER IF NOT EXISTS credit_notes_no_update BEFORE UPDATE ON credit_notes BEGIN SELECT RAISE(ABORT,'credit notes are append-only'); END;
+ CREATE TRIGGER IF NOT EXISTS credit_notes_no_delete BEFORE DELETE ON credit_notes BEGIN SELECT RAISE(ABORT,'credit notes are append-only'); END;
+ CREATE TABLE IF NOT EXISTS recurring_plans(
+  id TEXT PRIMARY KEY,lead_id TEXT NOT NULL,proposal_id TEXT,description TEXT NOT NULL,amount_minor INTEGER NOT NULL,
+  currency TEXT NOT NULL,next_due TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS recurring_due ON recurring_plans(active,next_due);
+ CREATE TABLE IF NOT EXISTS billing_events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,ts TEXT NOT NULL,entity TEXT NOT NULL,entity_id TEXT NOT NULL,
+  action TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS billing_events_entity ON billing_events(entity,entity_id);
+ CREATE TRIGGER IF NOT EXISTS billing_events_no_update BEFORE UPDATE ON billing_events BEGIN SELECT RAISE(ABORT,'billing_events is append-only'); END;
+ CREATE TRIGGER IF NOT EXISTS billing_events_no_delete BEFORE DELETE ON billing_events BEGIN SELECT RAISE(ABORT,'billing_events is append-only'); END;`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

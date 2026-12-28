@@ -1,0 +1,397 @@
+/* Billing (P14). Prefix bl- keeps these apart from the other studio areas; reuses the mg- form, table and banner styles. */
+.bl-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.bl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+  text-decoration: none;
+  margin-bottom: 8px;
+}
+.bl-back:hover {
+  color: #2853db;
+}
+.bl-note {
+  margin: 0;
+  font-size: 13px;
+  color: #546581;
+  line-height: 1.5;
+}
+.bl-note[data-ok="false"] {
+  color: #b42318;
+  font-weight: 600;
+}
+.bl-sub {
+  display: block;
+  color: #546581;
+  font-size: 12px;
+  font-weight: 400;
+}
+.bl-err {
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 500;
+}
+.bl-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.bl-card {
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 3px;
+}
+.bl-card small {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #546581;
+}
+.bl-card strong {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.bl-card span {
+  font-size: 12px;
+  color: #546581;
+}
+.bl-card[data-tone="warn"] {
+  border-color: #e7b3ad;
+  background: #fff6f5;
+}
+.bl-list,
+.bl-hist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.bl-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid #edf0f6;
+}
+.bl-list li:first-child {
+  border-top: 0;
+}
+.bl-hist {
+  font-size: 13px;
+  color: #3b4d68;
+}
+.bl-hist time {
+  font-variant-numeric: tabular-nums;
+  color: #546581;
+  margin-right: 6px;
+}
+.bl-table .r,
+.mg-table th.r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bl-table a {
+  font-weight: 600;
+  color: #18253b;
+}
+.bl-status {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #eef1f7;
+  color: #3b4d68;
+}
+.bl-status[data-status="sent"],
+.bl-status[data-status="viewed"],
+.bl-status[data-status="issued"],
+.bl-status[data-status="partial"] {
+  background: #e6edff;
+  color: #1c3fa8;
+}
+.bl-status[data-status="accepted"],
+.bl-status[data-status="paid"] {
+  background: #dff5e8;
+  color: #17643a;
+}
+.bl-status[data-status="declined"],
+.bl-status[data-status="void"],
+.bl-status[data-status="revoked"],
+.bl-status[data-status="expired"],
+.bl-status[data-status="overdue"] {
+  background: #fde8e6;
+  color: #9f2a1f;
+}
+.bl-picker {
+  position: relative;
+}
+.bl-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bl-search svg {
+  color: #546581;
+  flex: none;
+}
+.bl-search input {
+  flex: 1;
+}
+.bl-chosen {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.studio button.bl-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #2853db;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bl-hits {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #c9d3e6;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px #18253b26;
+  max-height: 260px;
+  overflow: auto;
+}
+.bl-hits li {
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.12s;
+}
+.bl-hits li small {
+  font-weight: 400;
+  color: #546581;
+  margin-left: 6px;
+}
+.bl-hits li[data-active="true"],
+.bl-hits li:hover {
+  background: #eef2ff;
+}
+.bl-hits .bl-none {
+  cursor: default;
+  color: #546581;
+  font-weight: 400;
+}
+.bl-pk {
+  border: 1px solid #dde4f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: grid;
+  gap: 8px;
+}
+.bl-pk legend {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+  padding: 0 6px;
+}
+.bl-fs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.bl-fs:disabled input,
+.bl-fs:disabled textarea {
+  background: #f6f8fc;
+}
+.bl-money {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.bl-money label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+}
+.bl-pick {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.bl-pick-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+}
+.bl-lines ol {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.bl-line {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) 72px minmax(0, 1.2fr) auto 110px 32px;
+  gap: 8px;
+  align-items: start;
+}
+.bl-line:not(:has(.bl-pick)) {
+  grid-template-columns: minmax(0, 3fr) 72px minmax(0, 1.2fr) 110px 32px;
+}
+.bl-line input {
+  width: 100%;
+}
+.bl-amt {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding-top: 9px;
+}
+.studio button.bl-icon {
+  width: 32px;
+  height: 36px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+}
+.bl-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.bl-add .bl-pick {
+  min-width: 240px;
+}
+.bl-totals {
+  margin-left: auto;
+  width: min(100%, 360px);
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.bl-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.bl-totals .b {
+  font-weight: 700;
+  font-size: 16px;
+  border-top: 1px solid #18253b;
+  margin-top: 4px;
+  padding-top: 8px;
+}
+.bl-ms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.bl-ms li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 32px;
+  gap: 8px;
+  align-items: end;
+}
+.bl-sub-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding-top: 8px;
+}
+.bl-packages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.bl-packages li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.bl-packages li[data-inactive="true"] {
+  opacity: 0.6;
+}
+.bl-packages p {
+  margin: 2px 0 6px;
+  font-size: 14px;
+  color: #3b4d68;
+}
+.bl-kind {
+  color: #546581;
+}
+.bl-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bl-share input {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .bl-line,
+  .bl-line:not(:has(.bl-pick)) {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+  .bl-line .bl-desc {
+    grid-column: 1 / -1;
+  }
+  .bl-ms li {
+    grid-template-columns: minmax(0, 1fr) 90px 32px;
+  }
+  .bl-totals {
+    width: 100%;
+  }
+  .bl-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-hits li {
+    transition: none;
+  }
+}

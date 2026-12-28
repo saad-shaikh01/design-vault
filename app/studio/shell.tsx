@@ -18,6 +18,7 @@ import {
   ListChecks,
   Mail,
   Plus,
+  Receipt,
   Settings,
   Users,
   Workflow,
@@ -62,6 +63,7 @@ const groups: { label: string; items: Item[] }[] = [
   {
     label: "Insights",
     items: [
+      { href: "/studio/billing", label: "Billing", icon: Receipt, match: ["/studio/billing"] },
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
       { href: "/studio/settings", label: "Settings", icon: Settings },
     ],
