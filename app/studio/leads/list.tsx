@@ -26,6 +26,8 @@ import {
   type ColumnKey,
 } from "./table-columns";
 import "./leads.css";
+import { FieldFilter } from "../crm/field-filter";
+import { TagChip } from "../crm/tag-colours";
 
 type Row = {
   id: string;
@@ -76,6 +78,7 @@ const lists = [
   "channel",
   "due",
   "tag",
+  "field",
 ] as const;
 const channelOptions: Option[] = [
   { value: "never", label: "Never contacted" },
@@ -141,9 +144,7 @@ const cells: Record<ColumnKey, (r: Row) => React.ReactNode> = {
           .split(",")
           .filter(Boolean)
           .map((t) => (
-            <span className="lv-tag" key={t}>
-              {t}
-            </span>
+            <TagChip key={t} name={t} className="lv-tag" />
           ))
       : "—",
   activity: (r) => day(r.last_activity),
@@ -701,6 +702,7 @@ export function LeadsList() {
             onChange={(v) => set({ tag: v.join(",") || null })}
           />
         )}
+        <FieldFilter value={list("field")} onChange={(v) => set({ field: v.join(",") || null })} />
         <label className="lv-score">
           Score
           <input

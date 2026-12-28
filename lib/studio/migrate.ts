@@ -217,6 +217,47 @@ export const migrations: Migration[] = [
  CREATE UNIQUE INDEX IF NOT EXISTS inbox_unmatched_once ON inbox_unmatched(source,rfc_id) WHERE rfc_id IS NOT NULL;`);
     },
   },
+  // P16 owns versions 90-99 (P13 60-69, P18 70-79, P15 80-89)
+  {
+    version: 90,
+    name: "crm depth: contacts, tag colours, custom fields, call/meeting log, merge audit",
+    up(d) {
+      const has = (t: string, c: string) =>
+        (d.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).some((x) => x.name === c);
+      const add = (t: string, c: string, def: string) => {
+        if (!has(t, c)) d.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
+      };
+      add("tasks", "kind", "TEXT NOT NULL DEFAULT 'task'");
+      add("tasks", "due_time", "TEXT NOT NULL DEFAULT ''");
+      add("tasks", "contact_id", "TEXT");
+      add("tasks", "note", "TEXT NOT NULL DEFAULT ''");
+      add("tasks", "created_at", "TEXT NOT NULL DEFAULT ''");
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS contacts(
+  id TEXT PRIMARY KEY,lead_id TEXT NOT NULL,name TEXT NOT NULL,role TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',phone TEXT NOT NULL DEFAULT '',best_channel TEXT NOT NULL DEFAULT '',
+  timezone TEXT NOT NULL DEFAULT '',is_primary INTEGER NOT NULL DEFAULT 0,note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS contacts_lead ON contacts(lead_id);
+ CREATE TABLE IF NOT EXISTS tag_defs(
+  key TEXT PRIMARY KEY,name TEXT NOT NULL,colour TEXT NOT NULL DEFAULT 'slate',created_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS field_defs(
+  id TEXT PRIMARY KEY,name TEXT NOT NULL,kind TEXT NOT NULL,options TEXT NOT NULL DEFAULT '[]',
+  position INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS field_values(
+  lead_id TEXT NOT NULL,field_id TEXT NOT NULL,value TEXT NOT NULL,PRIMARY KEY(lead_id,field_id));
+ CREATE INDEX IF NOT EXISTS field_values_lookup ON field_values(field_id,value);
+ CREATE TABLE IF NOT EXISTS interactions(
+  id TEXT PRIMARY KEY,lead_id TEXT NOT NULL,contact_id TEXT,kind TEXT NOT NULL,ts TEXT NOT NULL,
+  outcome TEXT NOT NULL DEFAULT '',duration_min INTEGER NOT NULL DEFAULT 0,title TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS interactions_lead ON interactions(lead_id,ts);
+ CREATE TABLE IF NOT EXISTS merge_log(
+  id TEXT PRIMARY KEY,ts TEXT NOT NULL,kind TEXT NOT NULL,primary_id TEXT NOT NULL,secondary_id TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',snapshot TEXT NOT NULL,post_version INTEGER NOT NULL DEFAULT 0,undone_at TEXT);
+ CREATE TABLE IF NOT EXISTS lead_aliases(old_id TEXT PRIMARY KEY,new_id TEXT NOT NULL,created_at TEXT NOT NULL);`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

@@ -7,7 +7,8 @@ import { messagesForLead } from "../messaging/messages";
 import { messagingStatus } from "../messaging/api";
 import { listTemplates } from "../messaging/templates";
 
-export type TimelineItem = { ts: string; type: string; text: string };
+import { unifiedTimeline, type TimelineItem } from "../crm/timeline";
+export type { TimelineItem };
 export type Task = {
   id: string;
   lead_id: string;
@@ -25,17 +26,7 @@ export function record(leadId: string, type: string, detail: string, ts = new Da
 
 /** Lead notes and history (stored on the lead) merged with activity rows, newest first. */
 export function timeline(l: Lead, limit = 200): TimelineItem[] {
-  const rows = db()
-    .prepare(
-      "SELECT ts,type,detail FROM activity WHERE lead_id=? ORDER BY ts DESC, id DESC LIMIT ?",
-    )
-    .all(l.id, limit) as { ts: string; type: string; detail: string }[];
-  return [
-    ...l.events.map((e) => ({ ts: e.date, type: "event", text: e.text })),
-    ...rows.map((r) => ({ ts: r.ts, type: r.type, text: r.detail })),
-  ]
-    .sort((a, b) => b.ts.localeCompare(a.ts))
-    .slice(0, limit);
+  return unifiedTimeline(l, limit);
 }
 
 export function tasksFor(leadId: string) {
