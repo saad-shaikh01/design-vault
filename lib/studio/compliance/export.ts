@@ -5,7 +5,7 @@ import { db, get } from "../store";
 import { audit, leadRef } from "./audit";
 import { getConsent, consentHistory } from "./consent";
 import { personKeys } from "./keys";
-import { leadTables } from "./tables";
+import { childTables, leadTables } from "./tables";
 
 const q = (s: string) => `"${s.replaceAll('"', '""')}"`;
 const MAX_FILES_BYTES = 8 * 1024 * 1024;
@@ -17,10 +17,16 @@ export type ExportInfo = { name: string; bytes: number; createdAt: string };
 /** What an export would contain, as counts. No personal data. */
 export function previewExport(leadId: string) {
   const l = get(leadId);
-  const tables = leadTables().map((t) => ({
-    table: t.table,
-    rows: (db().prepare(`SELECT COUNT(*) n FROM ${q(t.table)} WHERE ${q(t.column)}=?`).get(leadId) as { n: number }).n,
-  }));
+  const tables = [
+    ...leadTables().map((t) => ({
+      table: t.table,
+      rows: (db().prepare(`SELECT COUNT(*) n FROM ${q(t.table)} WHERE ${q(t.column)}=?`).get(leadId) as { n: number }).n,
+    })),
+    ...childTables().map((c) => ({
+      table: c.table,
+      rows: (db().prepare(`SELECT COUNT(*) n FROM ${q(c.table)} WHERE ${q(c.fk)} IN (SELECT id FROM ${q(c.parent)} WHERE lead_id=?)`).get(leadId) as { n: number }).n,
+    })),
+  ];
   const files = db().prepare("SELECT COUNT(*) n, COALESCE(SUM(length(data)),0) b FROM assets WHERE lead=?").get(leadId) as { n: number; b: number };
   return {
     leadId,
@@ -42,7 +48,14 @@ export function buildExport(leadId: string, now = new Date()) {
   for (const t of leadTables()) {
     const r = db().prepare(`SELECT * FROM ${q(t.table)} WHERE ${q(t.column)}=?`).all(leadId) as Record<string, unknown>[];
     if (!r.length) continue;
-    rows[t.table] = t.table === "unsubscribe_tokens" ? r.map(({ token, ...rest }) => (void token, rest)) : r;
+    // public link tokens are credentials, not the person's data: withheld like the share and unsubscribe tokens
+    rows[t.table] = ["unsubscribe_tokens", "proposals", "invoices"].includes(t.table) ? r.map(({ token, ...rest }) => (void token, rest)) : r;
+  }
+  for (const c of childTables()) {
+    const r = db()
+      .prepare(`SELECT * FROM ${q(c.table)} WHERE ${q(c.fk)} IN (SELECT id FROM ${q(c.parent)} WHERE lead_id=?)`)
+      .all(leadId) as Record<string, unknown>[];
+    if (r.length) rows[c.table] = r.map(({ storage_key, token_hash, ...rest }) => (void storage_key, void token_hash, rest));
   }
   const keys = personKeys(l.profile).map((k) => k.key);
   const assets = db().prepare("SELECT id,data FROM assets WHERE lead=?").all(leadId) as { id: string; data: Uint8Array }[];

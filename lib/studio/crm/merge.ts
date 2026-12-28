@@ -7,6 +7,7 @@ import { suppressLead } from "../messaging/optout";
 import { leadKeys, suppressedBy } from "../messaging/suppression";
 import { logSend } from "../messaging/log";
 import { oneLine, record } from "./util";
+import { leadRefs, retainedOnErase } from "../lead-refs";
 
 /**
  * Merging duplicate leads and contacts.
@@ -18,18 +19,16 @@ import { oneLine, record } from "./util";
  * - Old unsubscribe links of the removed lead keep working through lead_aliases.
  */
 export type MoveTable = { table: string; column: string; id: string };
-/** Tables keyed by lead whose rows move to the kept lead. Other phases register their lead-keyed tables here. */
+/** Tables keyed by lead whose rows move to the kept lead. Derived from the shared registry in lead-refs.ts. */
 export const moveTables: MoveTable[] = [
-  { table: "messages", column: "lead_id", id: "id" },
-  { table: "tasks", column: "lead_id", id: "id" },
-  { table: "activity", column: "lead_id", id: "id" },
-  { table: "contacts", column: "lead_id", id: "id" },
-  { table: "interactions", column: "lead_id", id: "id" },
-  { table: "bounces", column: "lead_id", id: "id" },
-  { table: "assets", column: "lead", id: "id" },
+  ...leadRefs.filter((r) => r.merge === "move").map((r) => ({ table: r.table, column: r.column, id: r.id! })),
 ];
+/** Snapshot key: the table name, plus the column when a table is moved through a second column. */
+const keyOf = (t: MoveTable) => (t.column === "lead_id" || t.column === "lead" ? t.table : `${t.table}.${t.column}`);
+/** Tables with exactly one row per lead: the kept lead's row wins; the other row is stored in the merge log and restored by undo. */
+const soloTables = leadRefs.filter((r) => r.merge === "solo").map((r) => r.table);
 export function registerMoveTable(t: MoveTable) {
-  if (!moveTables.some((m) => m.table === t.table)) moveTables.push(t);
+  if (!moveTables.some((m) => m.table === t.table && m.column === t.column)) moveTables.push(t);
 }
 
 const uuid = z.uuid();
@@ -135,6 +134,8 @@ type Snapshot = {
   secondaryRev: number;
   moved: Record<string, string[]>;
   messageOverrides: { id: string; sequence_id: string | null; step: number | null }[];
+  soloMoved?: string[];
+  soloDropped?: { table: string; row: Record<string, unknown> }[];
   fieldMoved: string[];
   fieldDropped: { field_id: string; value: string }[];
   seqMoved: string[];
@@ -158,6 +159,8 @@ export function mergeLeads(primaryId: unknown, secondaryId: unknown, input: { co
       secondaryRev: b.version,
       moved: {},
       messageOverrides: [],
+      soloMoved: [],
+      soloDropped: [],
       fieldMoved: [],
       fieldDropped: [],
       seqMoved: [],
@@ -183,10 +186,24 @@ export function mergeLeads(primaryId: unknown, secondaryId: unknown, input: { co
       }
     // 2. move every lead-keyed row
     for (const t of moveTables) {
-      const rows = ids(`SELECT ${t.id} id FROM ${t.table} WHERE ${t.column}=?`, b.id);
+      // issued proposals and invoices are frozen accounting records: the database refuses to re-point them, they stay under the old id (lead_aliases resolves it)
+      const only = retainedOnErase[t.table] ? ` AND NOT (${retainedOnErase[t.table]})` : "";
+      const rows = ids(`SELECT ${t.id} id FROM ${t.table} WHERE ${t.column}=?${only}`, b.id);
       if (!rows.length) continue;
-      snap.moved[t.table] = rows;
-      d.prepare(`UPDATE ${t.table} SET ${t.column}=? WHERE ${t.column}=?`).run(a.id, b.id);
+      snap.moved[keyOf(t)] = rows;
+      d.prepare(`UPDATE ${t.table} SET ${t.column}=? WHERE ${t.column}=?${only}`).run(a.id, b.id);
+    }
+    // 2b. one-row-per-lead tables (pitch password and video, consent record)
+    for (const table of soloTables) {
+      const theirs = d.prepare(`SELECT * FROM ${table} WHERE lead_id=?`).get(b.id) as Record<string, unknown> | undefined;
+      if (!theirs) continue;
+      if ((d.prepare(`SELECT 1 FROM ${table} WHERE lead_id=?`).get(a.id))) {
+        snap.soloDropped!.push({ table, row: theirs });
+        d.prepare(`DELETE FROM ${table} WHERE lead_id=?`).run(b.id);
+      } else {
+        snap.soloMoved!.push(table);
+        d.prepare(`UPDATE ${table} SET lead_id=? WHERE lead_id=?`).run(a.id, b.id);
+      }
     }
     // contacts that came across are no longer primary
     if (snap.moved.contacts) d.prepare("UPDATE contacts SET is_primary=0 WHERE lead_id=? AND id IN (" + snap.moved.contacts.map(() => "?").join(",") + ")").run(a.id, ...snap.moved.contacts);
@@ -279,9 +296,14 @@ export function undoMerge(mergeId: unknown, now = new Date()) {
     if (secondary.share && primary.share && primary.share.token === secondary.share.token && !untouched) delete secondary.share;
     // move rows back
     for (const t of moveTables) {
-      const rows = s.moved[t.table];
+      const rows = s.moved[keyOf(t)];
       if (!rows?.length) continue;
       d.prepare(`UPDATE ${t.table} SET ${t.column}=? WHERE ${t.column}=? AND ${t.id} IN (${rows.map(() => "?").join(",")})`).run(row.secondary_id, row.primary_id, ...rows);
+    }
+    for (const table of s.soloMoved ?? []) d.prepare(`UPDATE ${table} SET lead_id=? WHERE lead_id=?`).run(row.secondary_id, row.primary_id);
+    for (const { table, row: r } of s.soloDropped ?? []) {
+      const cols = Object.keys(r);
+      d.prepare(`INSERT OR IGNORE INTO ${table}(${cols.join(",")}) VALUES(${cols.map(() => "?").join(",")})`).run(...(cols.map((c) => r[c]) as (string | number | null)[]));
     }
     for (const o of s.messageOverrides) d.prepare("UPDATE messages SET sequence_id=?,step=? WHERE id=?").run(o.sequence_id, o.step, o.id);
     for (const f of s.fieldMoved) d.prepare("UPDATE field_values SET lead_id=? WHERE lead_id=? AND field_id=?").run(row.secondary_id, row.primary_id, f);

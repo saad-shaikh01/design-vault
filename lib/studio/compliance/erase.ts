@@ -5,7 +5,9 @@ import type { Lead } from "../model";
 import { listBackups } from "../backup/backup";
 import { audit, leadRef } from "./audit";
 import { personKeys, salt } from "./keys";
-import { leadTables } from "./tables";
+import { childTables, leadTables } from "./tables";
+import { fileStorage } from "../portal/storage";
+import { appendOnlyOnErase, retainedOnErase } from "../lead-refs";
 import { addTombstones, appendLedger } from "./tombstone";
 
 export type TableCount = { table: string; rows: number };
@@ -24,6 +26,9 @@ export type ErasePreview = {
 const q = (s: string) => `"${s.replaceAll('"', '""')}"`;
 const count = (sql: string, ...args: (string | number)[]) => (db().prepare(sql).get(...args) as { n: number }).n;
 
+/** `AND NOT (...)` for tables whose issued rows are accounting records and stay. */
+const erasable = (table: string, alias = "") => (retainedOnErase[table] ? ` AND NOT (${retainedOnErase[table].replace(/\b(status)\b/g, alias + "$1")})` : "");
+
 function emailsAndPhones(l: Lead) {
   const keys = personKeys(l.profile);
   return {
@@ -39,7 +44,9 @@ function counts(l: Lead): TableCount[] {
     { table: "leads_fts", rows: count("SELECT COUNT(*) n FROM leads_fts WHERE id=?", l.id) },
     { table: "assets", rows: count("SELECT COUNT(*) n FROM assets WHERE lead=?", l.id) },
   ];
-  for (const t of leadTables()) out.push({ table: t.table, rows: count(`SELECT COUNT(*) n FROM ${q(t.table)} WHERE ${q(t.column)}=?`, l.id) });
+  for (const t of leadTables()) out.push({ table: t.table, rows: count(`SELECT COUNT(*) n FROM ${q(t.table)} WHERE ${q(t.column)}=?${erasable(t.table)}`, l.id) });
+  for (const c of childTables())
+    out.push({ table: c.table, rows: count(`SELECT COUNT(*) n FROM ${q(c.table)} WHERE ${q(c.fk)} IN (SELECT id FROM ${q(c.parent)} WHERE lead_id=?${erasable(c.parent)})`, l.id) });
   out.push({ table: "send_log", rows: count("SELECT COUNT(*) n FROM send_log WHERE lead_id=?", l.id) });
   let bounces = count("SELECT COUNT(*) n FROM bounces WHERE lead_id=?", l.id);
   for (const e of emails) bounces += count("SELECT COUNT(*) n FROM bounces WHERE lead_id IS NOT ? AND lower(email)=?", l.id, e);
@@ -82,6 +89,7 @@ export function previewErase(leadId: string): ErasePreview {
       "A keyed hash of the person's email and phone, so they are never added or contacted again (no name, no text).",
       "An audit entry with counts only and a short non-reversible reference.",
       "Domain-level do-not-contact entries and anonymised delivery log lines (action, time, channel; no person, no text).",
+      "Issued proposals and invoices with their payments and credit notes: accounting records, kept for bookkeeping and tax. Drafts are deleted.",
     ],
     backups: backupNote(),
     token: tokenFor(l, c),
@@ -101,12 +109,25 @@ export function eraseLead(leadId: string, token: string, opts: { reason?: string
   const d = db();
   d.exec("PRAGMA secure_delete=ON");
   let hashes: { hash: string; kind: string }[] = [];
+  const storageKeys: string[] = [];
   transaction(() => {
     hashes = addTombstones(l.profile, requestId, now);
     // the person's own entries move from readable keys to the hash; domain entries are not personal and stay
     for (const k of [...emails, ...phones]) d.prepare("DELETE FROM suppression WHERE key=?").run(k);
     dropIndex(d, leadId);
-    for (const t of leadTables()) d.prepare(`DELETE FROM ${q(t.table)} WHERE ${q(t.column)}=?`).run(leadId);
+    // children first: they reach the lead only through their parent row (invoice payments, project files and messages ...)
+    const guards = appendOnlyOnErase.flatMap((t) => (d.prepare("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND tbl_name=? AND sql IS NOT NULL").all(t) as { name: string; sql: string }[]));
+    for (const g of guards) d.exec(`DROP TRIGGER IF EXISTS ${q(g.name)}`);
+    for (const c of childTables()) {
+      if (c.table === "project_files")
+        for (const f of d.prepare(`SELECT storage_key k FROM project_files WHERE project_id IN (SELECT id FROM projects WHERE lead_id=?)`).all(leadId) as { k: string }[]) storageKeys.push(f.k);
+      d.prepare(`DELETE FROM ${q(c.table)} WHERE ${q(c.fk)} IN (SELECT id FROM ${q(c.parent)} WHERE lead_id=?${erasable(c.parent)})`).run(leadId);
+    }
+    for (const g of guards) d.exec(g.sql); // guards back on before anything else runs
+    for (const t of leadTables()) d.prepare(`DELETE FROM ${q(t.table)} WHERE ${q(t.column)}=?${erasable(t.table)}`).run(leadId);
+    // referrals this lead made: not yet converted ones (a third party's details given by the erased person) go too; converted ones lose the pointer
+    d.prepare("DELETE FROM referrals WHERE referrer_lead_id=? AND lead_id IS NULL").run(leadId);
+    d.prepare("UPDATE referrals SET referrer_lead_id='' WHERE referrer_lead_id=?").run(leadId);
     d.prepare("DELETE FROM assets WHERE lead=?").run(leadId);
     if (l.share) d.prepare("DELETE FROM counters WHERE token=?").run(l.share.token);
     d.prepare("DELETE FROM bounces WHERE lead_id=?").run(leadId);
@@ -122,6 +143,8 @@ export function eraseLead(leadId: string, token: string, opts: { reason?: string
     audit("erase", leadRef(leadId), { requestId, reason: opts.reason ?? "owner request", rows: c.reduce((a, x) => a + x.rows, 0), tombstones: hashes.length }, now);
   });
   appendLedger(hashes, now);
+  // delivered and client files live outside the database: remove them too (best effort; never blocks the erasure)
+  for (const k of storageKeys) void fileStorage().delete(k).catch(() => undefined);
   let checkpointed = true;
   try {
     d.exec("PRAGMA wal_checkpoint(TRUNCATE)");
