@@ -9,8 +9,12 @@ import { getProject, newId, projectEvent, touchLead, type Project } from "./proj
 
 /** Invoices the client sees for this project: issued and not void, for the same lead (or the project's own proposal). */
 export function projectInvoices(p: Project): Invoice[] {
-  return listInvoices(p.proposal_id ? { proposalId: p.proposal_id } : { leadId: p.lead_id })
-    .filter((i) => i.lead_id === p.lead_id && i.status !== "draft" && i.status !== "void");
+  // issued invoices are frozen records: after two leads were merged they still carry the removed lead's id, which lead_aliases resolves
+  const ids = new Set([p.lead_id, ...(db().prepare("SELECT old_id FROM lead_aliases WHERE new_id=?").all(p.lead_id) as { old_id: string }[]).map((r) => r.old_id)]);
+  const found = p.proposal_id
+    ? listInvoices({ proposalId: p.proposal_id })
+    : [...ids].flatMap((leadId) => listInvoices({ leadId }));
+  return found.filter((i) => ids.has(i.lead_id) && i.status !== "draft" && i.status !== "void");
 }
 
 export type Gate = {
