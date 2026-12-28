@@ -10,6 +10,7 @@ import { normalisePhone } from "../messaging/whatsapp";
 import { OPEN_STAGES, stopLeadSequences } from "../sequences/stop";
 import { addressOf, cleanBody, cleanLine, snippet } from "./clean";
 import { classifyReply, type Classification } from "./classify";
+import { notifyReply } from "../notify/events";
 
 export type Source = "manual" | "imap" | "resend" | "whatsapp";
 export const OUTCOMES = ["none", "interested", "meeting", "lost"] as const;
@@ -231,6 +232,7 @@ export function ingestInbound(input: InboundInput, now = new Date()): IngestResu
     }
     logSend("reply", `${auto ? "auto-reply" : c.label} · ${snippet(text, 100) || channel + " reply"}`, { leadId: lead.id, messageId: id, channel }, now);
     activity(lead.id, auto ? "auto-reply" : "reply", `${channel === "email" ? "Email" : "WhatsApp"} ${auto ? "auto-reply" : "reply"}${input.source === "manual" ? " logged" : ""} · ${snippet(text, 100)}`, now);
+    if (!auto) notifyReply(lead.id, channel, id, now);
     return {
       status: "stored",
       id,

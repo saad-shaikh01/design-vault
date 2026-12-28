@@ -15,6 +15,7 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  Bell,
   ListChecks,
   Mail,
   Plus,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { ToastProvider } from "./toast";
 import { DialogProvider } from "./dialog";
+import { useUnread } from "./notifications/watcher";
 
 type Item = {
   href: string;
@@ -32,6 +34,8 @@ type Item = {
   /** pathname prefixes that mark the item as current */
   match?: string[];
   badge?: boolean;
+  /** shows the unread notification count */
+  unread?: boolean;
   soon?: boolean;
 };
 const groups: { label: string; items: Item[] }[] = [
@@ -63,6 +67,7 @@ const groups: { label: string; items: Item[] }[] = [
     label: "Insights",
     items: [
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+      { href: "/studio/notifications", label: "Notifications", icon: Bell, unread: true },
       { href: "/studio/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -71,6 +76,7 @@ const groups: { label: string; items: Item[] }[] = [
 function Nav() {
   const path = usePathname();
   const [due, setDue] = useState(0);
+  const unread = useUnread();
   // the badge follows the dashboard's follow-up count; pages announce changes with "studio:changed"
   useEffect(() => {
     let live = true;
@@ -112,6 +118,11 @@ function Nav() {
               {i.badge && due > 0 && (
                 <span className="st-badge" aria-label={`${due} due`}>
                   {due}
+                </span>
+              )}
+              {i.unread && unread > 0 && (
+                <span className="st-badge" aria-label={`${unread} unread`}>
+                  {unread}
                 </span>
               )}
               {i.soon && <em className="st-soon">Soon</em>}

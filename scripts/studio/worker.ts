@@ -9,6 +9,7 @@ import { closeDb } from "../../lib/studio/store";
 import { getSettings, realEmail } from "../../lib/studio/messaging/settings";
 import { tick } from "../../lib/studio/sequences/worker";
 import { pollInbox } from "../../lib/studio/inbox/imap";
+import { notifyTick } from "../../lib/studio/notify/events";
 
 const once = process.argv.includes("--once");
 const every = Math.max(10, Number(process.env.STUDIO_WORKER_INTERVAL) || 60) * 1000;
@@ -35,6 +36,9 @@ while (!stop) {
     // optional read-only mailbox check (off unless switched on in the Inbox); one failure never stops the loop
     const box = await pollInbox();
     if (!box.skipped) console.log(new Date().toISOString(), `inbox: ${box.fetched} read, ${box.stored} replies, ${box.bounces} bounces, ${box.errors} errors`);
+    // owner alerts and the daily digest; a failure here is swallowed and never stops sending
+    const n = await notifyTick();
+    if (n.followUps || n.digest || n.sent) console.log(new Date().toISOString(), `alerts: ${n.followUps} follow-ups, digest ${n.digest ? "sent" : "no"}, ${n.sent} delivered`);
   } catch (e) {
     console.error(new Date().toISOString(), "tick failed:", e instanceof Error ? e.message : e);
   }

@@ -12,6 +12,7 @@ import { logSend } from "./log";
 import { recordSent } from "./record";
 import { assistedLink, cloudGate } from "./whatsapp-flow";
 import { normalisePhone } from "./whatsapp";
+import { notifyCapReached, notifySendFailed } from "../notify/events";
 
 export type GuardCode =
   | "not_sendable"
@@ -107,6 +108,9 @@ function block(
       .prepare("UPDATE messages SET status=?,error=?,scheduled_at=CASE WHEN ?='cancelled' THEN NULL ELSE scheduled_at END WHERE id=? AND status IN ('approved','scheduled')")
       .run(next.status, next.error ?? reason, next.status, m.id);
   logSend("blocked", `${code} · ${reason}`, { leadId: m.lead_id, messageId: m.id, channel: m.channel }, now);
+  // owner alerts never block or change the send decision (notify swallows its own errors)
+  if (code === "capped") notifyCapReached(m.channel, reason, now);
+  else if (next?.status === "failed") notifySendFailed(m.lead_id, m.id, m.channel, reason, now);
   return { ok: false, status: next?.status ?? m.status, code, reason, retryable };
 }
 
@@ -215,6 +219,7 @@ export async function dispatch(
     const reason = e instanceof Error ? e.message.slice(0, 240) : "Send failed";
     db().prepare("UPDATE messages SET status='failed',error=? WHERE id=?").run(reason, m.id);
     logSend("failed", reason, { leadId: l.id, messageId: m.id, channel: m.channel }, now);
+    notifySendFailed(l.id, m.id, m.channel, reason, now);
     const permanent = e instanceof SendError && e.permanent;
     // the provider refused the address for good: suppress it so it is never tried again
     if (permanent && email)

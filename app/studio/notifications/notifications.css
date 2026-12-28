@@ -1,0 +1,213 @@
+.nt-count {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 7px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #2853db;
+  color: #fff;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+  vertical-align: middle;
+}
+.nt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.nt-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 12px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.nt-item[data-unread="true"] {
+  border-color: #a9bcf5;
+  background: #f5f8ff;
+  box-shadow: inset 3px 0 0 #2853db;
+}
+.nt-item[data-type="send_failed"][data-unread="true"] {
+  border-color: #e3b1ab;
+  background: #fff6f5;
+  box-shadow: inset 3px 0 0 #b3261e;
+}
+.nt-main p {
+  margin: 2px 0 4px;
+  color: #3b4d68;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.nt-main small {
+  color: #546581;
+}
+.studio .nt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #c8d2e4;
+  border-radius: 10px;
+  background: #fff;
+  color: #14233f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.studio .nt-btn:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #a9bcf5;
+}
+.studio .nt-btn:focus-visible,
+.nt-switch:focus-within span {
+  outline: 3px solid #7b97f5;
+  outline-offset: 2px;
+}
+.studio .nt-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.studio .nt-btn.primary {
+  background: #2853db;
+  border-color: #2853db;
+  color: #fff;
+}
+.studio .nt-btn.primary:hover:not(:disabled) {
+  background: #1f43b8;
+}
+.nt-matrix th small {
+  display: block;
+  font-weight: 400;
+  color: #546581;
+  max-width: 340px;
+}
+.nt-matrix td,
+.nt-matrix thead th:not(:first-child) {
+  text-align: center;
+}
+.nt-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  cursor: pointer;
+}
+.nt-switch[data-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.nt-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.nt-switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #c3cde0;
+  transition: background-color 160ms ease;
+  pointer-events: none;
+}
+.nt-switch span::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0f1b3340;
+  transition: transform 160ms ease;
+}
+.nt-switch input:checked + span {
+  background: #2853db;
+}
+.nt-switch input:checked + span::after {
+  transform: translateX(16px);
+}
+.nt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px 18px;
+  align-items: start;
+  margin: 12px 0;
+}
+.nt-field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nt-field small {
+  font-weight: 400;
+  color: #546581;
+}
+.nt-field input[type="email"],
+.nt-field input:not([type]) {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #c8d2e4;
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+}
+.nt-field input:focus-visible {
+  outline: 3px solid #7b97f5;
+  outline-offset: 1px;
+}
+.nt-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nt-preview {
+  padding: 10px 14px;
+  border: 1px dashed #c8d2e4;
+  border-radius: 12px;
+  background: #fafbfe;
+  font-size: 14px;
+  color: #3b4d68;
+  overflow-wrap: anywhere;
+}
+.nt-save {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid #dde4f0;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #18253b1a;
+  font-size: 14px;
+  color: #546581;
+}
+.nt-save[data-dirty="true"] {
+  border-color: #a9bcf5;
+  color: #123eb7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-item,
+  .nt-switch span,
+  .nt-switch span::after {
+    transition: none;
+  }
+}
