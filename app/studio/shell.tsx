@@ -19,6 +19,7 @@ import {
   Mail,
   Plus,
   Settings,
+  ShieldCheck,
   Users,
   Workflow,
 } from "lucide-react";
@@ -63,6 +64,7 @@ const groups: { label: string; items: Item[] }[] = [
     label: "Insights",
     items: [
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+      { href: "/studio/compliance", label: "Compliance", icon: ShieldCheck },
       { href: "/studio/settings", label: "Settings", icon: Settings },
     ],
   },

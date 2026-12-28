@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+const port = Number(process.env.STUDIO_E2E_PORT || 3211);
 const password = (process.env.STUDIO_TEST_PASSWORD ||= randomUUID());
 export default defineConfig({
   outputDir: "test-results-studio",
@@ -13,16 +14,17 @@ export default defineConfig({
     "**/studio.p6.flow.ts",
     "**/studio.p7.flow.ts",
     "**/studio.p8.flow.ts",
+    "**/studio.p17.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
   use: {
-    baseURL: "http://localhost:3211",
+    baseURL: `http://localhost:${port}`,
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: "npm start -- -p 3211",
-    url: "http://localhost:3211",
+    command: `npm start -- -p ${port}`,
+    url: `http://localhost:${port}`,
     env: {
       STUDIO_DIR: "exports/test-" + randomUUID(),
       STUDIO_PASSWORD: password,

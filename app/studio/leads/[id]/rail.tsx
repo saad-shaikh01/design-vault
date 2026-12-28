@@ -122,9 +122,11 @@ export function Tasks({ tasks, post }: { tasks: Task[]; post: Post }) {
 }
 
 export function Notes({
+  leadId,
   items,
   note,
 }: {
+  leadId: string;
   items: TimelineItem[];
   note: (text: string) => Promise<void>;
 }) {
@@ -145,6 +147,9 @@ export function Notes({
         </label>
         <button>Add note</button>
       </form>
+      <p className="ws-none">
+        <a href={`/studio/compliance?lead=${encodeURIComponent(leadId)}`}>Consent, data export and erasure…</a>
+      </p>
       {items.length === 0 ? (
         <p className="ws-none">Nothing has happened yet.</p>
       ) : (

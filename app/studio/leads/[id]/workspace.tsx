@@ -292,6 +292,7 @@ export function Workspace() {
             }
           />
           <Notes
+            leadId={data.lead.id}
             items={data.timeline}
             note={async (text) => {
               await run("note", { note: text });

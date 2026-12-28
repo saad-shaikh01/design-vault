@@ -1,4 +1,5 @@
 "use client";
+import { ChecklistBody } from "../compliance/checklist-dialog";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -201,7 +202,20 @@ export function Sequences() {
         ),
       });
       if (!ok) return;
-      const r = await post<Data & { message: string }>(api, { op: "approve", sequenceId: current.id, sequence: current.id });
+      // P17: the first batch of each new sequence needs the owner's checklist when the setting is on
+      let checklist: boolean[] | undefined;
+      const gate = await fetch(`/api/studio/compliance?sequence=${encodeURIComponent(current.id)}`, { cache: "no-store" }).then((x) => x.json() as Promise<{ required?: boolean; items?: string[] }>);
+      if (gate.required && gate.items) {
+        const ticks = gate.items.map(() => false);
+        for (;;) {
+          const done = await ask.confirm({ title: "Pre-send checklist", confirm: "Confirm and approve", tone: "primary", body: <ChecklistBody items={gate.items} ticks={ticks} /> });
+          if (!done) return;
+          if (ticks.every(Boolean)) break;
+          toast("Tick every item to continue", { tone: "error" });
+        }
+        checklist = ticks;
+      }
+      const r = await post<Data & { message: string }>(api, { op: "approve", sequenceId: current.id, sequence: current.id, ...(checklist && { checklist }) });
       setData(r);
       toast(r.message);
       window.dispatchEvent(new Event("studio:changed"));
