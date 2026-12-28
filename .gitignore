@@ -10,3 +10,8 @@ exports/
 .capture/
 .studio/
 test-results-studio/
+
+# Studio backups and snapshots contain personal data
+backups/
+studio-*.sqlite
+*.sqlite.bak-*

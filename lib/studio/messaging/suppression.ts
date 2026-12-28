@@ -29,18 +29,23 @@ export function normaliseKey(kind: SuppressionKind, value: string) {
   return d;
 }
 
+/** The key an entry is stored under (a phone typed in national format becomes E.164 digits so it matches at send time). */
+export function suppressionKey(kind: SuppressionKind, value: string) {
+  let key = normaliseKey(kind, value);
+  if (kind === "phone") {
+    const p = normalisePhone(value, getSettings().defaultCountry);
+    if (p.ok) key = p.digits;
+  }
+  return key;
+}
+
 export function addSuppression(
   kind: SuppressionKind,
   value: string,
   reason = "",
   now = new Date(),
 ) {
-  let key = normaliseKey(kind, value);
-  if (kind === "phone") {
-    // a number typed in national format is stored as E.164 digits so it matches at send time
-    const p = normalisePhone(value, getSettings().defaultCountry);
-    if (p.ok) key = p.digits;
-  }
+  const key = suppressionKey(kind, value);
   db()
     .prepare(
       "INSERT INTO suppression(key,kind,reason,created_at) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET reason=excluded.reason,kind=excluded.kind",

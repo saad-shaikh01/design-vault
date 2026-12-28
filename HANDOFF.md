@@ -81,3 +81,7 @@ Studio now runs as routes under /studio (dashboard, leads table and board, lead 
 ## Studio V3 P6 · studio-v3/p6-sequences
 
 Sequences and follow-ups: builder at /studio/sequences, a sequence worker (`npm run studio:worker`, mock email unless real sending is switched on in Settings), bulk add-to-sequence and approve-and-schedule in the lead list. The owner approves a batch once; the worker schedules due emails, turns WhatsApp steps into tasks, and stops on reply, opt-out, suppression or a later stage. A visible pause switch stops all automatic sending. Nothing real was sent in any test. See docs/studio-v3/PROGRESS.md.
+
+## Studio V3 P8 · studio-v3/p8-analytics-safety
+
+Analytics at /studio/analytics (funnel, send/reply/meeting rates by sequence, template, industry, channel, CSV export, send-log reconciliation) and data safety in Settings (backup now via VACUUM INTO into STUDIO_DIR/backups, verify, download, suppression CSV import with preview and export). Restore is deliberately a command: `npm run studio:restore -- <file> [--confirm]`. See docs/studio-v3/PROGRESS.md for definitions and open questions.
