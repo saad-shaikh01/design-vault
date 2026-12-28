@@ -16,6 +16,7 @@ import {
   CheckSquare,
   Contact,
   Percent,
+  FolderKanban,
   Inbox,
   Layers,
   LayoutDashboard,
@@ -82,6 +83,7 @@ const groups: { label: string; items: Item[] }[] = [
   {
     label: "Insights",
     items: [
+      { href: "/studio/projects", label: "Projects", icon: FolderKanban, match: ["/studio/projects"] },
       { href: "/studio/billing", label: "Billing", icon: Receipt, match: ["/studio/billing"] },
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
       { href: "/studio/sources", label: "Lead sources", icon: Percent, roles: ["owner"] },

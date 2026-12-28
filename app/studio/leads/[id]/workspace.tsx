@@ -26,6 +26,7 @@ import { ShareLink } from "../../profile-form";
 import { Notes, Tags, Tasks } from "./rail";
 import { CrmTab } from "./crm";
 import { LeadBilling } from "../../billing/lead-billing";
+import { LeadProjects } from "../../projects/lead-projects";
 import type { LeadMessaging } from "./messages";
 import { AssistTab } from "./assist";
 import {
@@ -298,6 +299,7 @@ export function Workspace() {
             }
           />
           <LeadBilling leadId={lead.id} name={lead.profile.name} />
+          <LeadProjects leadId={lead.id} />
           <Notes
             leadId={data.lead.id}
             items={data.timeline}

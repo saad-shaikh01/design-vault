@@ -38,6 +38,8 @@ export function proxy(req: NextRequest) {
   if (/^\/d\/d[a-f0-9]{24}(\/[^?]*)?$/.test(path)) return next(req);
   // public proposal (/q) and invoice (/i) pages: the unguessable token is the credential
   if (/^\/(q|i)\/[a-f0-9]{48}(\/pdf)?$/.test(path)) return next(req);
+  // client portal (P15): the unguessable token is the credential; file downloads sit under it
+  if (/^\/portal\/[a-f0-9]{48}(\/file\/[a-f0-9]{24})?$/.test(path)) return next(req);
   // public unsubscribe page: the token is the credential
   if (/^\/u\/[a-f0-9]{48}$/.test(path)) return next(req);
   // provider webhooks: the HMAC signature over the raw body is the credential (checked in the route; no secret = off)
