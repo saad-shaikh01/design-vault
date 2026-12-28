@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+const port = process.env.STUDIO_E2E_PORT || "3211";
 const password = (process.env.STUDIO_TEST_PASSWORD ||= randomUUID());
 export default defineConfig({
   outputDir: "test-results-studio",
@@ -13,16 +14,17 @@ export default defineConfig({
     "**/studio.p6.flow.ts",
     "**/studio.p7.flow.ts",
     "**/studio.p8.flow.ts",
+    "**/studio.p13.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
   use: {
-    baseURL: "http://localhost:3211",
+    baseURL: `http://localhost:${port}`,
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
-    command: "npm start -- -p 3211",
-    url: "http://localhost:3211",
+    command: `npm start -- -p ${port}`,
+    url: `http://localhost:${port}`,
     env: {
       STUDIO_DIR: "exports/test-" + randomUUID(),
       STUDIO_PASSWORD: password,
@@ -35,6 +37,10 @@ export default defineConfig({
       // fixture secrets for the signed webhook payloads signed in tests/studio.p7.flow.ts (not real credentials)
       WHATSAPP_APP_SECRET: "e2e-whatsapp-app-secret",
       WHATSAPP_VERIFY_TOKEN: "e2e-whatsapp-verify-token",
+      // recorded fake model provider (lib/studio/assist/fake.ts): no real provider is ever called
+      STUDIO_ASSIST_FAKE: "1",
+      OPENAI_API_KEY: "e2e-fake-key-not-real",
+      STUDIO_RATES: JSON.stringify({ openai: { inputPerMillion: 1, outputPerMillion: 2 } }),
       RESEND_WEBHOOK_SECRET: "whsec_" + Buffer.from("e2e-resend-signing-secret-0123456789").toString("base64"),
     },
   },

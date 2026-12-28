@@ -217,6 +217,18 @@ export const migrations: Migration[] = [
  CREATE UNIQUE INDEX IF NOT EXISTS inbox_unmatched_once ON inbox_unmatched(source,rfc_id) WHERE rfc_id IS NOT NULL;`);
     },
   },
+  {
+    // P13 AI assistance: one row per assist request (no prompt or lead text is stored)
+    version: 60,
+    name: "assist-log",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS assist_log(
+  id TEXT PRIMARY KEY,ts TEXT NOT NULL,month TEXT NOT NULL,lead_id TEXT NOT NULL DEFAULT '',kind TEXT NOT NULL,
+  provider TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'started',est_cost REAL,input_chars INTEGER NOT NULL DEFAULT 0);
+ CREATE INDEX IF NOT EXISTS assist_log_month ON assist_log(month,provider);`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

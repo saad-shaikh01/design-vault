@@ -41,7 +41,12 @@ function facts(p: Profile) {
   const { name, industry, city, services, about } = p;
   return { name, industry, city, services, about };
 }
-async function complete(
+/** Test seam: replaces the network call. Never set in production code paths. */
+let transport: typeof fetch | undefined;
+export const setTransport = (fn?: typeof fetch) => {
+  transport = fn;
+};
+export async function complete(
   id: Exclude<Provider, "local">,
   instruction: string,
   data: unknown,
@@ -95,7 +100,7 @@ async function complete(
     };
   }
   const done = reserve(id);
-  const res = await fetch(endpoint, {
+  const res = await (transport ?? fetch)(endpoint, {
     method: "POST",
     body: JSON.stringify(body),
     headers,

@@ -485,5 +485,6 @@ export const tabDefs = [
   "Website",
   "Pitch",
   "Outreach",
+  "Assist",
   "Project",
 ] as const;
