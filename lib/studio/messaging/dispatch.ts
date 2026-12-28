@@ -12,6 +12,7 @@ import { logSend } from "./log";
 import { recordSent } from "./record";
 import { assistedLink, cloudGate } from "./whatsapp-flow";
 import { normalisePhone } from "./whatsapp";
+import { extraFooter, quietBlock } from "../compliance/rules";
 
 export type GuardCode =
   | "not_sendable"
@@ -23,6 +24,7 @@ export type GuardCode =
   | "domain_capped"
   | "too_soon"
   | "outside_window"
+  | "quiet_hours"
   | "settings_incomplete"
   | "invalid_recipient"
   | "opt_in_required"
@@ -58,6 +60,8 @@ export function envelope(m: Message, l: Lead, c: Ctx, whatsapp?: SendContext["wh
   if (m.channel === "email") {
     text += "\n\n--\n" + s.sender + "\n" + s.postalAddress;
     if (!m.body.includes(url)) text += "\nUnsubscribe: " + url;
+    const footer = extraFooter(l);
+    if (footer) text += "\n" + footer;
     headers["List-Unsubscribe"] = s.fromEmail
       ? `<${url}>, <mailto:${s.fromEmail}?subject=unsubscribe>`
       : `<${url}>`;
@@ -164,6 +168,8 @@ export async function dispatch(
   }
   if (!inWindow(now, s))
     return block(m, "outside_window", `Outside the send window ${s.windowStart}:00–${s.windowEnd}:00 (${s.timezone})`, true, undefined, now);
+  const quiet = quietBlock(l, now);
+  if (quiet) return block(m, "quiet_hours", quiet, true, undefined, now);
   const missing = missingSettings(m.channel, s);
   if (missing.length)
     return block(m, "settings_incomplete", "Settings incomplete: " + missing.join(", "), true, undefined, now);

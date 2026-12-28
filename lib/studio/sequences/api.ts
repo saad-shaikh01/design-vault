@@ -11,6 +11,7 @@ import {
   listSequences,
   saveSequence,
 } from "./model";
+import { requireChecklist } from "../compliance/checklist";
 import { approvalPlan, approveBatch, enroll, listEnrollments } from "./enroll";
 import { stopLeadSequences } from "./stop";
 import { setPaused, tick, workerStatus } from "./worker";
@@ -74,6 +75,7 @@ export async function sequencesPost(b: Record<string, unknown>, origin: string) 
     return { message, result: r, ...sequencesGet(new URLSearchParams({ sequence: id() })) };
   } else if (op === "plan") return approvalPlan(id());
   else if (op === "approve") {
+    requireChecklist(id(), b.checklist);
     const r = approveBatch(id(), new Date(), Array.isArray(b.leadIds) ? (b.leadIds as string[]) : undefined);
     message = `${noun(r.approved, "lead")} approved: the first steps are scheduled by the worker${r.stopped ? ` · ${r.stopped} stopped (no longer eligible)` : ""}`;
   } else if (op === "stop") {
