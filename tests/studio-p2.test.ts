@@ -193,6 +193,7 @@ test("a database migrated by P1 gains the dashboard columns and keeps its rows",
    has_phone INTEGER NOT NULL DEFAULT 0,tags TEXT NOT NULL DEFAULT '',owner_note TEXT NOT NULL DEFAULT '',last_activity TEXT NOT NULL DEFAULT '',
    next_action_at TEXT NOT NULL DEFAULT '',suppressed INTEGER NOT NULL DEFAULT 0,created TEXT NOT NULL DEFAULT '',
    updated_at TEXT NOT NULL DEFAULT '',search TEXT NOT NULL DEFAULT '')`);
+  d.exec("DROP TABLE IF EXISTS schema_migrations"); // a database from before the ledger only has the single marker
   d.prepare("UPDATE studio_settings SET value='2' WHERE name='schema_version'").run();
   d.prepare("INSERT INTO leads VALUES(?,?,?,?)").run(
     "l1",

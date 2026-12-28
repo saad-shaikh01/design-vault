@@ -334,6 +334,7 @@ test("restore refuses while a worker lease is active and upgrades an older backu
   const old = join(dir, "older.sqlite");
   copyFileSync(backupPath(snap.name), old);
   const od = new DatabaseSync(old);
+  od.exec("DROP TABLE IF EXISTS schema_migrations"); // an older backup has only the single marker
   od.prepare("UPDATE studio_settings SET value='7' WHERE name='schema_version'").run();
   od.close();
   const ov = verifyFile(old);

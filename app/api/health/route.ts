@@ -1,5 +1,5 @@
 import { db } from "../../../lib/studio/store";
-import { latest, schemaVersion } from "../../../lib/studio/migrate";
+import { pendingMigrations, schemaVersion } from "../../../lib/studio/migrate";
 import { workerActive } from "../../../lib/studio/backup/backup";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export function GET() {
     d.prepare("SELECT 1").get();
     const schema = schemaVersion(d);
     return Response.json(
-      { status: schema === latest ? "ok" : "degraded", schema, worker: workerActive(d) ? "active" : "idle" },
+      { status: pendingMigrations(d).length === 0 ? "ok" : "degraded", schema, worker: workerActive(d) ? "active" : "idle" },
       { status: 200, headers },
     );
   } catch {

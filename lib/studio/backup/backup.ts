@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, stat
 import { basename, join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { closeDb, db } from "../store";
-import { latest, migrate, schemaVersion } from "../migrate";
+import { latest, migrate, pendingMigrations, schemaVersion } from "../migrate";
 import { logSend } from "../messaging/log";
 
 /**
@@ -98,7 +98,7 @@ export function verifyFile(file: string): Verification {
     if (version > latest) return { ok: false, error: `Backup is from a newer Studio (schema ${version}, this app supports ${latest})` };
     const counts: Record<string, number> = {};
     for (const t of COUNTED) if (tables.has(t)) counts[t] = (d.prepare(`SELECT count(*) n FROM ${t}`).get() as { n: number }).n;
-    return { ok: true, schemaVersion: version, needsUpgrade: version < latest, counts };
+    return { ok: true, schemaVersion: version, needsUpgrade: pendingMigrations(d).length > 0, counts };
   } catch {
     return { ok: false, error: "Not a readable SQLite database" };
   } finally {

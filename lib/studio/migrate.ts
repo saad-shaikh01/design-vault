@@ -11,8 +11,13 @@ type Migration = {
   up: (d: DatabaseSync) => void;
 };
 
-/** Idempotent migrations. Never drop columns or rewrite leads.body. */
-export const migrations: Migration[] = [
+/**
+ * Idempotent migrations. Never drop columns or rewrite leads.body, never edit an applied body.
+ * Version ranges are reserved per phase (1-8 foundations chain, 20 P10, 30 P11, 40 P14, 50 P12, 60 P13,
+ * 70-72 P18, 80 P15, 90 P16, 100 P17), so they are NOT a single ordered line: the runner records every
+ * applied version in `schema_migrations` and runs whatever is missing, in ascending order.
+ */
+const declared: Migration[] = [
   {
     version: 1,
     name: "studio v3 foundations",
@@ -509,41 +514,105 @@ export const migrations: Migration[] = [
   },
 ];
 
+/** Every migration, ascending by version. */
+export const migrations: Migration[] = [...declared].sort((a, b) => a.version - b.version);
+for (let i = 1; i < migrations.length; i++)
+  if (migrations[i].version === migrations[i - 1].version) throw new Error(`Duplicate migration version ${migrations[i].version}`);
+
 export const latest = migrations[migrations.length - 1].version;
 
-export function schemaVersion(d: DatabaseSync) {
-  const row = d
-    .prepare("SELECT value FROM studio_settings WHERE name='schema_version'")
-    .get() as { value: string } | undefined;
-  return row ? Number(row.value) || 0 : 0;
+const LEDGER = `CREATE TABLE IF NOT EXISTS schema_migrations(
+  version INTEGER PRIMARY KEY,name TEXT NOT NULL DEFAULT '',applied_at TEXT NOT NULL,backfilled INTEGER NOT NULL DEFAULT 0)`;
+
+const legacyVersion = (d: DatabaseSync) => {
+  try {
+    const row = d.prepare("SELECT value FROM studio_settings WHERE name='schema_version'").get() as { value: string } | undefined;
+    return row ? Number(row.value) || 0 : 0;
+  } catch {
+    return 0; // no studio_settings table yet: a brand new database
+  }
+};
+
+/** Versions recorded in the ledger (empty when the table does not exist, e.g. a database from before this runner). */
+export function appliedVersions(d: DatabaseSync): Set<number> {
+  try {
+    return new Set((d.prepare("SELECT version FROM schema_migrations").all() as { version: number }[]).map((r) => r.version));
+  } catch {
+    return new Set();
+  }
 }
 
 /**
- * Brings the database to the latest schema. `file` is the on-disk path, used to
- * take a consistent backup (VACUUM INTO) before the first migration of an
- * existing database. Each migration runs in its own transaction.
+ * Highest schema version present. Combines the ledger with the old single `schema_version` marker, which is kept
+ * up to date for older tools, health checks and backup files (so a newer-than-supported file is still recognised).
+ */
+export function schemaVersion(d: DatabaseSync) {
+  return Math.max(legacyVersion(d), ...appliedVersions(d));
+}
+
+/** Migrations this database still has to run (read-only; works on a database opened read-only). */
+export function pendingMigrations(d: DatabaseSync): Migration[] {
+  const applied = appliedVersions(d);
+  const old = legacyVersion(d);
+  if (!applied.size && old) return migrations.filter((m) => !legacyApplied(m.version, old));
+  return migrations.filter((m) => !applied.has(m.version));
+}
+
+/**
+ * Which migrations a database that only has the old single `schema_version = old` must already have run.
+ * The foundations chain 1-8 ran strictly in order, so everything up to min(old, 8) ran. Above that, every phase owns a
+ * separate range, so only the block that holds `old` itself is known to be applied (for example 70-72 when old=72);
+ * the ranges of sibling phases are NOT assumed and run now (all migrations are idempotent).
+ */
+function legacyApplied(version: number, old: number) {
+  if (version <= Math.min(old, 8)) return true;
+  if (old <= 8) return false;
+  const block = Math.floor(old / 10) * 10;
+  return version >= block && version <= old;
+}
+
+/**
+ * Brings the database to the latest schema. `file` is the on-disk path, used to take a consistent backup
+ * (VACUUM INTO) before the first migration of an existing database. Every missing migration runs in ascending
+ * order, each in its own transaction together with its ledger row, so a failure leaves the earlier ones applied.
+ * Returns the highest version present.
  */
 export function migrate(d: DatabaseSync, file?: string, existed = false) {
-  let current = schemaVersion(d);
-  if (current >= latest) return current;
-  const backup = file && `${file}.bak-${current}`;
+  d.exec(LEDGER);
+  const old = legacyVersion(d);
+  if (!appliedVersions(d).size && old) {
+    // database from the single-marker runner: record what that marker proves, then continue normally
+    const stamp = new Date().toISOString();
+    const ins = d.prepare("INSERT OR IGNORE INTO schema_migrations(version,name,applied_at,backfilled) VALUES(?,?,?,1)");
+    d.exec("BEGIN IMMEDIATE");
+    try {
+      for (const m of migrations) if (legacyApplied(m.version, old)) ins.run(m.version, m.name, stamp);
+      d.exec("COMMIT");
+    } catch (e) {
+      d.exec("ROLLBACK");
+      throw e;
+    }
+  }
+  const applied = appliedVersions(d);
+  const todo = migrations.filter((m) => !applied.has(m.version));
+  if (!todo.length) return schemaVersion(d);
+  const backup = file && `${file}.bak-${schemaVersion(d)}`;
   if (backup && existed && !existsSync(backup)) {
     d.exec(`VACUUM INTO '${backup.replaceAll("'", "''")}'`);
   }
-  for (const m of migrations) {
-    if (m.version <= current) continue;
+  for (const m of todo) {
     d.exec("BEGIN IMMEDIATE");
     try {
       m.up(d);
+      d.prepare("INSERT INTO schema_migrations(version,name,applied_at) VALUES(?,?,?)").run(m.version, m.name, new Date().toISOString());
       d.prepare(
-        "INSERT INTO studio_settings(name,value) VALUES('schema_version',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",
+        "INSERT INTO studio_settings(name,value) VALUES('schema_version',?) ON CONFLICT(name) DO UPDATE SET value=MAX(CAST(value AS INTEGER),CAST(excluded.value AS INTEGER))",
       ).run(String(m.version));
       d.exec("COMMIT");
     } catch (e) {
       d.exec("ROLLBACK");
       throw e;
     }
-    current = m.version;
   }
-  return current;
+  return schemaVersion(d);
 }
