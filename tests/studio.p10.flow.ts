@@ -176,10 +176,10 @@ test("duplicates: groups, per-field choice, merge keeps both histories, dismiss"
   const { profile } = await import("../lib/studio/model");
   const [a, b, c, d] = add(
     [
-      profile.parse({ name: "Twin Plumbing", city: "Leeds", phone: "+447700900801", email: "twin@p10.test", state: "Missing" }),
-      profile.parse({ name: "Twin Plumbing Ltd", city: "Leeds", phone: "+44 7700 900801", website: "https://twin-plumbing.test", services: "Boilers", state: "Existing" }),
-      profile.parse({ name: "Pair Left", city: "York", phone: "+447700900802", state: "Missing" }),
-      profile.parse({ name: "Pair Right", city: "Bath", phone: "+447700900802", state: "Missing" }),
+      profile.parse({ name: "Twin Plumbing", city: "Leeds", phone: "+447700901801", email: "twin@p10.test", state: "Missing" }),
+      profile.parse({ name: "Twin Plumbing Ltd", city: "Leeds", phone: "+44 7700 901801", website: "https://twin-plumbing.test", services: "Boilers", state: "Existing" }),
+      profile.parse({ name: "Pair Left", city: "York", phone: "+447700901802", state: "Missing" }),
+      profile.parse({ name: "Pair Right", city: "Bath", phone: "+447700901802", state: "Missing" }),
     ],
     false,
   );
