@@ -34,6 +34,7 @@ const emptyTotals = (): Totals => ({
 });
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- parsed transcript JSON, shape checked at use
 const blocks = (c: unknown): any[] => (Array.isArray(c) ? c : []);
 
 /** Size of a tool_result body without keeping it: chars of text, plus image count. */
@@ -52,10 +53,12 @@ export function addSession(totals: Totals, jsonl: string): void {
   totals.sessions += 1;
   const toolNames = new Map<string, string>();
   // Streaming writes the same assistant message several times; keep the last per id.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- parsed transcript JSON
   const usageById = new Map<string, any>();
   let anon = 0;
   for (const line of jsonl.split(/\r?\n/)) {
     if (!line.trim()) continue;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- parsed transcript JSON
     let rec: any;
     try {
       rec = JSON.parse(line);

@@ -6,7 +6,6 @@ import { join, relative } from "node:path";
 import { NextRequest } from "next/server";
 import { closeDb } from "../lib/studio/store";
 import { clearLimits, limits, surface } from "../lib/studio/security/limit";
-import { newToken } from "../lib/studio/team/crypto";
 import { allowed, type Role } from "../lib/studio/team/roles";
 import { acceptInvitation, createInvitation, login } from "../lib/studio/team/users";
 import { proxy } from "../proxy";
