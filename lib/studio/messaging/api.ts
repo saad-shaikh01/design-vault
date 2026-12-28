@@ -32,6 +32,8 @@ import { addSuppression, listSuppression, removeSuppression } from "./suppressio
 import { deleteTemplate, listTemplates, previewTemplate, saveTemplate, validateTemplate } from "./templates";
 import { VARIABLES } from "./vars";
 import { readLog } from "./log";
+import { confirmSent, setOptIn, whatsappStatus } from "./whatsapp-flow";
+import { COUNTRIES } from "./whatsapp";
 
 const ids = z.array(z.string().min(1).max(80)).min(1).max(200);
 
@@ -68,6 +70,7 @@ export function messagingStatus(now = new Date()) {
     /** "mock": nothing is delivered. "live": email goes to a real provider. */
     mode: realEmail(s) ? ("live" as const) : ("mock" as const),
     email: emailStatus(s, now),
+    whatsapp: { ...whatsappStatus(s), countries: COUNTRIES },
     settings: s,
     ready: { email: missingSettings("email", s), whatsapp: missingSettings("whatsapp", s) },
     caps: {
@@ -125,8 +128,22 @@ export async function messagesPost(b: Record<string, unknown>, origin: string) {
   } else if (op === "plan") {
     return batchPlan(ids.parse(b.ids));
   } else if (op === "send") {
-    const r = await dispatch(z.string().parse(b.id), { ...c, manual: true });
-    return { result: r, message: r.ok ? (getMessage(z.string().parse(b.id)).provider === "mock" ? "Sent to the mock outbox" : "Email sent") : r.reason, message_row: getMessage(z.string().parse(b.id)), ...messagesGet(new URLSearchParams()) };
+    const id = z.string().parse(b.id);
+    const r = await dispatch(id, { ...c, manual: true });
+    const m = getMessage(id);
+    const message = !r.ok
+      ? r.reason
+      : r.status === "awaiting_confirmation"
+        ? "WhatsApp link ready. Press Send in WhatsApp, then mark it as sent here."
+        : m.provider === "mock"
+          ? "Sent to the mock outbox"
+          : m.channel === "whatsapp"
+            ? "WhatsApp message sent"
+            : "Email sent";
+    return { result: r, message, message_row: m, ...messagesGet(new URLSearchParams()) };
+  } else if (op === "mark-sent") {
+    confirmSent(z.string().parse(b.id), c);
+    message = "Marked as sent";
   } else throw Error("Action unavailable");
   return { message, ...messagesGet(new URLSearchParams()) };
 }
@@ -175,6 +192,10 @@ export async function messagingPost(b: Record<string, unknown>, origin = "http:/
         : "Test email written to the mock outbox. Nothing was delivered.",
       ...messagingGet(),
     };
+  } else if (op === "opt-in") {
+    const on = z.boolean().parse(b.optIn);
+    setOptIn(b.leadId, on, b.note);
+    message = on ? "WhatsApp opt-in recorded" : "WhatsApp opt-in withdrawn";
   } else if (op === "bounce") {
     const r = recordBounce({
       email: z.string().parse(b.email),

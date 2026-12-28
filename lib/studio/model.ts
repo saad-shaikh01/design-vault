@@ -127,6 +127,8 @@ export type Lead = {
   sent: number;
   channel?: string;
   tags?: string[];
+  /** The person agreed to receive WhatsApp messages from the owner (P5). Needed for the Cloud API. */
+  optIn?: { at: string; note: string };
 };
 export function score(l: Lead) {
   const p = l.profile;

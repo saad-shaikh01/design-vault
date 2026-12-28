@@ -1,5 +1,5 @@
-import { db, get, save } from "../store";
-import { log, type Lead } from "../model";
+import { db, get } from "../store";
+import type { Lead } from "../model";
 import { adapterFor, SendError, type Message, type SendContext } from "./adapter";
 import { cleanHeader, fromHeader, htmlFromText } from "./email";
 import { domainOf, recordBounce, sentToDomainToday, spacingWait } from "./compliance";
@@ -8,7 +8,10 @@ import { getMessage, type Ctx } from "./messages";
 import { suppressedBy } from "./suppression";
 import { activeShare } from "./vars";
 import { unsubscribeUrl } from "./unsubscribe";
-import { activity, logSend } from "./log";
+import { logSend } from "./log";
+import { recordSent } from "./record";
+import { assistedLink, cloudGate } from "./whatsapp-flow";
+import { normalisePhone } from "./whatsapp";
 
 export type GuardCode =
   | "not_sendable"
@@ -21,16 +24,19 @@ export type GuardCode =
   | "too_soon"
   | "outside_window"
   | "settings_incomplete"
-  | "invalid_recipient";
+  | "invalid_recipient"
+  | "opt_in_required"
+  | "template_missing";
 export type DispatchResult =
   | { ok: true; status: "sent"; providerId: string }
+  /** Assisted WhatsApp: every guard passed; the owner opens the link, presses Send in WhatsApp, then confirms. */
+  | { ok: true; status: "awaiting_confirmation"; providerId?: undefined; url: string; to: string; truncated: boolean; text: string }
   | { ok: false; status: string; code: GuardCode | "adapter_error"; reason: string; retryable: boolean };
 
-const stages: Lead["stage"][] = ["New", "Qualified", "Demo ready"];
 const PITCH = /\/p\/([a-f0-9]{48})/g;
 
 /** Builds the exact text and headers the adapter receives. */
-export function envelope(m: Message, l: Lead, c: Ctx): SendContext {
+export function envelope(m: Message, l: Lead, c: Ctx, whatsapp?: SendContext["whatsapp"]): SendContext {
   const s = getSettings();
   const url = unsubscribeUrl(c.origin, l.id);
   let text = m.body;
@@ -45,13 +51,14 @@ export function envelope(m: Message, l: Lead, c: Ctx): SendContext {
   }
   const email = m.channel === "email";
   return {
-    to: email ? l.profile.email.trim() : l.profile.phone,
+    to: email ? l.profile.email.trim() : waTo(l, s.defaultCountry),
     subject: email ? cleanHeader(m.subject) : m.subject,
     ...(email && {
       html: htmlFromText(text),
       from: s.fromEmail ? fromHeader(s.sender, s.fromEmail) : undefined,
       replyTo: s.replyTo || undefined,
     }),
+    ...(whatsapp && { whatsapp }),
     text,
     sender: s.sender,
     postalAddress: s.postalAddress,
@@ -59,6 +66,15 @@ export function envelope(m: Message, l: Lead, c: Ctx): SendContext {
     headers,
   };
 }
+
+const ctxDigits = (l: Lead, country: string) => {
+  const p = normalisePhone(l.profile.phone, country);
+  return p.ok ? p.digits : null;
+};
+const waTo = (l: Lead, country: string) => {
+  const p = normalisePhone(l.profile.phone, country);
+  return p.ok ? p.e164 : l.profile.phone;
+};
 
 function block(
   m: Message,
@@ -138,6 +154,12 @@ export async function dispatch(
   if (!valid.ok) return block(m, "invalid_recipient", valid.reason, false, { status: "failed", error: valid.reason }, now);
   if (!c.manual && m.scheduled_at && m.scheduled_at > now.toISOString())
     return block(m, "not_due", "Scheduled for " + m.scheduled_at, true, undefined, now);
+  let content: SendContext["whatsapp"];
+  if (adapter.id === "whatsapp-cloud") {
+    const g = cloudGate(m, l, c, s);
+    if (!g.ok) return block(m, g.code, g.reason, false, undefined, now);
+    content = g.content;
+  }
   if (adapter.verify) {
     const v = await adapter.verify(l);
     if (!v.ok) {
@@ -151,6 +173,13 @@ export async function dispatch(
       return block(m, "too_soon", `Spacing between emails: try again in ${wait} s`, true, undefined, now);
   }
 
+  if (adapter.id === "whatsapp-assisted") {
+    // Studio never sends in assisted mode: hand the owner a wa.me link and wait for "Mark as sent"
+    const link = assistedLink(m, l, s);
+    logSend("wa_link", "wa.me link prepared" + (link.truncated ? " (text shortened)" : ""), { leadId: l.id, messageId: m.id, channel: m.channel }, now);
+    return { ok: true, status: "awaiting_confirmation", url: link.url, to: link.to, truncated: link.truncated, text: link.text };
+  }
+
   // claim the message so a second call cannot send it again
   const claim = db()
     .prepare("UPDATE messages SET status='sending',provider=? WHERE id=? AND status IN ('approved','scheduled')")
@@ -158,12 +187,9 @@ export async function dispatch(
   if (!claim.changes)
     return { ok: false, status: "sending", code: "not_sendable", reason: "Already being sent", retryable: false };
   try {
-    const { providerId } = await adapter.send(m, envelope(m, l, c));
-    db()
-      .prepare("UPDATE messages SET status='sent',sent_at=?,provider_id=?,error=NULL,recipient=? WHERE id=?")
-      .run(now.toISOString(), providerId, email ? l.profile.email.trim().toLowerCase() : null, m.id);
-    logSend("sent", `${adapter.id} · ${providerId}`, { leadId: l.id, messageId: m.id, channel: m.channel }, now);
-    afterSend(l.id, m, now);
+    const { providerId } = await adapter.send(m, envelope(m, l, c, content));
+    recordSent(m, l, adapter.id, providerId, email ? l.profile.email.trim().toLowerCase() : m.channel === "whatsapp" ? ctxDigits(l, s.defaultCountry) : null, now);
+
     return { ok: true, status: "sent", providerId };
   } catch (e) {
     const reason = e instanceof Error ? e.message.slice(0, 240) : "Send failed";
@@ -177,14 +203,3 @@ export async function dispatch(
   }
 }
 
-/** Lead bookkeeping after a successful send: counters, stage, follow-up, timeline. */
-function afterSend(leadId: string, m: Message, now: Date) {
-  const l = get(leadId);
-  l.sent++;
-  l.channel = m.channel === "email" ? "Email" : "WhatsApp";
-  if (stages.includes(l.stage)) l.stage = "Contacted";
-  if (!l.follow) l.follow = new Date(now.getTime() + 3 * 86400000).toISOString().slice(0, 10);
-  log(l, `${l.channel} sent · ${m.subject || m.body.slice(0, 80)}`);
-  save(l);
-  activity(leadId, "message", `${l.channel} message sent`, now);
-}

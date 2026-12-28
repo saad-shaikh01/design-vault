@@ -130,6 +130,13 @@ export const migrations: Migration[] = [
  CREATE INDEX IF NOT EXISTS messages_sent_at ON messages(channel,status,sent_at);`);
     },
   },
+  {
+    version: 6,
+    name: "whatsapp: index for inbound replies (consent and 24-hour window lookups)",
+    up(d) {
+      d.exec("CREATE INDEX IF NOT EXISTS messages_lead_channel_kind ON messages(lead_id,channel,kind,created_at)");
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

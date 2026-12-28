@@ -32,6 +32,8 @@ export function MessagingSettings() {
   const [data, setData] = useState<Data>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** WhatsApp mode chosen in the dropdown but not saved yet (decides which fields are shown) */
+  const [waPick, setWaPick] = useState<string | null>(null);
   const load = useCallback(
     () =>
       fetch(api, { cache: "no-store" })
@@ -79,6 +81,12 @@ export function MessagingSettings() {
     );
   const s = data.settings;
   const email = data.email;
+  const wa = data.whatsapp;
+  const tpl = s.whatsappTemplates;
+  const list = (v: FormDataEntryValue | undefined) =>
+    String(v ?? "")
+      .split(/[\s,]+/)
+      .filter(Boolean);
   const missing = [...new Set([...data.ready.email, ...data.ready.whatsapp])];
   return (
     <>
@@ -290,6 +298,159 @@ export function MessagingSettings() {
             Last 7 days: {email.bounces.sent} real emails sent, {email.bounces.hard} hard bounces ({(email.bounces.rate * 100).toFixed(1)}%).
           </p>
         )}
+      </section>
+
+      <section className="mg-section" aria-labelledby="ms-wa">
+        <h2 id="ms-wa">WhatsApp</h2>
+        <div className="mg-banner" data-tone={wa.live ? "warn" : "info"} role="status" data-mode={wa.mode}>
+          {wa.live ? <TriangleAlert size={16} aria-hidden="true" /> : <Info size={16} aria-hidden="true" />}
+          <span>
+            {wa.mode === "cloud" ? (
+              <>
+                <strong>Cloud API is on.</strong> Approved template messages are delivered for real to people who opted in, through the WhatsApp Business
+                Platform.
+              </>
+            ) : wa.mode === "assisted" ? (
+              <>
+                <strong>Assisted mode.</strong> Studio opens WhatsApp with the message filled in. You press Send there, then mark it as sent. Nothing is sent
+                automatically and your number is never automated.
+              </>
+            ) : (
+              <>
+                <strong>Mock mode.</strong> Nothing is delivered. WhatsApp messages go to the local test outbox. Choose assisted mode to send by hand from your
+                own WhatsApp.
+              </>
+            )}
+          </span>
+        </div>
+        {wa.warnings.map((w) => (
+          <div className="mg-banner" data-tone="warn" role="status" key={w}>
+            <TriangleAlert size={16} aria-hidden="true" />
+            <span>{w}</span>
+          </div>
+        ))}
+        <form
+          className="mg-form"
+          aria-label="WhatsApp settings"
+          onSubmit={(e: FormEvent<HTMLFormElement>) => {
+            const v = fields(e);
+            void run({
+              op: "settings",
+              whatsappMode: v.whatsappMode,
+              // leaving cloud mode always switches the live API off
+              ...(v.whatsappMode !== "cloud" && { whatsappLive: false }),
+              defaultCountry: v.defaultCountry,
+              // template fields only exist while Cloud API is the selected mode; otherwise keep what is saved
+              ...(v.firstName !== undefined && {
+              whatsappTemplates: {
+                first: { name: String(v.firstName ?? "").trim(), language: String(v.firstLang ?? "en").trim() || "en", params: list(v.firstParams) },
+                followup: { name: String(v.followName ?? "").trim(), language: String(v.followLang ?? "en").trim() || "en", params: list(v.followParams) },
+              },
+              }),
+            }, () => setWaPick(null));
+          }}
+        >
+          <FormSelect
+            name="whatsappMode"
+            label="Mode"
+            items={[
+              { value: "mock", label: "Mock (nothing is delivered)" },
+              { value: "assisted", label: "Assisted (you press Send in WhatsApp)" },
+              { value: "cloud", label: "Cloud API (optional, approved templates)" },
+            ]}
+            value={s.whatsappMode}
+            onChange={setWaPick}
+          />
+          <FormSelect
+            name="defaultCountry"
+            label="Default country for numbers without a country code"
+            items={[{ value: "", label: "None (require +country code)" }, ...wa.countries.map((x) => ({ value: x.iso, label: `${x.name} (+${x.dial})` }))]}
+            value={s.defaultCountry}
+          />
+          <p className="st-sub" style={{ margin: 0 }}>
+            Numbers are converted to international format (E.164) before any link or message is built. A number that cannot be converted is rejected, never guessed.
+          </p>
+          {(waPick ?? s.whatsappMode) === "cloud" && (
+            <>
+              <p className="st-sub" style={{ margin: 0 }}>
+                {wa.configured
+                  ? "Server credentials found. They are read from the environment and never shown here."
+                  : `Server credentials missing: ${wa.missingEnv.join(", ") || "WHATSAPP_MODE=cloud, WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID"}. Add them to the server environment and restart.`}{" "}
+                Meta only allows business-started messages as approved templates, and only to people who opted in. Enter the template names exactly as approved in Meta
+                Business Manager. Parameters fill {"{{1}}"}, {"{{2}}"}… in order; use variable names such as contact, business, city, pitch_link.
+              </p>
+              <fieldset className="mg-tpl">
+                <legend className="sr-only">First message template</legend>
+                <h3>First message template</h3>
+                <div className="mg-row">
+                  <label>
+                    Template name
+                    <input name="firstName" defaultValue={tpl.first.name} maxLength={512} placeholder="website_concept_intro" />
+                  </label>
+                  <label>
+                    Language
+                    <input name="firstLang" defaultValue={tpl.first.language} maxLength={8} placeholder="en_GB" />
+                  </label>
+                </div>
+                <label>
+                  Parameters in order
+                  <input name="firstParams" defaultValue={tpl.first.params.join(", ")} placeholder="contact, business, pitch_link" />
+                </label>
+              </fieldset>
+              <fieldset className="mg-tpl">
+                <legend className="sr-only">Follow-up template</legend>
+                <h3>Follow-up template</h3>
+                <div className="mg-row">
+                  <label>
+                    Template name
+                    <input name="followName" defaultValue={tpl.followup.name} maxLength={512} placeholder="website_concept_followup" />
+                  </label>
+                  <label>
+                    Language
+                    <input name="followLang" defaultValue={tpl.followup.language} maxLength={8} placeholder="en_GB" />
+                  </label>
+                </div>
+                <label>
+                  Parameters in order
+                  <input name="followParams" defaultValue={tpl.followup.params.join(", ")} placeholder="contact, business" />
+                </label>
+              </fieldset>
+            </>
+          )}
+          <div className="mg-actions">
+            <button className="primary" disabled={busy}>
+              Save WhatsApp settings
+            </button>
+            {s.whatsappMode === "cloud" &&
+              (s.whatsappLive ? (
+                <button type="button" disabled={busy} onClick={() => void run({ op: "settings", whatsappLive: false })}>
+                  Turn Cloud API off
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy || !tpl.first.name}
+                  title={!tpl.first.name ? "Save an approved first-message template first" : undefined}
+                  onClick={async () => {
+                    const ok = await ask.confirm({
+                      title: "Turn the WhatsApp Cloud API on?",
+                      confirm: "Turn Cloud API on",
+                      tone: "danger",
+                      body: (
+                        <p>
+                          Approved WhatsApp messages will be delivered to real people through your WhatsApp Business number, as approved templates, and only to leads
+                          marked as opted in. Caps, the send window and the suppression list stay in force. You are responsible for consent and compliance.
+                        </p>
+                      ),
+                    });
+                    if (ok) void run({ op: "settings", whatsappLive: true, confirmRealWhatsapp: true });
+                  }}
+                >
+                  Turn Cloud API on…
+                </button>
+              ))}
+          </div>
+        </form>
       </section>
 
       <section className="mg-section" aria-labelledby="ms-sup">

@@ -2,21 +2,27 @@
 import { useEffect, useState } from "react";
 
 export type SendMode = "mock" | "live";
-let cached: Promise<SendMode> | null = null;
+export type WhatsappMode = "mock" | "assisted" | "cloud";
+type Status = { mode: SendMode; whatsapp: WhatsappMode };
+let cached: Promise<Status> | null = null;
 const load = () =>
   (cached ??= fetch("/api/studio/messaging", { cache: "no-store" })
     .then((r) => r.json())
-    .then((d: { mode?: SendMode }) => (d.mode === "live" ? "live" : "mock") as SendMode)
-    .catch(() => "mock" as SendMode));
+    .then(
+      (d: { mode?: SendMode; whatsapp?: { mode?: WhatsappMode } }): Status => ({
+        mode: d.mode === "live" ? "live" : "mock",
+        whatsapp: d.whatsapp?.mode === "cloud" || d.whatsapp?.mode === "assisted" ? d.whatsapp.mode : "mock",
+      }),
+    )
+    .catch((): Status => ({ mode: "mock", whatsapp: "mock" })));
 
-/** Whether email goes to a real provider ("live") or only to the local test outbox ("mock"). */
-export function useSendMode(): SendMode {
-  const [mode, setMode] = useState<SendMode>("mock");
+function useStatus(): Status {
+  const [status, setStatus] = useState<Status>({ mode: "mock", whatsapp: "mock" });
   useEffect(() => {
     let on = true;
     const refresh = () => {
       cached = null;
-      void load().then((m) => on && setMode(m));
+      void load().then((m) => on && setStatus(m));
     };
     refresh();
     window.addEventListener("studio:changed", refresh);
@@ -25,5 +31,10 @@ export function useSendMode(): SendMode {
       window.removeEventListener("studio:changed", refresh);
     };
   }, []);
-  return mode;
+  return status;
 }
+
+/** Whether email goes to a real provider ("live") or only to the local test outbox ("mock"). */
+export const useSendMode = (): SendMode => useStatus().mode;
+/** How WhatsApp works right now: "mock" (nothing delivered), "assisted" (owner presses Send in WhatsApp) or "cloud" (live API). */
+export const useWhatsappMode = (): WhatsappMode => useStatus().whatsapp;

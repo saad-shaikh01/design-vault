@@ -1,7 +1,9 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Lead } from "../model";
-import { getSettings, realEmail, type Channel } from "./settings";
+import { getSettings, realEmail, whatsappEffective, type Channel } from "./settings";
+import { normalisePhone } from "./whatsapp";
+import { whatsappCloudAdapter, type CloudContent } from "./whatsapp-cloud";
 import { realEmailAdapter } from "./email";
 export { SendError } from "./send-error";
 
@@ -37,6 +39,8 @@ export type SendContext = {
   html?: string;
   from?: string;
   replyTo?: string;
+  /** WhatsApp Cloud only: the approved template (or in-window text) to send. */
+  whatsapp?: CloudContent;
 };
 
 export interface ChannelAdapter {
@@ -102,6 +106,21 @@ function mock(channel: Channel): ChannelAdapter {
     },
   };
 }
+/**
+ * Assisted WhatsApp: Studio never sends. dispatch() stops after the guards and returns a wa.me link;
+ * the owner presses Send in WhatsApp and then confirms in Studio. send() therefore always refuses.
+ */
+const assisted: ChannelAdapter = {
+  id: "whatsapp-assisted",
+  channel: "whatsapp",
+  validate(lead) {
+    const p = normalisePhone(lead.profile.phone, getSettings().defaultCountry);
+    return p.ok ? { ok: true } : { ok: false, reason: p.reason };
+  },
+  async send() {
+    throw Error("Assisted WhatsApp messages are sent by the owner in WhatsApp, not by Studio");
+  },
+};
 let override: Partial<Record<Channel, ChannelAdapter>> = {};
 /** Tests and later phases replace adapters here; the mock is the default. */
 export function setAdapters(a: Partial<Record<Channel, ChannelAdapter>>) {
@@ -113,6 +132,11 @@ export function adapterFor(channel: Channel): ChannelAdapter {
   if (channel === "email") {
     const s = getSettings();
     if (realEmail(s)) return realEmailAdapter(s.emailProvider as "smtp" | "resend");
+  }
+  if (channel === "whatsapp") {
+    const mode = whatsappEffective();
+    if (mode === "cloud") return whatsappCloudAdapter();
+    if (mode === "assisted") return assisted;
   }
   return mock(channel);
 }

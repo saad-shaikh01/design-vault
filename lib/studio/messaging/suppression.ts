@@ -1,5 +1,7 @@
 import { db } from "../store";
 import type { Lead } from "../model";
+import { getSettings } from "./settings";
+import { normalisePhone } from "./whatsapp";
 
 export type SuppressionKind = "email" | "phone" | "domain";
 export type SuppressionRow = {
@@ -33,7 +35,12 @@ export function addSuppression(
   reason = "",
   now = new Date(),
 ) {
-  const key = normaliseKey(kind, value);
+  let key = normaliseKey(kind, value);
+  if (kind === "phone") {
+    // a number typed in national format is stored as E.164 digits so it matches at send time
+    const p = normalisePhone(value, getSettings().defaultCountry);
+    if (p.ok) key = p.digits;
+  }
   db()
     .prepare(
       "INSERT INTO suppression(key,kind,reason,created_at) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET reason=excluded.reason,kind=excluded.kind",
@@ -57,6 +64,8 @@ export function leadKeys(l: Lead) {
   if (email) keys.push({ key: email, kind: "email" });
   const phone = digits(l.profile.phone);
   if (phone.length >= 7) keys.push({ key: phone, kind: "phone" });
+  const e164 = normalisePhone(l.profile.phone, getSettings().defaultCountry);
+  if (e164.ok && e164.digits !== phone) keys.push({ key: e164.digits, kind: "phone" });
   const domain = email.split("@")[1];
   if (domain) keys.push({ key: domain, kind: "domain" });
   return keys;

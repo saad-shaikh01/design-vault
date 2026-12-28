@@ -420,6 +420,7 @@ export function OutreachTab(c: Ctx) {
         data={c.outbox}
         reload={c.reload}
         canDraft={!c.l.blocked}
+        optIn={c.l.optIn}
       />
       {c.active ? (
         <Outreach

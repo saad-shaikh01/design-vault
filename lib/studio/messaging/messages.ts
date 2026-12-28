@@ -9,6 +9,7 @@ import { unsubscribeUrl } from "./unsubscribe";
 import { activity, logSend } from "./log";
 import { getTemplate } from "./templates";
 import { suppressedBy } from "./suppression";
+import { normalisePhone } from "./whatsapp";
 
 export type { Message };
 export const MESSAGE_STATUSES = [
@@ -53,6 +54,10 @@ export function recipientProblem(l: Lead, channel: Channel) {
     return "no email address";
   if (channel === "whatsapp" && l.profile.phone.replace(/\D/g, "").length < 7)
     return "no phone number";
+  if (channel === "whatsapp" && getSettings().whatsappMode !== "mock") {
+    const p = normalisePhone(l.profile.phone, getSettings().defaultCountry);
+    if (!p.ok) return "no usable WhatsApp number (" + p.reason + ")";
+  }
   return "";
 }
 

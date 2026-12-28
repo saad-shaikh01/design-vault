@@ -454,3 +454,83 @@
   flex-basis: 100%;
   margin: 0;
 }
+
+/* WhatsApp (P5) */
+.mg-chip[data-wa-mode="assisted"] {
+  background: #e8f5ee;
+  border-color: #b7dcc6;
+  color: #17603a;
+}
+.mg-chip[data-wa-mode="cloud"] {
+  background: #fff4dc;
+  border-color: #e3c58a;
+  color: #7a5200;
+}
+.mg-wa {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #b7dcc6;
+  border-radius: 12px;
+  background: #f1faf5;
+  font-size: 14px;
+  color: #214a35;
+}
+.mg-wa p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mg-wa {
+    animation: mg-wa-in 160ms ease-out;
+  }
+  @keyframes mg-wa-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+.mg-consent {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  margin: 0 0 14px;
+  border: 1px solid #c8d2e4;
+  border-radius: 12px;
+  background: #fff;
+}
+.mg-consent h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.mg-consent p {
+  margin: 0;
+  font-size: 13px;
+  color: #3b4d68;
+}
+.mg-consent form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.mg-consent label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3b4d68;
+  flex: 1 1 14em;
+}
+.mg-tpl {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #c8d2e4;
+  border-radius: 12px;
+  background: #fff;
+}
+.mg-tpl h3 {
+  margin: 0;
+  font-size: 14px;
+}

@@ -10,6 +10,7 @@ import { Empty, FormSelect } from "../../ui";
 import { api, MessageCard } from "../../outbox/message-card";
 import { useSendMode } from "../../mode";
 
+const remembered = new Map<string, "email" | "whatsapp">();
 export type LeadMessaging = {
   messages: MessageRow[];
   messaging: ReturnType<typeof messagingStatus>;
@@ -22,15 +23,22 @@ export function LeadMessages({
   data,
   reload,
   canDraft,
+  optIn,
 }: {
   leadId: string;
   data: LeadMessaging;
   reload: () => void;
   canDraft: boolean;
+  optIn?: { at: string; note: string };
 }) {
   const toast = useToast();
   const sendMode = useSendMode();
-  const [channel, setChannel] = useState<"email" | "whatsapp">("email");
+  // the workspace remounts this view whenever the lead is saved, so the chosen channel is remembered per lead
+  const [channel, pick] = useState<"email" | "whatsapp">(() => remembered.get(leadId) ?? "email");
+  const setChannel = (c: "email" | "whatsapp") => {
+    remembered.set(leadId, c);
+    pick(c);
+  };
   const options = data.templates.filter((t) => t.channel === channel);
   const [template, setTemplate] = useState("");
   const chosen = options.find((t) => t.id === template)?.id ?? options[0]?.id ?? "";
@@ -90,6 +98,7 @@ export function LeadMessages({
           Create draft
         </button>
       </div>
+      {channel === "whatsapp" && <WhatsappConsent leadId={leadId} optIn={optIn} mode={data.messaging.whatsapp.mode} reload={reload} />}
       {!canDraft && <p className="mg-invalid">Do-not-contact leads cannot be drafted.</p>}
       {data.messages.length ? (
         <ul className="mg-list" aria-label="Drafts for this lead">
@@ -101,6 +110,74 @@ export function LeadMessages({
         <Empty title="No drafts for this lead yet">Create a draft above. Approving and sending happens here or in the Outbox.</Empty>
       )}
       <Link href={"/studio/outbox?status=draft&lead=" + leadId}>Open in Outbox</Link>
+    </section>
+  );
+}
+
+/** Records whether this person agreed to WhatsApp messages. The Cloud API refuses to send without it. */
+function WhatsappConsent({
+  leadId,
+  optIn,
+  mode,
+  reload,
+}: {
+  leadId: string;
+  optIn?: { at: string; note: string };
+  mode: "mock" | "assisted" | "cloud";
+  reload: () => void;
+}) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  async function save(on: boolean) {
+    setBusy(true);
+    try {
+      const r = await post<{ message: string }>("/api/studio/messaging", { op: "opt-in", leadId, optIn: on, note });
+      toast(r.message);
+      setNote("");
+      reload();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not save", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="mg-consent" aria-labelledby="wc-title">
+      <h3 id="wc-title">WhatsApp consent</h3>
+      {optIn ? (
+        <>
+          <p>
+            Opted in on {new Date(optIn.at).toLocaleDateString(undefined, { dateStyle: "medium" })}
+            {optIn.note ? `: ${optIn.note}` : ""}.
+          </p>
+          <div className="mg-actions">
+            <button type="button" disabled={busy} onClick={() => void save(false)}>
+              Withdraw opt-in
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p>
+            {mode === "cloud"
+              ? "The WhatsApp Cloud API only delivers to people who agreed to hear from you (or wrote to you first). Record how they agreed before sending."
+              : "Optional in assisted mode, where you press Send yourself. Record it if the person agreed to WhatsApp messages; the Cloud API needs it."}
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save(true);
+            }}
+          >
+            <label>
+              How did they agree? (optional)
+              <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="e.g. asked me to message them on WhatsApp" />
+            </label>
+            <button disabled={busy}>Record opt-in</button>
+          </form>
+        </>
+      )}
     </section>
   );
 }

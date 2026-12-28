@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { db } from "../store";
+import { COUNTRY_ISOS, missingCloudEnv } from "./whatsapp";
+import { VARIABLES } from "./vars";
 
 export const HARD_CAP = 100;
 const hour = z.coerce.number().int().min(0).max(24);
@@ -18,6 +20,20 @@ const address = (label: string) =>
     .toLowerCase()
     .max(254)
     .regex(/^$|^[^\s@<>,;"()]+@[^\s@<>,;"()]+\.[a-z]{2,}$/, `Enter a valid ${label} address`);
+/** An approved WhatsApp template and the lead variables that fill its {{1}}, {{2}}… placeholders in order. */
+const waTemplate = z.object({
+  name: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_]{0,512}$/, "Template names use lowercase letters, digits and underscores")
+    .default(""),
+  language: z
+    .string()
+    .trim()
+    .regex(/^[a-z]{2,3}(_[A-Za-z]{2})?$/, "Use a language code such as en or en_GB")
+    .default("en"),
+  params: z.array(z.enum(VARIABLES.filter((v) => v !== "unsubscribe_link") as [string, ...string[]])).max(10).default([]),
+});
 export const messagingSettings = z
   .object({
     sender: z.string().trim().max(120).default(""),
@@ -38,6 +54,18 @@ export const messagingSettings = z
     spacingMax: z.coerce.number().int().min(0).max(900).default(150),
     warmup: z.boolean().default(true),
     /** First day of the warm-up ramp (YYYY-MM-DD, settings time zone); set when real sending is first enabled. */
+    /**
+     * WhatsApp (P5). "mock": nothing is delivered. "assisted": Studio builds a wa.me link and the
+     * owner presses Send in WhatsApp. "cloud": WhatsApp Business Cloud API, only after whatsappLive.
+     */
+    whatsappMode: z.enum(["mock", "assisted", "cloud"]).default("mock"),
+    /** The Cloud API is used only when this is on (explicit confirmation) and whatsappMode is cloud. */
+    whatsappLive: z.boolean().default(false),
+    /** Country used for numbers written without a country code (ISO code, e.g. PK). */
+    defaultCountry: z.enum(["", ...COUNTRY_ISOS] as [string, ...string[]]).default(""),
+    whatsappTemplates: z
+      .object({ first: waTemplate.prefault({}), followup: waTemplate.prefault({}) })
+      .prefault({}),
     warmupStart: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default(""),
   })
   .refine((s) => s.spacingMin <= s.spacingMax, {
@@ -55,6 +83,10 @@ export const messagingSettings = z
   .refine((s) => !s.realSending || (s.emailProvider !== "mock" && !!s.fromEmail), {
     message: "Choose SMTP or Resend and enter a from address before turning real sending on",
     path: ["realSending"],
+  })
+  .refine((s) => !s.whatsappLive || (s.whatsappMode === "cloud" && !!s.whatsappTemplates.first.name), {
+    message: "Choose Cloud API and map an approved first-message template before turning live WhatsApp on",
+    path: ["whatsappLive"],
   })
   .refine((s) => s.windowStart < s.windowEnd, {
     message: "The send window must end after it starts",
@@ -79,7 +111,7 @@ export function getSettings(): MessagingSettings {
 export function saveSettings(input: unknown, now = new Date()) {
   const before = getSettings();
   const patch = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-  const { confirmRealSending, ...rest } = patch;
+  const { confirmRealSending, confirmRealWhatsapp, ...rest } = patch;
   // partial updates keep what they do not mention (older callers only send the P3 fields)
   const s = messagingSettings.parse({ ...before, ...rest });
   if (s.realSending && !before.realSending) {
@@ -87,6 +119,8 @@ export function saveSettings(input: unknown, now = new Date()) {
       throw Error("Turning real sending on needs an explicit confirmation");
     s.warmupStart = zoned(now, s.timezone).date;
   }
+  if (s.whatsappLive && !before.whatsappLive && confirmRealWhatsapp !== true)
+    throw Error("Turning live WhatsApp sending on needs an explicit confirmation");
   db()
     .prepare(
       "INSERT INTO studio_settings(name,value) VALUES('messaging',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",
@@ -98,6 +132,10 @@ export function saveSettings(input: unknown, now = new Date()) {
 export type Channel = "email" | "whatsapp";
 /** True when email goes to a real provider (never the default). */
 export const realEmail = (s = getSettings()) => s.realSending && s.emailProvider !== "mock";
+export type WhatsappMode = "mock" | "assisted" | "cloud";
+/** The WhatsApp mode in force. "cloud" only when selected and switched on; otherwise nothing real can be sent. */
+export const whatsappEffective = (s = getSettings()): WhatsappMode =>
+  s.whatsappMode === "cloud" ? (s.whatsappLive ? "cloud" : "mock") : s.whatsappMode;
 /** What must be filled in before a channel may send. Empty means ready. */
 export function missingSettings(channel: Channel, s = getSettings()) {
   const missing: string[] = [];
@@ -107,6 +145,7 @@ export function missingSettings(channel: Channel, s = getSettings()) {
     if (!s.fromEmail) missing.push("from email address");
     missing.push(...missingCredentials(s.emailProvider as "smtp" | "resend"));
   }
+  if (channel === "whatsapp" && whatsappEffective(s) === "cloud") missing.push(...missingCloudEnv());
   return missing;
 }
 /** Environment variables a provider needs that are not set. Names only, never values. */
