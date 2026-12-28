@@ -130,6 +130,8 @@ export function eraseLead(leadId: string, token: string, opts: { reason?: string
     d.prepare("UPDATE referrals SET referrer_lead_id='' WHERE referrer_lead_id=?").run(leadId);
     d.prepare("DELETE FROM assets WHERE lead=?").run(leadId);
     if (l.share) d.prepare("DELETE FROM counters WHERE token=?").run(l.share.token);
+    // suggestions from sourcing (P10) that still hold this person's details and never became a lead
+    for (const e of emails) d.prepare("DELETE FROM sourcing_candidates WHERE status<>'added' AND lower(profile) LIKE ? ESCAPE '\\'").run("%" + e.replace(/[\\%_]/g, "\\$&") + "%");
     d.prepare("DELETE FROM bounces WHERE lead_id=?").run(leadId);
     for (const e of emails) d.prepare("DELETE FROM bounces WHERE lower(email)=?").run(e);
     for (const k of [...emails, ...phones])

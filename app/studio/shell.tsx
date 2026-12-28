@@ -83,11 +83,11 @@ const groups: { label: string; items: Item[] }[] = [
   {
     label: "Insights",
     items: [
-      { href: "/studio/projects", label: "Projects", icon: FolderKanban, match: ["/studio/projects"] },
-      { href: "/studio/billing", label: "Billing", icon: Receipt, match: ["/studio/billing"] },
+      { href: "/studio/projects", label: "Projects", icon: FolderKanban, match: ["/studio/projects"], roles: ["owner"] },
+      { href: "/studio/billing", label: "Billing", icon: Receipt, match: ["/studio/billing"], roles: ["owner"] },
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
       { href: "/studio/sources", label: "Lead sources", icon: Percent, roles: ["owner"] },
-      { href: "/studio/notifications", label: "Notifications", icon: Bell, unread: true },
+      { href: "/studio/notifications", label: "Notifications", icon: Bell, unread: true, roles: ["owner"] },
       { href: "/studio/compliance", label: "Compliance", icon: ShieldCheck, roles: ["owner"] },
       { href: "/studio/settings", label: "Settings", icon: Settings, roles: ["owner"] },
     ],
@@ -106,7 +106,7 @@ function Nav() {
   const { me } = usePlatform();
   const role = me?.role ?? "owner";
   const [due, setDue] = useState(0);
-  const unread = useUnread();
+  const unread = useUnread(role === "owner");
   // the badge follows the dashboard's follow-up count; pages announce changes with "studio:changed"
   useEffect(() => {
     let live = true;

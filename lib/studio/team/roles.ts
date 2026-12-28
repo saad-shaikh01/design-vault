@@ -14,9 +14,19 @@ const ownerOnly = [
   "/api/studio/backup",
   "/api/studio/suppression",
   "/api/studio/messaging", // provider status, sender identity, test email
+  // integration review of P11-P17: money, erasure/export of personal data, client files and the owner's own alert channels
+  "/api/studio/billing", // proposals, invoices, payments, revenue
+  "/api/studio/compliance", // erase, export, retention, do-not-contact registry
+  "/api/studio/portal", // delivery projects, client files, portal links
+  "/api/studio/notifications", // alert channels and the digest are the owner's
   "/studio/team",
   "/studio/integrations",
   "/studio/settings",
+  "/studio/billing",
+  "/studio/compliance",
+  "/studio/projects",
+  "/studio/notifications",
+  "/studio/sources", // lead-source revenue (ROI)
 ];
 /** Paths a viewer may read (GET only). Everything else is denied for viewers. */
 const viewerRead = [

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { profile, type Profile } from "../model";
 import { add, db, get, save, transaction } from "../store";
 import { DupIndex, describe } from "./dedupe";
+import { screenProfile } from "../compliance/tombstone";
 
 export type Candidate = {
   id: string;
@@ -35,6 +36,12 @@ export function classify(profiles: Profile[], idx = DupIndex.load()) {
   const fresh: number[] = [];
   const skipped: Skipped[] = [];
   profiles.forEach((p, i) => {
+    // erased people and the do-not-contact list are never suggested again (P17)
+    const held = screenProfile(p);
+    if (!held.ok) {
+      skipped.push({ index: i, name: p.name, reason: "Not offered: " + (held.reason === "erased" ? "this person asked to be erased" : "on the do-not-contact list") });
+      return;
+    }
     const m = idx.find(p);
     if (m) skipped.push({ index: i, name: p.name, reason: "Duplicate: " + describe(m) });
     else {
@@ -97,6 +104,14 @@ export function approveCandidates(list: string[], now = new Date()) {
     const out = { added: [] as string[], skipped: [] as Skipped[] };
     const upd = d.prepare("UPDATE sourcing_candidates SET status=?,lead_id=?,decided_at=?,note=? WHERE id=?");
     rows.forEach((c, i) => {
+      const held = screenProfile(c.profile);
+      if (!held.ok) {
+        // queued before the erasure or the suppression: never becomes a lead
+        const why = held.reason === "erased" ? "Erased person" : "On the do-not-contact list";
+        upd.run("rejected", null, now.toISOString(), why, c.id);
+        out.skipped.push({ index: i, name: c.profile.name, reason: why });
+        return;
+      }
       const m = idx.find(c.profile);
       if (m) {
         upd.run("rejected", null, now.toISOString(), "Duplicate: " + describe(m), c.id);

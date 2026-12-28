@@ -1,4 +1,4 @@
-import { operator } from "../auth";
+import { deny, operator } from "../auth";
 import { limited, localPost } from "../http";
 import { fail, json } from "../api/common";
 import { disposition } from "./files";
@@ -7,7 +7,7 @@ import { portalUpload } from "./api";
 
 /** Owner-only: upload a final file. */
 export async function ownerUpload(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     const form = await (await limited(r, uploadRequestLimit())).formData();
@@ -18,7 +18,7 @@ export async function ownerUpload(r: Request) {
 }
 /** Owner-only: download any file of any project, held or not. */
 export async function ownerDownload(r: Request) {
-  if (!operator(r)) return new Response("Sign in as owner", { status: 401 });
+  if (!operator(r)) return new Response(deny(r).status === 403 ? "Not allowed for your role" : "Sign in as owner", { status: deny(r).status });
   const q = new URL(r.url).searchParams;
   const f = fileOf(q.get("project") ?? "", q.get("file") ?? "");
   const data = f && (await readFile(f));

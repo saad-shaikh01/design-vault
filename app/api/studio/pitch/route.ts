@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { operator } from "../../../../lib/studio/auth";
+import { deny, operator } from "../../../../lib/studio/auth";
 import { limited, localPost } from "../../../../lib/studio/http";
 import { fail, json } from "../../../../lib/studio/api/common";
 import { originOf } from "../../../../lib/studio/api/route";
@@ -8,7 +8,7 @@ import { MAX_VIDEO_BYTES } from "../../../../lib/studio/pitch/media";
 
 /** Owner-only pitch controls: analytics, link options, walkthrough video and hosted demos. */
 export async function GET(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     return json(pitchState(z.uuid().parse(new URL(r.url).searchParams.get("lead"))));
   } catch (e) {
@@ -16,7 +16,7 @@ export async function GET(r: Request) {
   }
 }
 export async function POST(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     if ((r.headers.get("content-type") ?? "").startsWith("multipart/form-data")) {

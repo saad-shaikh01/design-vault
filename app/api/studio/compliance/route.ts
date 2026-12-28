@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { operator } from "../../../../lib/studio/auth";
+import { deny, operator } from "../../../../lib/studio/auth";
 import { limited, localPost } from "../../../../lib/studio/http";
 import { fail, json } from "../../../../lib/studio/api/common";
 import { checklistState, complianceOp, complianceState, leadView, searchLeads } from "../../../../lib/studio/compliance/api";
@@ -7,7 +7,7 @@ import { exportPath } from "../../../../lib/studio/compliance/export";
 
 /** GET: state. ?q=name searches leads. ?lead=id one lead's consent and data-rights previews. ?sequence=id checklist. ?download=file an export. */
 export async function GET(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     const q = new URL(r.url).searchParams;
     const file = q.get("download");
@@ -31,7 +31,7 @@ export async function GET(r: Request) {
 }
 
 export async function POST(r: Request) {
-  if (!operator(r)) return json({}, 401);
+  if (!operator(r)) return deny(r);
   try {
     localPost(r);
     const b = (await (await limited(r, 200_000)).json()) as Record<string, unknown>;

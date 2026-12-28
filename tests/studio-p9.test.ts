@@ -220,6 +220,9 @@ const PUBLIC_MUTATING = new Set([
   "app/api/studio/webhooks/resend/route.ts", // HMAC signature
   "app/api/studio/webhooks/whatsapp/route.ts", // HMAC signature
   "app/api/studio/invite/route.ts", // P18: the invitation token is the credential (single use, expiring, hashed)
+  // integration: reviewed in tests/studio-public-routes.test.ts (token credential, own limiter, same-origin check inside lib)
+  "app/q/[token]/[[...part]]/route.ts", // P14 proposal: accept / decline
+  "app/portal/[token]/[[...part]]/route.ts", // P15 client portal: brief, upload, approval, revision
 ]);
 
 test("every mutating route is owner-only with a CSRF check, or on the reviewed public list", () => {

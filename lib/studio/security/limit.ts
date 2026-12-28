@@ -53,6 +53,10 @@ export function limits(env: Record<string, string | undefined> = process.env) {
     webhook: { max: num(env.STUDIO_RATE_WEBHOOK, 600), windowMs: 60_000 },
     session: { max: num(env.STUDIO_RATE_SESSION, 40), windowMs: 60_000 },
     api: { max: num(env.STUDIO_RATE_API, 120), windowMs: 60_000 },
+    // P14 proposal and invoice pages, P15 client portal, P11 hosted demos: coarse edge limit in front of each route's own limiter
+    document: { max: num(env.STUDIO_RATE_DOCUMENT, 120), windowMs: 60_000 },
+    portal: { max: num(env.STUDIO_RATE_PORTAL, 240), windowMs: 60_000 },
+    demo: { max: num(env.STUDIO_RATE_DEMO, 600), windowMs: 60_000 },
     authFail: { max: num(env.STUDIO_RATE_AUTH_FAIL, 10), windowMs: 15 * 60_000 },
   };
 }
@@ -65,5 +69,8 @@ export function surface(path: string): LimitName | undefined {
   if (path.startsWith("/api/studio/webhooks/")) return "webhook";
   if (path === "/api/studio/session" || path === "/api/studio/invite" || path.startsWith("/studio/invite/") || path === "/studio/login") return "session";
   if (path.startsWith("/api/v1/")) return "api";
+  if (path.startsWith("/q/") || path.startsWith("/i/")) return "document";
+  if (path.startsWith("/portal/")) return "portal";
+  if (path.startsWith("/d/")) return "demo";
   return undefined;
 }
