@@ -10,6 +10,7 @@ import { Empty, Field, FormSelect, fields } from "../../ui";
 import { Outreach } from "./outreach";
 import { LeadMessages, type LeadMessaging } from "./messages";
 import { statusLabel } from "../../outbox/message-card";
+import { LeadInsight } from "../../sourcing/insight";
 
 export type Ctx = {
   l: Lead;
@@ -52,7 +53,7 @@ function PipelineForm({ l, run }: { l: Lead; run: Run }) {
   );
 }
 
-export function Overview({ l, run, active, go, outbox }: Ctx) {
+export function Overview({ l, run, active, go, outbox, reload }: Ctx) {
   const a = l.audit;
   const s = l.share;
   return (
@@ -62,6 +63,7 @@ export function Overview({ l, run, active, go, outbox }: Ctx) {
         <PipelineForm l={l} run={run} />
       </section>
       <div className="ws-cards">
+        <LeadInsight l={l} reload={reload} />
         <section>
           <h3>Website review</h3>
           {a ? (

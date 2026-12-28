@@ -1,3 +1,4 @@
+import { pitchLine } from "../sourcing/diagnose";
 import type { Lead } from "../model";
 
 /** Template variables. Anything else inside {{…}} is a validation error, never blank text. */
@@ -93,9 +94,12 @@ export function leadValues(l: Lead, used: string[], c: RenderContext) {
   if (used.includes("finding")) {
     const topic = p.services.split(/,|\n/)[0] || p.industry || "your services";
     const f = (l.share?.audit ?? l.audit)?.findings[0];
+    const line = pitchLine(l.enrichment);
     v.finding = f
       ? "While reviewing your website, I noted the following. " + f
-      : p.state === "Missing" || p.state === "Social only"
+      : line
+        ? line
+        : p.state === "Missing" || p.state === "Social only"
         ? "I couldn't find a dedicated website for " + p.name + "."
         : "I sketched a different way to present " +
           topic +

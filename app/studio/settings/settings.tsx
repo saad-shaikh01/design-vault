@@ -5,6 +5,7 @@ import { PageHead } from "../ui";
 import { MessagingSettings } from "./messaging-settings";
 import { DataSafety } from "./data-safety";
 import { AssistSettings } from "./assist-settings";
+import { ScoringSettings } from "../sourcing/scoring-settings";
 
 export function Settings() {
   const { data } = useStudioState();
@@ -17,6 +18,7 @@ export function Settings() {
       <MessagingSettings />
       <AssistSettings />
       <DataSafety />
+      <ScoringSettings />
       {data ? (
         <UsagePanel usage={data.usage} providers={data.providers} />
       ) : (

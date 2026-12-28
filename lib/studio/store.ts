@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { duplicate, log, type Lead, type Profile } from "./model";
+import { dupKeys, log, setScoreWeights, defaultWeights, type Lead, type Profile } from "./model";
 import { migrate } from "./migrate";
 import { dropIndex, rebuildIndex, syncIndex } from "./index-sync";
 import { leadSaved } from "./platform/webhooks";
@@ -24,6 +24,13 @@ export function db() {
  CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,lead TEXT NOT NULL,data BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS counters(token TEXT PRIMARY KEY, views INTEGER DEFAULT 0,opens INTEGER DEFAULT 0);`);
   migrate(d, file, existed);
+  // owner-edited scoring weights (P10); a fresh connection starts from the stored value or the defaults
+  try {
+    const w = d.prepare("SELECT value FROM studio_settings WHERE name='score_weights'").get() as { value: string } | undefined;
+    setScoreWeights(w ? { ...defaultWeights, ...JSON.parse(w.value) } : defaultWeights);
+  } catch {
+    setScoreWeights(defaultWeights);
+  }
   return (connection = d);
 }
 /** Closes the shared connection (tests and scripts). */
@@ -119,13 +126,16 @@ function write(l: Lead) {
   syncIndex(db(), l);
   leadSaved(db(), l, before); // queues outgoing webhooks for created / stage changed / won
 }
-/** `check=false` skips the O(n²) duplicate scan; only for fixtures that are unique by construction. */
+/** `check=false` skips the duplicate check; only for fixtures that are unique by construction. */
 export function add(profiles: Profile[], check = true) {
   return transaction(() => {
-    const leads = all(),
+    const seen = new Set<string>(),
       ids: string[] = [];
+    // one pass over the existing leads, then O(1) lookups per new profile
+    if (check) for (const l of all()) for (const k of dupKeys(l.profile)) seen.add(k);
     for (const p of profiles) {
-      if (check && leads.some((l) => duplicate(l.profile, p))) continue;
+      const keys = check ? dupKeys(p) : [];
+      if (keys.some((k) => seen.has(k))) continue;
       // erased people and the do-not-contact list are never re-added (P17)
       if (!screenProfile(p).ok) continue;
       const l: Lead = {
@@ -145,7 +155,7 @@ export function add(profiles: Profile[], check = true) {
       log(l, "Added from " + (p.source || "manual entry"));
       save(l);
       ids.push(l.id);
-      leads.push(l);
+      for (const k of keys) seen.add(k);
     }
     return ids;
   });
