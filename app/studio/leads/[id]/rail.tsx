@@ -4,20 +4,35 @@ import { Plus, Trash2, X } from "lucide-react";
 import type { Lead } from "../../../../lib/studio/model";
 import type { Task, TimelineItem } from "../../../../lib/studio/api/workspace";
 import { fields } from "../../ui";
+import { colourOf, useTagColours } from "../../crm/tag-colours";
 
 type Post = (path: string, body: Record<string, unknown>) => Promise<void>;
+const typeLabel: Record<string, string> = {
+  note: "Note",
+  status: "Status",
+  payment: "Payment",
+  pitch: "Pitch",
+  task: "Task",
+  call: "Call",
+  meeting: "Meeting",
+  message_out: "Sent",
+  message_in: "Received",
+  contact: "Contact",
+  field: "Field",
+};
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function Tags({ l, save }: { l: Lead; save: (tags: string[]) => Promise<void> }) {
   const tags = l.tags ?? [];
   const [text, setText] = useState("");
+  const colours = useTagColours();
   return (
     <section className="ws-panel" aria-labelledby="ws-tags">
       <h2 id="ws-tags">Tags</h2>
       {tags.length > 0 && (
         <ul className="ws-tags">
           {tags.map((t) => (
-            <li key={t}>
+            <li key={t} className="crm-chip" data-colour={colourOf(colours, t)}>
               {t}
               <button
                 type="button"
@@ -150,8 +165,16 @@ export function Notes({
       ) : (
         <ol className="ws-timeline" aria-label="History">
           {items.map((v, i) => (
-            <li key={i}>
-              <time dateTime={v.ts}>{new Date(v.ts).toLocaleString()}</time>
+            <li key={i} data-type={v.type}>
+              <time dateTime={v.ts}>
+                {new Date(v.ts).toLocaleString()}
+                {typeLabel[v.type] && (
+                  <span className="crm-ty" data-dir={v.direction}>
+                    {" · "}
+                    {typeLabel[v.type]}
+                  </span>
+                )}
+              </time>
               <p>{v.text}</p>
             </li>
           ))}

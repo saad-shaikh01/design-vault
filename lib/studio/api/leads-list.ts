@@ -34,6 +34,8 @@ export const filters = z.object({
   channel: oneOf(channelStates).default([]),
   due: oneOf(dues).default([]),
   suppressed: flag,
+  /** custom field filters, `fieldId:value` (P16); several are ANDed */
+  field: list(10).default([]),
 });
 export type Filters = z.infer<typeof filters>;
 export const query = filters.extend({
@@ -71,6 +73,7 @@ export function parseQuery(q: URLSearchParams): Query {
     channel: csvList(q.get("channel")),
     due: csvList(q.get("due")),
     suppressed: q.get("suppressed") ?? undefined,
+    field: csvList(q.get("field")),
     page: num("page") ?? 1,
     size: num("size") ?? 25,
     sort: sort || undefined,
@@ -129,6 +132,15 @@ function clauses(f: Filters, now: Date): Record<string, Clause> {
   if (f.phone) c.phone = { sql: "has_phone = ?", args: [+f.phone] };
   if (f.suppressed)
     c.suppressed = { sql: "suppressed = ?", args: [+f.suppressed] };
+  f.field.forEach((spec, i) => {
+    const at = spec.indexOf(":");
+    if (at < 1) return;
+    // an indexed sub-select on field_values, present only when the filter is used
+    c["field" + i] = {
+      sql: "id IN (SELECT lead_id FROM field_values WHERE field_id = ? AND value = ? COLLATE NOCASE)",
+      args: [spec.slice(0, at), spec.slice(at + 1)],
+    };
+  });
   if (f.channel.length) {
     const parts = f.channel.map((s) =>
       s === "never"

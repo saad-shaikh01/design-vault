@@ -24,6 +24,7 @@ import { useToast } from "../../toast";
 import { useAsk } from "../../dialog";
 import { ShareLink } from "../../profile-form";
 import { Notes, Tags, Tasks } from "./rail";
+import { CrmTab } from "./crm";
 import type { LeadMessaging } from "./messages";
 import { AssistTab } from "./assist";
 import {
@@ -55,6 +56,7 @@ const views: Record<string, (c: Ctx) => React.ReactNode> = {
   Pitch: PitchTab,
   Outreach: OutreachTab,
   Assist: AssistTab,
+  CRM: CrmTab,
   Project: ProjectTab,
 };
 

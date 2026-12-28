@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const password = (process.env.STUDIO_TEST_PASSWORD ||= randomUUID());
 // several agents may run this suite at once: pick a private port with STUDIO_E2E_PORT (default 3211)
+// concurrent agents or runs can pick a private port
 const port = process.env.STUDIO_E2E_PORT || "3211";
 export default defineConfig({
   outputDir: "test-results-studio",
@@ -19,6 +20,7 @@ export default defineConfig({
     "**/studio.p18.flow.ts",
     "**/studio.p12.flow.ts",
     "**/studio.p13.flow.ts",
+    "**/studio.zp16.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
@@ -30,7 +32,7 @@ export default defineConfig({
     command: `npm start -- -p ${port}`,
     url: `http://localhost:${port}`,
     env: {
-      STUDIO_DIR: "exports/test-" + randomUUID(),
+      STUDIO_DIR: (process.env.STUDIO_DIR ||= "exports/test-" + randomUUID()),
       STUDIO_PASSWORD: password,
       STUDIO_TRUST_PROXY: "1",
       // P18: the webhook sink in tests/studio.p18.flow.ts listens on loopback, so private targets are switched on for this suite only

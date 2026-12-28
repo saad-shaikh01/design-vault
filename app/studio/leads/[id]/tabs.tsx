@@ -23,6 +23,7 @@ export type Ctx = {
   outbox: LeadMessaging;
   reload: () => void;
 };
+const channelName: Record<string, string> = { email: "Email", whatsapp: "WhatsApp", instagram: "Instagram", linkedin: "LinkedIn" };
 const asset = (l: Lead, id: string) => endpoint + "?id=" + l.id + "&asset=" + id;
 
 function Upload({ run, kind }: { run: Run; kind: string }) {
@@ -109,7 +110,7 @@ export function Overview({ l, run, active, go, outbox }: Ctx) {
                   <span className="mg-status" data-status={m.status}>
                     {statusLabel[m.status] ?? m.status}
                   </span>{" "}
-                  {m.channel === "email" ? "Email" : "WhatsApp"} · {m.subject || m.body.slice(0, 50)}
+                  {channelName[m.channel] ?? m.channel} · {m.subject || m.body.slice(0, 50)}
                 </li>
               ))}
             </ul>
@@ -486,5 +487,6 @@ export const tabDefs = [
   "Pitch",
   "Outreach",
   "Assist",
+  "CRM",
   "Project",
 ] as const;

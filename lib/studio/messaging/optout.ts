@@ -31,7 +31,9 @@ export function unsubscribe(token: string, now = new Date()) {
   if (!row) return false;
   transaction(() => {
     try {
-      const l = get(row.lead_id);
+      // a merged duplicate's old links keep working: the alias points at the lead that absorbed it (P16)
+      const alias = db().prepare("SELECT new_id FROM lead_aliases WHERE old_id=?").get(row.lead_id) as { new_id: string } | undefined;
+      const l = get(alias?.new_id ?? row.lead_id);
       if (suppressLead(l, "Unsubscribed via link", now)) save(l);
     } catch {
       // the lead was deleted; nothing to protect

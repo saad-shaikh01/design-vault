@@ -85,6 +85,17 @@ export function count(token: string, view: boolean) {
       `INSERT INTO counters(token,views,opens) VALUES(?,?,?) ON CONFLICT(token) DO UPDATE SET views=views+excluded.views,opens=opens+excluded.opens`,
     )
     .run(token, +view, +!view);
+  // one timeline entry per lead per half hour, so a busy pitch page cannot flood the history (P16)
+  if (view) {
+    const row = db().prepare("SELECT id FROM leads WHERE token=?").get(token) as { id: string } | undefined;
+    if (row) {
+      const now = new Date();
+      const recent = db()
+        .prepare("SELECT 1 FROM activity WHERE lead_id=? AND type='pitch_view' AND ts>? LIMIT 1")
+        .get(row.id, new Date(now.getTime() - 30 * 60000).toISOString());
+      if (!recent) db().prepare("INSERT INTO activity(lead_id,ts,type,detail) VALUES(?,?,?,?)").run(row.id, now.toISOString(), "pitch_view", "Pitch page opened");
+    }
+  }
 }
 export function save(l: Lead) {
   transaction(() => write(l));
