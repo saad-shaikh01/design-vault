@@ -7,6 +7,7 @@ const config = [
     ignores: [
       ".studio/**",
       ".studio-test-*/**",
+      "tests/fixtures/**",
       "exports/**",
       "registry/**",
       ".next/**",

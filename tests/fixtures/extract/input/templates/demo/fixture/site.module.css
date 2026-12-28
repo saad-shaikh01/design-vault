@@ -1,0 +1,21 @@
+/* hand-written */
+.hero {
+  color: var(--color-mist);
+  background: var(--color-paper);
+}
+.story {
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+}
+.badge {
+  color: #123456;
+  background: #fff;
+  transition: color 0.2s;
+}
+@keyframes rise {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge { transition: none; }
+}

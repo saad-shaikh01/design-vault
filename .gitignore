@@ -16,3 +16,4 @@ test-results-studio/
 backups/
 studio-*.sqlite
 *.sqlite.bak-*
+.vault-reports/

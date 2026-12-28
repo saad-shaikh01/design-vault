@@ -1,0 +1,71 @@
+{
+  "id": "FIX-001",
+  "added": [
+    "colors.paper",
+    "colors.mist",
+    "fonts.display",
+    "radius.card",
+    "breakpoints.lg"
+  ],
+  "drift": [
+    "colors.ink: tokens.json #111111 vs styles/tailwind.css #222222"
+  ],
+  "skipped": [
+    {
+      "name": "--color-glow",
+      "value": "rgb(255 0 0)",
+      "reason": "not a 6-digit hex colour"
+    }
+  ],
+  "contrast": {
+    "checked": 3,
+    "failures": [
+      {
+        "selector": ".hero",
+        "file": "site.module.css",
+        "fg": "#bbbbbb",
+        "bg": "#fafafa",
+        "ratio": 1.84,
+        "pass": false
+      }
+    ],
+    "all": [
+      {
+        "selector": ".hero",
+        "file": "site.module.css",
+        "fg": "#bbbbbb",
+        "bg": "#fafafa",
+        "ratio": 1.84,
+        "pass": false
+      },
+      {
+        "selector": ".story",
+        "file": "site.module.css",
+        "fg": "#222222",
+        "bg": "#fafafa",
+        "ratio": 15.24,
+        "pass": true
+      },
+      {
+        "selector": ".badge",
+        "file": "site.module.css",
+        "fg": "#123456",
+        "bg": "#ffffff",
+        "ratio": 12.72,
+        "pass": true
+      }
+    ]
+  },
+  "literals": [
+    {
+      "hex": "#123456",
+      "count": 1,
+      "token": null
+    },
+    {
+      "hex": "#ffffff",
+      "count": 1,
+      "token": null
+    }
+  ]
+}

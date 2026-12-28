@@ -4,7 +4,9 @@ Read HANDOFF.md and the relevant contract or guide before editing. Preserve temp
 
 ## Before creating a template
 
-- Identify the buyer, market, business model, customer objection and primary action. Research direct competitors for this particular business, including when the vault already covers its niche. Aim for 5–10 relevant sites when available. Prioritize working sites over gallery images. Pinterest is optional.
+Production modes (Full, Full with `research: none`, Lite for client demos only) are defined in docs/PRODUCTION-MODES.md. New vault templates always use Full mode.
+
+- Identify the buyer, market, business model, customer objection and primary action. Research direct competitors for this particular business, including when the vault already covers its niche (skip this research only when the owner sets `research: none`). Aim for 5–10 relevant sites when available. Prioritize working sites over gallery images. Pinterest is optional.
 - In DESIGN.md record URLs, what you actually observed, access limits and the decisions that follow. Distinguish observed behaviour from proposed interactions. Never infer licensing from a reference.
 - Map each proposed page and section to a customer question, evidence or action. Remove redundant sections. Choose navigation, opening, content order, mobile behaviour and closing action from that journey. Treat page and section counts as guidance.
 - Compare the plan with the closest vault entries, including same-niche work. Document structural differences in navigation, composition, internal pages and interaction. Rework a plan that only changes branding. Reuse technical conventions without copying the page sequence.

@@ -1,0 +1,11 @@
+{
+  "id": "DEM-001",
+  "name": "Fixture Roasters",
+  "industry": "demo",
+  "niche": "cafe",
+  "status": "draft",
+  "layoutFile": "layouts/Main.tsx",
+  "dependencies": [],
+  "pages": [{ "path": "/", "file": "pages/Home.tsx", "sections": ["hero"] }],
+  "sections": [{ "key": "hero", "type": "hero", "file": "sections/Hero.tsx" }]
+}

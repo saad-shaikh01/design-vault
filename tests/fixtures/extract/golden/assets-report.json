@@ -1,0 +1,63 @@
+{
+  "id": "FIX-001",
+  "files": [
+    {
+      "path": "big.png",
+      "size": 49456,
+      "format": "png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "clip.mp4",
+      "size": 2048,
+      "format": "mp4"
+    },
+    {
+      "path": "hero.png",
+      "size": 176,
+      "format": "png",
+      "width": 64,
+      "height": 48
+    },
+    {
+      "path": "logo.svg",
+      "size": 64,
+      "format": "svg"
+    },
+    {
+      "path": "unused.png",
+      "size": 106,
+      "format": "png",
+      "width": 16,
+      "height": 16
+    }
+  ],
+  "oversized": [
+    "big.png"
+  ],
+  "unused": [
+    "big.png",
+    "clip.mp4",
+    "unused.png"
+  ],
+  "missingAltInSource": [
+    "sections/Hero.tsx: <img>"
+  ],
+  "entriesWithoutAlt": [
+    "big.png",
+    "logo.svg",
+    "unused.png"
+  ],
+  "listedButMissing": [],
+  "unlisted": [
+    "big.png",
+    "clip.mp4",
+    "logo.svg",
+    "unused.png"
+  ],
+  "limits": {
+    "maxImageKb": 40,
+    "maxVideoMb": 8
+  }
+}
