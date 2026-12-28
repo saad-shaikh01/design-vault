@@ -47,6 +47,8 @@ test("the notification endpoint needs the owner login", async ({ request }) => {
 
 test("a logged reply appears in the centre with a fixed title and no contact details, and the sidebar badge counts it", async ({ page, request }) => {
   await post(request, "/api/studio/notifications", { op: "settings", settings: { types: { reply_logged: app, pitch_opened: app, follow_up_due: app, send_failed: app, cap_reached: app, digest: app } } });
+  // earlier flows in the shared database (for example P11 pitch opens, which now raise P12 alerts) leave unread alerts behind
+  await post(request, "/api/studio/notifications", { op: "read", ids: "all" });
   await reply(request, `Interested! Call me on ${phone} or write to ${email}`);
   await page.context().setHTTPCredentials(owner);
   await page.goto("/studio/notifications");

@@ -9,25 +9,27 @@ const dir = (process.env.STUDIO_TEST_DIR ||= process.env.STUDIO_DIR || "exports/
 process.env.STUDIO_DIR = dir;
 export default defineConfig({
   outputDir: "test-results-studio",
-  // explicit order (files share one server and database); tests/studio-e2e-config.test.ts fails when a flow file is missing here
+  // Playwright runs files alphabetically, so flow files are zero-padded (p02 ... p18) and run in phase order. They share one server
+  // and database, so a later phase may leave data behind (P12 alerts, P17 erased people): keep flows self-contained.
+  // tests/studio-e2e-config.test.ts fails when a flow file is missing here
   testMatch: [
     "**/studio.flow.ts",
     "**/studio.leads.flow.ts",
-    "**/studio.p2.flow.ts",
-    "**/studio.p3.flow.ts",
-    "**/studio.p4.flow.ts",
-    "**/studio.p5.flow.ts",
-    "**/studio.p6.flow.ts",
-    "**/studio.p7.flow.ts",
-    "**/studio.p8.flow.ts",
-    "**/studio.p9.flow.ts",
+    "**/studio.p02.flow.ts",
+    "**/studio.p03.flow.ts",
+    "**/studio.p04.flow.ts",
+    "**/studio.p05.flow.ts",
+    "**/studio.p06.flow.ts",
+    "**/studio.p07.flow.ts",
+    "**/studio.p08.flow.ts",
+    "**/studio.p09.flow.ts",
     "**/studio.p10.flow.ts",
     "**/studio.p11.flow.ts",
     "**/studio.p12.flow.ts",
     "**/studio.p13.flow.ts",
     "**/studio.p14.flow.ts",
     "**/studio.p15.flow.ts",
-    "**/studio.zp16.flow.ts",
+    "**/studio.p16.flow.ts",
     "**/studio.p17.flow.ts",
     "**/studio.p18.flow.ts",
   ],
@@ -49,13 +51,13 @@ export default defineConfig({
       STUDIO_SOURCING_PROVIDER: "mock",
       // P18: the webhook sink in tests/studio.p18.flow.ts listens on loopback, so private targets are switched on for this suite only
       STUDIO_WEBHOOK_ALLOW_PRIVATE: "1",
-      // loopback sink started by tests/studio.p4.flow.ts
+      // loopback sink started by tests/studio.p04.flow.ts
       STUDIO_SMTP_HOST: "127.0.0.1",
       STUDIO_SMTP_PORT: "2599",
       STUDIO_SMTP_USER: "sink",
       STUDIO_SMTP_PASS: "sink-pass",
       STUDIO_SMTP_SECURE: "false",
-      // fixture secrets for the signed webhook payloads signed in tests/studio.p7.flow.ts (not real credentials)
+      // fixture secrets for the signed webhook payloads signed in tests/studio.p07.flow.ts (not real credentials)
       WHATSAPP_APP_SECRET: "e2e-whatsapp-app-secret",
       WHATSAPP_VERIFY_TOKEN: "e2e-whatsapp-verify-token",
       RESEND_WEBHOOK_SECRET: "whsec_" + Buffer.from("e2e-resend-signing-secret-0123456789").toString("base64"),
