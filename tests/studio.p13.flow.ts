@@ -46,7 +46,7 @@ test.afterAll(async ({ playwright, baseURL }) => {
     const h = { ...auth, Origin: origin };
     const a = await (await ctx.get(`/api/studio/assist?leadId=${id}`, { headers: auth })).json();
     for (const rep of a.replies as { id: string }[]) await ctx.post("/api/studio/inbox", { data: { op: "mark-answered", replyId: rep.id, outcome: "none" }, headers: h });
-    const msgs = await (await ctx.get(`/api/studio/messages?leadId=${id}`, { headers: auth })).json();
+    const msgs = await (await ctx.get(`/api/studio/messages?lead=${id}`, { headers: auth })).json();
     for (const m of (msgs.messages ?? []) as { id: string }[]) await ctx.post("/api/studio/messages", { data: { op: "delete", id: m.id }, headers: h });
     const r = await ctx.get(`/api/studio/leads/${id}`, { headers: auth });
     if (!r.ok()) continue;
@@ -76,7 +76,7 @@ test("default is local: suggestions appear without any provider call and are sug
   await page.getByRole("button", { name: "Suggest subject lines" }).click();
   await expect(page.getByRole("list", { name: "Subject line suggestions" }).getByRole("listitem")).toHaveCount(3);
   expect(await attempts(request)).toBe(0);
-  const msgs = await (await request.get(`/api/studio/messages?leadId=${calm}`, { headers: auth })).json();
+  const msgs = await (await request.get(`/api/studio/messages?lead=${calm}`, { headers: auth })).json();
   expect(JSON.stringify(msgs.messages ?? [])).not.toContain("Sourdough");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
