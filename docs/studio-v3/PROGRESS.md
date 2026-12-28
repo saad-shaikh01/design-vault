@@ -22,7 +22,7 @@ Update at the end of every session. Keep entries short.
 | P15 Delivery and client portal | not started | | | |
 | P16 CRM depth | not started | | | |
 | P17 Compliance and data rights | not started | | | |
-| P18 Platform, integrations, team | not started | | | |
+| P18 Platform, integrations, team | done, pending owner review (based on P9 branch) | studio-v3/p18-platform-team | typecheck, lint (0 errors), npm test (286 incl. 27 new P18 tests: scrypt, invitation lifecycle (single use, expiry, revoke, no owner invite, race), sessions, role matrix, every studio route rejecting wrong role/anonymous, CSRF, webhook signatures/retries/events, API key scopes, off-site backup + restore drill, SigV4), test:studio (8), next build, e2e:studio (62: 61 passed in the full run, the 1 failure was the p8 backup flow timing out under load and it passed alone and with p8+p9 re-run; new p18 flow 7 tests passed 4 times). Fixed studio-p6 "run now" clock dependence (Date faked to t0) | Not verified: real S3, real n8n/Zapier/Make, real phone install prompt, Safari/iOS dark mode filter, 1920/2560 widths |
 | T0 Conventions and production modes | not started | | | |
 | T1 Extraction scripts | not started | | | |
 | T2 Component splitter | not started | | | |
@@ -102,3 +102,13 @@ Update at the end of every session. Keep entries short.
 - Limits are in memory (single process); they reset on restart. Without `STUDIO_TRUST_PROXY=1` all visitors share one bucket per surface.
 - Open questions: backups are not encrypted (DEPLOY.md says to encrypt the off-server copy); a `degraded` health status returns 200, switch to 503 if the monitor should alert on a schema mismatch; the baseline CSP on `/studio` has no `script-src` because Next's inline bootstrap would need nonces (not attempted).
 - SSRF: audit code already pins public IPv4 only (tested in providers.test.ts); other outbound fetches go to fixed provider hosts with `redirect: "error"`. P10 website enrichment must reuse that helper.
+
+## P18 notes
+
+- Migrations 70-72 (users/sessions/invitations/audit_log; api_keys/webhook tables; backup_runs). Code: `lib/studio/team/`, `lib/studio/platform/`, routes `/api/studio/{session,invite,team,me,integrations}`, read-only `/api/v1/{leads,leads/[id],messages,me}`, pages `/studio/{login,invite/[token],team,integrations,today}`.
+- Auth: owner Basic login unchanged. Teammates (sales, viewer) join only by single-use, expiring (72 h default, max 14 d) invitation links; roles are fixed by the invitation, owner can never be invited. Sessions: HttpOnly SameSite=Strict cookie, 12 h, per-session CSRF header (double submit) plus the existing Origin check. Role matrix in `team/roles.ts` is enforced in `operator()` (every API route), `proxy.ts`, and owner-only ops (`apifyRun`, `delete`, `video`) on the main route. `operator()` now also writes a per-user audit row for every change request.
+- API keys `dvk_<id>_<secret>`: secret hashed (SHA-256, 256-bit random), shown once, scoped (leads:read, leads:contacts, messages:read), per-key rate limit, no message text ever. Webhook signing secret is derived (HMAC of STUDIO_SECRET_KEY or STUDIO_PASSWORD + endpoint id + version), never stored; changing that key changes all secrets. Header `X-Studio-Signature: t=..,v1=..`, retries 1m/5m/30m/2h/12h, then failed; same event id on retries. Targets must be public https (STUDIO_WEBHOOK_ALLOW_PRIVATE=1 for self-hosted/e2e); DNS check at delivery is not pinned to the connection (rebinding window).
+- Off-site backup: local folder or S3 (SigV4, creds from env only), upload, re-download, hash compare, restore drill; worker runs it when due; also "run now" in Integrations.
+- proxy.ts now lets `/_next/static/*`, the manifest, service worker, icons, login and invitation pages through unauthenticated (no data in them).
+- Dark theme is a root filter inversion (Studio CSS is hard-coded colours); density and theme are saved per person server-side. Shortcuts: g l/d/t/i/o, /, a (approve open draft), ?, Ctrl/Cmd+K palette.
+- Open questions: confirm teammates are wanted (feature is inert until an invite exists); sales can delete/export? (delete and paid runs are owner-only, CSV export allowed for sales, not viewers); no 2FA or password self-service; webhook secret derivation vs storing encrypted; dark mode via filter vs real tokens; e2e SMTP sink port 2599 is still fixed (parallel e2e runs collide).
