@@ -17,6 +17,7 @@ import { csv, discover } from "../discovery";
 import { generate } from "../generate";
 import { walkthrough } from "../production";
 import { state, text } from "./common";
+import { screenProfiles } from "../compliance/tombstone";
 
 const options = z.object({
   reference: z.string().default(""),
@@ -49,17 +50,28 @@ export async function intakeOp(
     return state("Apify · " + run.status);
   }
   if (op === "apifyImport") {
-    const ids = add(z.array(profile).min(1).max(100).parse(b.rows));
-    return state(ids.length + " added. Existing matches skipped.");
+    const rows = z.array(profile).min(1).max(100).parse(b.rows);
+    const held = screenProfiles(rows).length;
+    const ids = add(rows);
+    return state(ids.length + " added. Existing matches skipped" + (held ? ` · ${held} skipped (erased or do-not-contact)` : "") + ".");
   }
-  if (op === "discover")
-    return state("Review matches before adding them.", "", await discover(b));
+  if (op === "discover") {
+    const found = await discover(b);
+    // erased people and do-not-contact entries are not offered again
+    const held = new Set(screenProfiles(found).map((x) => x.index));
+    return state(
+      "Review matches before adding them." + (held.size ? ` ${held.size} hidden (erased or do-not-contact).` : ""),
+      "",
+      found.filter((_, i) => !held.has(i)),
+    );
+  }
   if (op === "import" || op === "create") {
     const profiles =
       op === "import" ? csv(z.string().parse(b.csv)) : [profile.parse(b)];
+    const held = screenProfiles(profiles).length;
     const ids = add(profiles);
     return state(
-      `${ids.length} added · ${profiles.length - ids.length} duplicates skipped`,
+      `${ids.length} added · ${profiles.length - ids.length - held} duplicates skipped` + (held ? ` · ${held} skipped (erased or do-not-contact)` : ""),
       ids[0],
     );
   }

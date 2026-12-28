@@ -82,6 +82,7 @@ const groups: { label: string; items: Item[] }[] = [
       { href: "/studio/analytics", label: "Analytics", icon: ChartNoAxesCombined },
       { href: "/studio/sources", label: "Lead sources", icon: Percent, roles: ["owner"] },
       { href: "/studio/notifications", label: "Notifications", icon: Bell, unread: true },
+      { href: "/studio/compliance", label: "Compliance", icon: ShieldCheck, roles: ["owner"] },
       { href: "/studio/settings", label: "Settings", icon: Settings, roles: ["owner"] },
     ],
   },

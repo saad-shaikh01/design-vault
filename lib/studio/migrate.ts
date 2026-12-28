@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { rebuildIndex } from "./index-sync";
 import { defaultTemplates, lastNote } from "./messaging/defaults";
 
@@ -343,6 +344,28 @@ export const migrations: Migration[] = [
   id TEXT PRIMARY KEY,ts TEXT NOT NULL,kind TEXT NOT NULL,primary_id TEXT NOT NULL,secondary_id TEXT NOT NULL,
   summary TEXT NOT NULL DEFAULT '',snapshot TEXT NOT NULL,post_version INTEGER NOT NULL DEFAULT 0,undone_at TEXT);
  CREATE TABLE IF NOT EXISTS lead_aliases(old_id TEXT PRIMARY KEY,new_id TEXT NOT NULL,created_at TEXT NOT NULL);`);
+    },
+  },
+  {
+    version: 100,
+    name: "compliance and data rights: consent records, erasure tombstones, audit log",
+    up(d) {
+      d.exec(`
+ CREATE TABLE IF NOT EXISTS consent_records(
+  lead_id TEXT PRIMARY KEY,source TEXT NOT NULL DEFAULT '',basis TEXT NOT NULL DEFAULT '',basis_note TEXT NOT NULL DEFAULT '',
+  jurisdiction TEXT NOT NULL DEFAULT '',collected_at TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL DEFAULT '');
+ CREATE TABLE IF NOT EXISTS consent_log(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,lead_id TEXT NOT NULL,ts TEXT NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL DEFAULT '');
+ CREATE INDEX IF NOT EXISTS consent_log_lead ON consent_log(lead_id,ts);
+ CREATE TABLE IF NOT EXISTS tombstones(hash TEXT PRIMARY KEY,kind TEXT NOT NULL,created_at TEXT NOT NULL,request_id TEXT NOT NULL DEFAULT '');
+ CREATE TABLE IF NOT EXISTS compliance_audit(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,ts TEXT NOT NULL,action TEXT NOT NULL,lead_ref TEXT NOT NULL DEFAULT '',detail TEXT NOT NULL DEFAULT '{}');
+ CREATE TRIGGER IF NOT EXISTS compliance_audit_no_update BEFORE UPDATE ON compliance_audit
+  BEGIN SELECT RAISE(ABORT,'compliance_audit is append-only'); END;
+ CREATE TRIGGER IF NOT EXISTS compliance_audit_no_delete BEFORE DELETE ON compliance_audit
+  BEGIN SELECT RAISE(ABORT,'compliance_audit is append-only'); END;
+ CREATE TABLE IF NOT EXISTS checklist_acks(sequence_id TEXT PRIMARY KEY,acked_at TEXT NOT NULL,items TEXT NOT NULL DEFAULT '');`);
+      d.prepare("INSERT OR IGNORE INTO studio_settings(name,value) VALUES('compliance_salt',?)").run(randomBytes(32).toString("hex"));
     },
   },
 ];

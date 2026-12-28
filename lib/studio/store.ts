@@ -6,6 +6,7 @@ import { duplicate, log, type Lead, type Profile } from "./model";
 import { migrate } from "./migrate";
 import { dropIndex, rebuildIndex, syncIndex } from "./index-sync";
 import { leadSaved } from "./platform/webhooks";
+import { screenProfile } from "./compliance/tombstone";
 let connection: DatabaseSync | undefined;
 export function db() {
   if (connection) return connection;
@@ -125,6 +126,8 @@ export function add(profiles: Profile[], check = true) {
       ids: string[] = [];
     for (const p of profiles) {
       if (check && leads.some((l) => duplicate(l.profile, p))) continue;
+      // erased people and the do-not-contact list are never re-added (P17)
+      if (!screenProfile(p).ok) continue;
       const l: Lead = {
         profile: p,
         id: randomUUID(),

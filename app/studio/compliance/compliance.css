@@ -1,0 +1,18 @@
+.cp-search { display: grid; gap: 8px; max-width: 520px; }
+.cp-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-width: 520px; }
+.cp-results button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 12px; }
+.cp-results button[aria-current="true"] { border-color: #2853db; background: #eef2ff; }
+.cp-card { border: 1px solid #dde4f0; border-radius: 12px; background: #fff; padding: 16px; margin: 14px 0; display: grid; gap: 12px; }
+.cp-card h3 { margin: 0; font-size: 16px; }
+.cp-counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cp-counts li { padding: 3px 9px; border-radius: 999px; background: #edf0f6; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cp-rule { border: 1px solid #dde4f0; border-radius: 10px; padding: 12px; display: grid; gap: 10px; background: #fafbfe; }
+.cp-rule .mg-row { align-items: end; }
+.cp-check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+.cp-check input { margin-top: 4px; }
+.cp-danger { border-color: #e6b3b3 !important; color: #8c1d1d; }
+.cp-hist { margin: 0; padding-left: 18px; font-size: 14px; color: #3b4d68; }
+@media (prefers-reduced-motion: no-preference) {
+  .cp-card { animation: cp-in 160ms ease-out; }
+}
+@keyframes cp-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

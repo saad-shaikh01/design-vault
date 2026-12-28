@@ -193,7 +193,7 @@ function recoverStuck(now: Date, r: TickResult) {
   }
 }
 
-const WAIT_FOR_NEXT_TICK: (GuardCode | "adapter_error")[] = ["capped", "outside_window", "settings_incomplete", "too_soon", "domain_capped"];
+const WAIT_FOR_NEXT_TICK: (GuardCode | "adapter_error")[] = ["capped", "outside_window", "quiet_hours", "settings_incomplete", "too_soon", "domain_capped"];
 
 async function sendDue(origin: string, holder: string, now: Date, r: TickResult) {
   const rows = db()
