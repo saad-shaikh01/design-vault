@@ -90,7 +90,7 @@ export function dashboard(now = new Date(), limit = 8) {
       "SELECT count(*) n FROM messages WHERE kind='reply' AND status='replied'",
     ),
     items: rows(
-      `SELECT m.id,m.lead_id,m.channel,m.body,COALESCE(i.name,'Unknown lead') name
+      `SELECT m.id,m.lead_id,m.channel,m.body,m.classification,m.optout_flag,COALESCE(i.name,'Unknown lead') name
        FROM messages m LEFT JOIN leads_index i ON i.id=m.lead_id
        WHERE m.kind='reply' AND m.status='replied' ORDER BY m.created_at DESC LIMIT ?`,
       limit,
@@ -98,7 +98,7 @@ export function dashboard(now = new Date(), limit = 8) {
       id: String(r.id),
       leadId: String(r.lead_id),
       name: String(r.name),
-      detail: String(r.body).slice(0, 90) || `${r.channel} reply`,
+      detail: (r.optout_flag ? "Possible opt-out · " : r.classification && r.classification !== "other" ? String(r.classification).replace(/_/g, " ") + " · " : "") + (String(r.body).replace(/\s+/g, " ").slice(0, 90) || `${r.channel} reply`),
     })),
   };
 

@@ -110,6 +110,8 @@ export function LeadMessages({
         <Empty title="No drafts for this lead yet">Create a draft above. Approving and sending happens here or in the Outbox.</Empty>
       )}
       <Link href={"/studio/outbox?status=draft&lead=" + leadId}>Open in Outbox</Link>
+      <Link href={"/studio/inbox?tab=answered&lead=" + leadId}>Replies in Inbox</Link>
+      <Link href={"/studio/inbox?log=" + leadId}>Log a reply</Link>
     </section>
   );
 }

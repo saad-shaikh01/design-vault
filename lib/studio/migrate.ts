@@ -180,6 +180,43 @@ export const migrations: Migration[] = [
       );
     },
   },
+  {
+    version: 8,
+    name: "replies and inbox: threading, classification, delivery events, webhook idempotency",
+    up(d) {
+      const has = (t: string, c: string) =>
+        (d.prepare(`PRAGMA table_info(${t})`).all() as { name: string }[]).some((x) => x.name === c);
+      const add = (t: string, c: string, def: string) => {
+        if (!has(t, c)) d.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
+      };
+      // rfc_id: RFC 5322 Message-ID without <>; parent_id: the message this one answers; thread_id: root message
+      add("messages", "rfc_id", "TEXT");
+      add("messages", "parent_id", "TEXT");
+      add("messages", "thread_id", "TEXT");
+      add("messages", "in_reply_to", "TEXT");
+      add("messages", "from_addr", "TEXT");
+      add("messages", "source", "TEXT");
+      add("messages", "classification", "TEXT");
+      add("messages", "optout_flag", "INTEGER NOT NULL DEFAULT 0");
+      add("messages", "outcome", "TEXT");
+      add("messages", "answered_at", "TEXT");
+      add("messages", "received_at", "TEXT");
+      add("messages", "delivery", "TEXT");
+      add("messages", "delivery_at", "TEXT");
+      d.exec(`
+ CREATE INDEX IF NOT EXISTS messages_rfc ON messages(rfc_id);
+ CREATE INDEX IF NOT EXISTS messages_provider_id ON messages(provider_id);
+ CREATE INDEX IF NOT EXISTS messages_thread ON messages(thread_id);
+ CREATE INDEX IF NOT EXISTS messages_inbox ON messages(kind,status,created_at);
+ CREATE UNIQUE INDEX IF NOT EXISTS messages_inbound_once ON messages(source,rfc_id) WHERE kind='reply' AND rfc_id IS NOT NULL AND source IS NOT NULL;
+ CREATE TABLE IF NOT EXISTS webhook_events(
+  id TEXT PRIMARY KEY,source TEXT NOT NULL,type TEXT NOT NULL DEFAULT '',ts TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS inbox_unmatched(
+  id TEXT PRIMARY KEY,ts TEXT NOT NULL,source TEXT NOT NULL,channel TEXT NOT NULL,from_addr TEXT NOT NULL DEFAULT '',
+  subject TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',rfc_id TEXT,dismissed INTEGER NOT NULL DEFAULT 0);
+ CREATE UNIQUE INDEX IF NOT EXISTS inbox_unmatched_once ON inbox_unmatched(source,rfc_id) WHERE rfc_id IS NOT NULL;`);
+    },
+  },
 ];
 
 export const latest = migrations[migrations.length - 1].version;

@@ -56,7 +56,7 @@ const groups: { label: string; items: Item[] }[] = [
       { href: "/studio/outbox", label: "Outbox", icon: Mail },
       { href: "/studio/sequences", label: "Sequences", icon: Workflow },
       { href: "/studio/templates", label: "Templates", icon: FileText },
-      { href: "/studio/inbox", label: "Inbox", icon: Inbox, soon: true },
+      { href: "/studio/inbox", label: "Inbox", icon: Inbox },
     ],
   },
   {

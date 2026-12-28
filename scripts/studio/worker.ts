@@ -8,6 +8,7 @@
 import { closeDb } from "../../lib/studio/store";
 import { getSettings, realEmail } from "../../lib/studio/messaging/settings";
 import { tick } from "../../lib/studio/sequences/worker";
+import { pollInbox } from "../../lib/studio/inbox/imap";
 
 const once = process.argv.includes("--once");
 const every = Math.max(10, Number(process.env.STUDIO_WORKER_INTERVAL) || 60) * 1000;
@@ -31,6 +32,9 @@ while (!stop) {
     const r = await tick({ origin });
     const note = r.skipped ? `skipped (${r.skipped})` : `scheduled ${r.scheduled}, tasks ${r.tasks}, sent ${r.sent}, held ${r.held}, stopped ${r.stopped}, completed ${r.completed}`;
     console.log(new Date().toISOString(), note);
+    // optional read-only mailbox check (off unless switched on in the Inbox); one failure never stops the loop
+    const box = await pollInbox();
+    if (!box.skipped) console.log(new Date().toISOString(), `inbox: ${box.fetched} read, ${box.stored} replies, ${box.bounces} bounces, ${box.errors} errors`);
   } catch (e) {
     console.error(new Date().toISOString(), "tick failed:", e instanceof Error ? e.message : e);
   }

@@ -6,6 +6,8 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   // public unsubscribe page: the token is the credential
   if (/^\/u\/[a-f0-9]{48}$/.test(path)) return NextResponse.next();
+  // provider webhooks: the HMAC signature over the raw body is the credential (checked in the route; no secret = off)
+  if (/^\/api\/studio\/webhooks\/(resend|whatsapp)$/.test(path)) return NextResponse.next();
   if (
     !process.env.STUDIO_PASSWORD &&
     !path.startsWith("/api/studio") &&

@@ -11,6 +11,7 @@ export default defineConfig({
     "**/studio.p4.flow.ts",
     "**/studio.p5.flow.ts",
     "**/studio.p6.flow.ts",
+    "**/studio.p7.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
@@ -30,6 +31,10 @@ export default defineConfig({
       STUDIO_SMTP_USER: "sink",
       STUDIO_SMTP_PASS: "sink-pass",
       STUDIO_SMTP_SECURE: "false",
+      // fixture secrets for the signed webhook payloads signed in tests/studio.p7.flow.ts (not real credentials)
+      WHATSAPP_APP_SECRET: "e2e-whatsapp-app-secret",
+      WHATSAPP_VERIFY_TOKEN: "e2e-whatsapp-verify-token",
+      RESEND_WEBHOOK_SECRET: "whsec_" + Buffer.from("e2e-resend-signing-secret-0123456789").toString("base64"),
     },
   },
 });

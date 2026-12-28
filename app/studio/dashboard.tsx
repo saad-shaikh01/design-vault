@@ -243,8 +243,8 @@ function Row({
           </>
         )}
         {group === "replies" && (
-          <Link className="dq-primary" href="/studio/inbox">
-            Open
+          <Link className="dq-primary" href={`/studio/inbox?reply=${item.id}`} aria-label={`Answer ${item.name}`}>
+            Answer
           </Link>
         )}
       </div>

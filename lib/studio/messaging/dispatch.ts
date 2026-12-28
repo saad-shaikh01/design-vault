@@ -33,6 +33,20 @@ export type DispatchResult =
   | { ok: true; status: "awaiting_confirmation"; providerId?: undefined; url: string; to: string; truncated: boolean; text: string }
   | { ok: false; status: string; code: GuardCode | "adapter_error"; reason: string; retryable: boolean };
 
+/** RFC 5322 Message-ID (without the angle brackets) Studio gives to an outgoing email. */
+export const rfcIdFor = (messageId: string, fromEmail: string) =>
+  `studio.${messageId}@${fromEmail.split("@")[1]?.toLowerCase().replace(/[^a-z0-9.-]/g, "") || "studio.local"}`;
+
+/** In-Reply-To and References for an answer to an inbound message, so mail clients keep one conversation. */
+function replyHeaders(messageId: string): Record<string, string> | null {
+  const row = db().prepare("SELECT parent_id FROM messages WHERE id=?").get(messageId) as { parent_id: string | null } | undefined;
+  if (!row?.parent_id) return null;
+  const inbound = db().prepare("SELECT rfc_id,in_reply_to FROM messages WHERE id=? AND kind='reply'").get(row.parent_id) as { rfc_id: string | null; in_reply_to: string | null } | undefined;
+  if (!inbound?.rfc_id) return null;
+  const refs = [inbound.in_reply_to, inbound.rfc_id].filter(Boolean).map((x) => `<${String(x).replace(/[<>\s]/g, "")}>`);
+  return { "In-Reply-To": `<${inbound.rfc_id.replace(/[<>\s]/g, "")}>`, References: refs.join(" ") };
+}
+
 const PITCH = /\/p\/([a-f0-9]{48})/g;
 
 /** Builds the exact text and headers the adapter receives. */
@@ -48,6 +62,10 @@ export function envelope(m: Message, l: Lead, c: Ctx, whatsapp?: SendContext["wh
       ? `<${url}>, <mailto:${s.fromEmail}?subject=unsubscribe>`
       : `<${url}>`;
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
+    // our own Message-ID, so a reply that quotes it can be matched to this message (P7)
+    headers["Message-ID"] = `<${rfcIdFor(m.id, s.fromEmail)}>`;
+    const thread = replyHeaders(m.id);
+    if (thread) Object.assign(headers, thread);
   }
   const email = m.channel === "email";
   return {
@@ -187,7 +205,9 @@ export async function dispatch(
   if (!claim.changes)
     return { ok: false, status: "sending", code: "not_sendable", reason: "Already being sent", retryable: false };
   try {
-    const { providerId } = await adapter.send(m, envelope(m, l, c, content));
+    const env = envelope(m, l, c, content);
+    if (email) db().prepare("UPDATE messages SET rfc_id=? WHERE id=?").run(rfcIdFor(m.id, s.fromEmail), m.id);
+    const { providerId } = await adapter.send(m, env);
     recordSent(m, l, adapter.id, providerId, email ? l.profile.email.trim().toLowerCase() : m.channel === "whatsapp" ? ctxDigits(l, s.defaultCountry) : null, now);
 
     return { ok: true, status: "sent", providerId };
