@@ -18,6 +18,7 @@ export default defineConfig({
     "**/studio.p9.flow.ts",
     "**/studio.p18.flow.ts",
     "**/studio.p12.flow.ts",
+    "**/studio.p13.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
@@ -43,6 +44,10 @@ export default defineConfig({
       // fixture secrets for the signed webhook payloads signed in tests/studio.p7.flow.ts (not real credentials)
       WHATSAPP_APP_SECRET: "e2e-whatsapp-app-secret",
       WHATSAPP_VERIFY_TOKEN: "e2e-whatsapp-verify-token",
+      // recorded fake model provider (lib/studio/assist/fake.ts): no real provider is ever called
+      STUDIO_ASSIST_FAKE: "1",
+      OPENAI_API_KEY: "e2e-fake-key-not-real",
+      STUDIO_RATES: JSON.stringify({ openai: { inputPerMillion: 1, outputPerMillion: 2 } }),
       RESEND_WEBHOOK_SECRET: "whsec_" + Buffer.from("e2e-resend-signing-secret-0123456789").toString("base64"),
     },
   },

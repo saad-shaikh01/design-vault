@@ -35,6 +35,8 @@ function pricing(key: Service) {
     throw Error("Invalid STUDIO_RATES configuration");
   }
 }
+/** Configured rates and caps for a service (used for cost estimates). */
+export const rateFor = pricing;
 type Row = {
   service: Service;
   attempts: number;
