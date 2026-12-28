@@ -15,7 +15,7 @@ export default defineConfig({
     "**/studio.p6.flow.ts",
     "**/studio.p7.flow.ts",
     "**/studio.p8.flow.ts",
-    "**/studio.p16.flow.ts",
+    "**/studio.zp16.flow.ts",
   ],
   workers: 1,
   timeout: 90000,
