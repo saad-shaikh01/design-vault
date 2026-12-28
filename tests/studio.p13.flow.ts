@@ -223,7 +223,7 @@ test("reply helper: the model sees a redacted reply and nothing is sent or moved
   await expect(page.getByText("Saved as a draft")).toBeVisible();
   const after = await (await request.get(`/api/studio/leads/${question}`, { headers: auth })).json();
   expect(after.lead.stage).toBe(before.lead.stage);
-  const m = await (await request.get(`/api/studio/messages?leadId=${question}`, { headers: auth })).json();
+  const m = await (await request.get(`/api/studio/messages?lead=${question}`, { headers: auth })).json();
   const rows = (m.messages ?? []) as { status: string }[];
   expect(rows.length).toBeGreaterThan(0);
   expect(rows.every((r) => r.status === "draft")).toBe(true);
