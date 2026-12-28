@@ -18,8 +18,29 @@ import { pitch } from "../../../../lib/studio/pitch";
 import { log } from "../../../../lib/studio/model";
 import { image } from "../../../../lib/studio/audit";
 import { notifyPitchOpened } from "../../../../lib/studio/notify/events";
+import { isBot } from "../../../../lib/studio/pitch/bots";
+import { pitchResponse } from "../../../../lib/studio/pitch/http";
+import {
+  accessCookie,
+  accessValue,
+  attemptAllowed,
+  attemptFailed,
+  checkPassword,
+  hasAccess,
+  pitchOptions,
+} from "../../../../lib/studio/pitch/access";
+import {
+  clientAddress,
+  recordBeacon,
+  recordOpen,
+  visitorKey,
+} from "../../../../lib/studio/pitch/events";
+import { serveVideo } from "../../../../lib/studio/pitch/media";
+import { readPitchSettings } from "../../../../lib/studio/pitch/settings";
+import { gatePage, unavailablePage } from "../../../../lib/studio/pitch/render";
+import { liveDemo, list as demoList } from "../../../../lib/studio/pitch/demo";
 type Context = { params: Promise<{ token: string; part?: string[] }> };
-const missing = () => response("Preview unavailable", "text/plain", "", 404);
+const missing = () => pitchResponse(unavailablePage(), { status: 404 });
 function present(l: ReturnType<typeof shared>, message = "") {
   const s = l.share,
     nonce = token();
@@ -35,8 +56,22 @@ function present(l: ReturnType<typeof shared>, message = "") {
   }
  <form ${action}><label>Page<select name="page">${pages.map((k) => `<option>${k}</option>`).join("")}</select></label><label>Requested changes<textarea name="feedback" maxlength="1800" required></textarea></label><button name="intent" value="revision">Request revision</button></form>
  <form ${action}><button name="intent" value="stop">Stop outreach and close link</button></form>`;
-  return response(pitch(s, !!l.paid, nonce, message, portal), undefined, nonce);
+  const o = pitchOptions(l.id);
+  const demo = demoList(l.id).find((d) => liveDemo(d.slug));
+  const ext = {
+    booking: s.offer.booking || readPitchSettings().booking || undefined,
+    video:
+      o.videoFile || o.videoUrl
+        ? { src: o.videoFile ? `/p/${s.token}/video` : undefined, url: o.videoUrl || undefined }
+        : undefined,
+    demoUrl: demo?.url,
+  };
+  return pitchResponse(pitch(s, !!l.paid, nonce, message, portal, ext), { nonce });
 }
+const gated = (key: string, message = "", status = 200) => {
+  const nonce = token();
+  return pitchResponse(gatePage(key, nonce, message), { status });
+};
 export async function GET(req: Request, ctx: Context) {
   try {
     const { token: key, part = [] } = await ctx.params;
@@ -44,12 +79,36 @@ export async function GET(req: Request, ctx: Context) {
     const l = shared(key),
       s = l.share,
       page = part[0],
-      root = "/p/" + key + "/";
-    if (s.tracking && (!page || page === "home")) {
-      count(key, !page);
-      if (!page) notifyPitchOpened(l.id, req.headers.get("user-agent") ?? "");
+      root = "/p/" + key + "/",
+      o = pitchOptions(l.id);
+    if (!hasAccess(req, key, o))
+      return page ? pitchResponse("Password required", { type: "text/plain", status: 401 }) : gated(key, "", 401);
+    const ua = req.headers.get("user-agent");
+    const human = !isBot(ua);
+    if (s.tracking && human && (!page || page === "home")) count(key, !page);
+    if (!page) {
+      if (s.tracking && human) {
+        // P12 alert seam: one owner notification per counted open (P11 already drops duplicate and bot opens)
+        const r = recordOpen(l, key, visitorKey(key, clientAddress(req), ua ?? ""));
+        if (r === "counted") {
+          try {
+            notifyPitchOpened(l.id, ua ?? "");
+          } catch {
+            /* an alert failure never breaks the pitch page */
+          }
+        }
+      }
+      return present(l);
     }
-    if (!page) return present(l);
+    if (page === "video") {
+      const v = serveVideo(l.id, req.headers.get("range"), {
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+      });
+      return v ?? missing();
+    }
     if (pages.includes(page))
       return response(
         site(
@@ -73,14 +132,54 @@ export async function GET(req: Request, ctx: Context) {
     return missing();
   }
 }
+/** Section and time events from the page's own script. Always answers 204 so it cannot be probed. */
+async function beacon(req: Request, key: string) {
+  const none = new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  try {
+    const ua = req.headers.get("user-agent");
+    if (isBot(ua)) return none;
+    const l = shared(key);
+    if (!l.share.tracking || !hasAccess(req, key, pitchOptions(l.id))) return none;
+    const body = await (await limited(req, 2_000)).json();
+    recordBeacon(l, key, visitorKey(key, clientAddress(req), ua ?? ""), body);
+  } catch {
+    /* ignored on purpose */
+  }
+  return none;
+}
 export async function POST(req: Request, ctx: Context) {
   try {
     localPost(req);
     const { token: key, part } = await ctx.params;
-    if (!process.env.STUDIO_PASSWORD || part?.length) return missing();
+    if (!process.env.STUDIO_PASSWORD) return missing();
+    if (part?.length === 1 && part[0] === "t") return beacon(req, key);
+    if (part?.length) return missing();
     const l = shared(key),
       s = l.share;
+    const opts = pitchOptions(l.id);
     const f = await (await limited(req)).formData();
+    if (f.get("intent") === "unlock") {
+      if (!opts.pwHash) return Response.redirect(new URL("/p/" + key, req.url), 303);
+      if (!attemptAllowed(key))
+        return gated(key, "Too many attempts. Try again in a few minutes.", 429);
+      if (!checkPassword(opts, String(f.get("password") ?? ""))) {
+        attemptFailed(key);
+        return gated(key, "That password is not correct.", 401);
+      }
+      const secure =
+        new URL(req.url).protocol === "https:" ||
+        req.headers.get("x-forwarded-proto") === "https";
+      const res = new Response(null, {
+        status: 303,
+        headers: {
+          Location: "/p/" + key,
+          "Set-Cookie": accessCookie(key, accessValue(key, opts), secure),
+          "Cache-Control": "private, no-store",
+        },
+      });
+      return res;
+    }
+    if (!hasAccess(req, key, opts)) return gated(key, "", 401);
     const intent = f.get("intent"),
       name = () => z.string().trim().min(1).max(100).parse(f.get("name"));
     const note = (field: string) =>

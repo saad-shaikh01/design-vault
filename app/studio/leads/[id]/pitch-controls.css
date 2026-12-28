@@ -1,0 +1,141 @@
+/* Pitch controls (P11). Prefix pc- keeps these apart from the lead workspace and outbox styles. */
+.pc-wrap {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.pc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.pc-stats > div {
+  border: 1px solid #d8deea;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  min-width: 0;
+}
+.pc-stats dt {
+  font-size: 12px;
+  color: #4d586f;
+}
+.pc-stats dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.pc-note {
+  font-size: 13px;
+  color: #4d586f;
+  margin: 4px 0 10px;
+  max-width: 70ch;
+}
+.pc-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 8px 0 12px;
+  list-style: none;
+}
+.pc-sections li {
+  border: 1px solid #c8d2e4;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 13px;
+  background: #fff;
+}
+.pc-sections li[data-seen="true"] {
+  background: #e8efff;
+  border-color: #2853db;
+  color: #1a3a99;
+}
+.pc-alerts {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 6px;
+}
+.pc-alerts li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #d8deea;
+  background: #fff;
+}
+.pc-alerts li[data-unread="true"] {
+  border-color: #2853db;
+  background: #f1f5ff;
+}
+.pc-alerts time {
+  font-size: 12px;
+  color: #4d586f;
+  white-space: nowrap;
+}
+.pc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.pc-row label {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.pc-demos {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.pc-demos li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #d8deea;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+}
+.pc-demos li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pc-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e8efff;
+  color: #1a3a99;
+}
+.pc-badge[data-status="expired"],
+.pc-badge[data-status="revoked"] {
+  background: #eceff5;
+  color: #4d586f;
+}
+.pc-error {
+  border: 1px solid #e0a5a5;
+  background: #fff3f3;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pc-alerts li,
+  .pc-sections li {
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+  }
+}

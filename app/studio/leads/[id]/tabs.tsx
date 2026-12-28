@@ -8,6 +8,7 @@ import { useAsk } from "../../dialog";
 import { ProfileForm } from "../../profile-form";
 import { Empty, Field, FormSelect, fields } from "../../ui";
 import { Outreach } from "./outreach";
+import { PitchControls } from "./pitch-controls";
 import { LeadMessages, type LeadMessaging } from "./messages";
 import { statusLabel } from "../../outbox/message-card";
 import { LeadInsight } from "../../sourcing/insight";
@@ -46,8 +47,18 @@ function Upload({ run, kind }: { run: Run; kind: string }) {
 function PipelineForm({ l, run }: { l: Lead; run: Run }) {
   return (
     <form className="split" onSubmit={(e) => void run("stage", fields(e))}>
-      <FormSelect name="stage" label="Deal stage" items={stages} value={l.stage} />
-      <Field name="follow" label="Next follow-up" type="date" value={l.follow} />
+      <FormSelect
+        name="stage"
+        label="Deal stage"
+        items={stages}
+        value={l.stage}
+      />
+      <Field
+        name="follow"
+        label="Next follow-up"
+        type="date"
+        value={l.follow}
+      />
       <button>Update pipeline</button>
     </form>
   );
@@ -69,8 +80,9 @@ export function Overview({ l, run, active, go, outbox, reload }: Ctx) {
           {a ? (
             <p>
               {a.findings.length} finding{a.findings.length === 1 ? "" : "s"} ·{" "}
-              {a.metrics.map((m) => `${m.device} ${m.performance}`).join(" · ") ||
-                "no scores"}
+              {a.metrics
+                .map((m) => `${m.device} ${m.performance}`)
+                .join(" · ") || "no scores"}
             </p>
           ) : (
             <p>No audit recorded yet.</p>
@@ -197,7 +209,9 @@ export function AuditTab({ l, run }: Ctx) {
             >
               Run local Lighthouse
             </button>
-            <button onClick={() => void run("audit")}>Run PageSpeed audit</button>
+            <button onClick={() => void run("audit")}>
+              Run PageSpeed audit
+            </button>
           </div>
         ) : (
           <p>
@@ -263,7 +277,10 @@ export function WebsiteTab({ l, run, providers, references }: Ctx) {
           Borrow a palette and composition from the vault. Check copy and image
           rights before sharing.
         </p>
-        <form className="split" onSubmit={(e) => void run("generate", fields(e))}>
+        <form
+          className="split"
+          onSubmit={(e) => void run("generate", fields(e))}
+        >
           <FormSelect
             name="reference"
             label="Reference"
@@ -342,76 +359,103 @@ export function WebsiteTab({ l, run, providers, references }: Ctx) {
   );
 }
 
-export function PitchTab({ l, run, active }: Ctx) {
+export function PitchTab({ l, run, active, reload }: Ctx) {
   const ask = useAsk();
   const d = l.demo,
     s = l.share,
     o = s?.offer;
   return (
-    <section>
-      <h2>Private proposal</h2>
-      {!d ? (
-        <p>Generate a website first.</p>
-      ) : (
-        <form
-          className="split"
-          onSubmit={async (e) => {
-            const v = fields(e);
-            if (
-              s &&
-              !(await ask.confirm({
-                title: "Replace the current link?",
-                body: "Changed terms require new acceptance.",
-                confirm: "Replace link",
-              }))
-            )
-              return;
-            void run("publish", { ...v, tracking: !!v.tracking });
-          }}
-        >
-          <Field
-            name="scope"
-            type="area"
-            required
-            label="Scope and terms"
-            value={
-              o?.scope ||
-              "Responsive four-page website with Home, Services, About and Contact. Includes one revision and static site handover."
-            }
-          />
-          <Field name="price" label="Total USD" type="number" value={o?.price} required />
-          <Field name="timeline" label="Timeline" value={o?.timeline} required />
-          <Field name="booking" label="Meeting URL" type="url" value={o?.booking} />
-          <Field
-            name="payment"
-            label="Hosted invoice / payment URL"
-            type="url"
-            value={o?.payment}
-          />
-          <Field name="invoice" label="Invoice reference" value={o?.invoice} />
-          <Field
-            name="days"
-            label="Link lifetime · 1–90 days"
-            type="number"
-            value={14}
-            required
-          />
-          <input type="hidden" name="delivery" value={o?.delivery || ""} />
-          <label className="check">
-            <input type="checkbox" name="tracking" defaultChecked={s?.tracking} />
-            Count page loads
-          </label>
-          <label className="check">
-            <input type="checkbox" required />I reviewed all facts, contact
-            details, terms and image permissions.
-          </label>
-          <button disabled={l.blocked} className="primary">
-            Publish private link
-          </button>
-        </form>
-      )}
-      {!active && s && <p>The current link is closed or expired.</p>}
-    </section>
+    <>
+      <section>
+        <h2>Private proposal</h2>
+        {!d ? (
+          <p>Generate a website first.</p>
+        ) : (
+          <form
+            className="split"
+            onSubmit={async (e) => {
+              const v = fields(e);
+              if (
+                s &&
+                !(await ask.confirm({
+                  title: "Replace the current link?",
+                  body: "Changed terms require new acceptance.",
+                  confirm: "Replace link",
+                }))
+              )
+                return;
+              void run("publish", { ...v, tracking: !!v.tracking });
+            }}
+          >
+            <Field
+              name="scope"
+              type="area"
+              required
+              label="Scope and terms"
+              value={
+                o?.scope ||
+                "Responsive four-page website with Home, Services, About and Contact. Includes one revision and static site handover."
+              }
+            />
+            <Field
+              name="price"
+              label="Total USD"
+              type="number"
+              value={o?.price}
+              required
+            />
+            <Field
+              name="timeline"
+              label="Timeline"
+              value={o?.timeline}
+              required
+            />
+            <Field
+              name="booking"
+              label="Meeting URL"
+              type="url"
+              value={o?.booking}
+            />
+            <Field
+              name="payment"
+              label="Hosted invoice / payment URL"
+              type="url"
+              value={o?.payment}
+            />
+            <Field
+              name="invoice"
+              label="Invoice reference"
+              value={o?.invoice}
+            />
+            <Field
+              name="days"
+              label="Link lifetime · 1–90 days"
+              type="number"
+              value={14}
+              required
+            />
+            <input type="hidden" name="delivery" value={o?.delivery || ""} />
+            <label className="check">
+              <input
+                type="checkbox"
+                name="tracking"
+                defaultChecked={s?.tracking}
+              />
+              Count opens, sections viewed and time on page
+            </label>
+            <label className="check">
+              <input type="checkbox" required />I reviewed all facts, contact
+              details, terms and image permissions.
+            </label>
+            <button disabled={l.blocked} className="primary">
+              Publish private link
+            </button>
+          </form>
+        )}
+        {!active && s && <p>The current link is closed or expired.</p>}
+      </section>
+      <PitchControls l={l} reload={reload} />
+    </>
   );
 }
 

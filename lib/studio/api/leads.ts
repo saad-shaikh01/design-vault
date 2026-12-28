@@ -18,6 +18,7 @@ import { generate } from "../generate";
 import { walkthrough } from "../production";
 import { state, text } from "./common";
 import { screenProfiles } from "../compliance/tombstone";
+import { purgeLeadPitch } from "../pitch/purge";
 
 const options = z.object({
   reference: z.string().default(""),
@@ -103,6 +104,7 @@ export async function leadOp(
   b: Record<string, unknown>,
 ): Promise<boolean | Response> {
   if (op === "delete") {
+    await purgeLeadPitch(l.id);
     remove(l);
     return state("Deleted");
   }

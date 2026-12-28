@@ -7,6 +7,7 @@ import type { Lead } from "../model";
 import { json, text } from "./common";
 import { suppressLead } from "../messaging/optout";
 import { usageState } from "./usage";
+import { revokeLeadDemos } from "../pitch/demo";
 
 /**
  * Pitch and outreach operations on one lead.
@@ -40,6 +41,7 @@ export async function outreachOp(
       return true;
     }
     delete l.share;
+    await revokeLeadDemos(l.id);
     log(l, "Link revoked");
     return true;
   }

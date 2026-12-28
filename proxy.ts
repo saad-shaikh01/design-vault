@@ -34,6 +34,8 @@ export function proxy(req: NextRequest) {
   if (path.startsWith("/_next/static/")) return next(req);
   if (path === "/studio.webmanifest" || path === "/studio-sw.js" || path === "/studio-offline.html" || /^\/studio-icon-[a-z0-9-]+\.png$/.test(path)) return next(req);
   if (/^\/p\/[a-f0-9]{48}(\/[a-z0-9-]+)?$/.test(path)) return next(req);
+  // hosted client demos: the unguessable slug is the credential (see app/d)
+  if (/^\/d\/d[a-f0-9]{24}(\/[^?]*)?$/.test(path)) return next(req);
   // public unsubscribe page: the token is the credential
   if (/^\/u\/[a-f0-9]{48}$/.test(path)) return next(req);
   // provider webhooks: the HMAC signature over the raw body is the credential (checked in the route; no secret = off)
